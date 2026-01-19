@@ -13,6 +13,9 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     ElButton: typeof import('@falconix/fep/es')['ElButton']
+    ElDivider: typeof import('@falconix/fep/es')['ElDivider']
+    ElSplitter: typeof import('@falconix/fep/es')['ElSplitter']
+    ElSplitterPanel: typeof import('@falconix/fep/es')['ElSplitterPanel']
     ElTable: typeof import('@falconix/fep/es')['ElTable']
     ElTableColumn: typeof import('@falconix/fep/es')['ElTableColumn']
     RouterLink: typeof import('vue-router')['RouterLink']
@@ -23,6 +26,9 @@ declare module 'vue' {
 // For TSX support
 declare global {
   const ElButton: typeof import('@falconix/fep/es')['ElButton']
+  const ElDivider: typeof import('@falconix/fep/es')['ElDivider']
+  const ElSplitter: typeof import('@falconix/fep/es')['ElSplitter']
+  const ElSplitterPanel: typeof import('@falconix/fep/es')['ElSplitterPanel']
   const ElTable: typeof import('@falconix/fep/es')['ElTable']
   const ElTableColumn: typeof import('@falconix/fep/es')['ElTableColumn']
   const RouterLink: typeof import('vue-router')['RouterLink']

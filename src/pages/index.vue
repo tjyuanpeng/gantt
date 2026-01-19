@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { gantt } from './dhtmlx-gantt/dhtmlxgantt.es.js'
-import './dhtmlx-gantt/dhtmlxgantt.css'
+import { gantt } from 'dhtmlx-gantt'
+import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
 const tasks = reactive([
   { id: 1, text: 'Project #2', start_date: '01-04-2025', duration: 18, progress: 0.4 },
@@ -18,6 +18,20 @@ const update = () => {
 
 const container = ref<HTMLDivElement | null>(null)
 onMounted(() => {
+  gantt.config.layout = {
+    rows: [
+      {
+        cols: [
+          { view: 'timeline', scrollX: 'scrollHor', scrollY: 'scrollVer' },
+          { view: 'scrollbar', id: 'scrollVer' },
+        ],
+      },
+      { view: 'scrollbar', id: 'scrollHor', height: 20 },
+    ],
+  }
+  gantt.config.scale_height = 40
+  gantt.config.row_height = 40
+
   gantt.init(container.value!)
   gantt.parse({
     tasks,
@@ -68,24 +82,30 @@ const test = () => {
     test
   </el-button>
   <div class="wrapper">
-    <el-table class="my-table" :data="tasks" @expand-change="onTableExpandChange">
-      <el-table-column prop="id" label="id" />
-      <el-table-column prop="text" label="task name" />
-      <el-table-column prop="start_date" label="start_date" :formatter="(row: any) => gantt.date.date_to_str('%Y-%m-%d')(row.start_date)" />
-      <el-table-column prop="duration" label="duration" />
-      <el-table-column prop="progress" label="progress" />
-      <el-table-column prop="$open" label="$open" />
-      <el-table-column prop="parent" label="parent" />
-    </el-table>
-    <div ref="container" class="my-gantt" />
+    <el-splitter class="my-splitter">
+      <el-splitter-panel>
+        <el-table class="my-table" :data="tasks" @expand-change="onTableExpandChange">
+          <el-table-column prop="id" label="id" />
+          <el-table-column prop="text" label="task name" />
+          <el-table-column prop="start_date" label="start_date" :formatter="(row: any) => gantt.date.date_to_str('%Y-%m-%d')(row.start_date)" />
+          <el-table-column prop="duration" label="duration" />
+          <el-table-column prop="progress" label="progress" />
+          <el-table-column prop="$open" label="$open" />
+          <el-table-column prop="parent" label="parent" />
+        </el-table>
+      </el-splitter-panel>
+      <el-splitter-panel>
+        <div ref="container" class="my-gantt" />
+      </el-splitter-panel>
+    </el-splitter>
   </div>
   <div class="info">
     <div>
-      <h2>tasks:</h2>
+      <h3>tasks:</h3>
       <pre>{{ JSON.stringify(tasks, null, 2) }}</pre>
     </div>
     <div>
-      <h2>links:</h2>
+      <h3>links:</h3>
       <pre>{{ JSON.stringify(links, null, 2) }}</pre>
     </div>
   </div>
@@ -93,29 +113,27 @@ const test = () => {
 
 <style lang="scss" scoped>
 .wrapper {
+  width: 100%;
   height: 600px;
   padding: 20px;
-  display: flex;
-  justify-content: flex-start;
-  align-items: stretch;
+  box-sizing: border-box;
+}
+.my-splitter {
+  // border: 1px solid #dfe0e1;
 }
 .my-table {
-  // width: 40%;
-  display: none;
 }
 .my-gantt {
-  // flex: 1;
   width: 100%;
+  height: 100%;
+  border: none;
 
-  :deep(.grid_cell) {
-    // width: 0 !important;
-  }
-  :deep(.timeline_cell) {
-    // width: 100% !important;
+  :deep(.gantt_layout_root) {
+    border: none;
   }
 }
 .info {
-  padding: 40px;
+  padding: 0 40px 0;
   display: flex;
   align-items: stretch;
 
