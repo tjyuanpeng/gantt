@@ -1,34 +1,53 @@
 <script setup lang="ts">
-import { gantt } from 'dhtmlx-gantt'
-import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
+import { gantt } from './dhtmlx-gantt/dhtmlxgantt.es.js'
+import './dhtmlx-gantt/dhtmlxgantt.css'
 
-const data = [
-  { id: 1, text: 'Project #2', start_date: '01-04-2025', duration: 18, progress: 0.4, open: true },
+const tasks = reactive([
+  { id: 1, text: 'Project #2', start_date: '01-04-2025', duration: 18, progress: 0.4 },
   { id: 2, text: 'Task #1', start_date: '02-04-2025', duration: 8, progress: 0.6, parent: 1 },
   { id: 3, text: 'Task #2', start_date: '11-04-2025', duration: 8, progress: 0.6, parent: 1 },
-]
-window.__data = data
+])
+const links = ref<any[]>([
+  { id: 1, source: 1, target: 2, type: '1' },
+  { id: 2, source: 2, target: 3, type: '0' },
+])
+
+const update = () => {
+  links.value = gantt.getLinks()
+}
+
 const container = ref<HTMLDivElement | null>(null)
 onMounted(() => {
   gantt.init(container.value!)
   gantt.parse({
-    tasks: data,
-    links: [
-      { id: 1, source: 1, target: 2, type: '1' },
-      { id: 2, source: 2, target: 3, type: '0' },
-    ],
+    tasks,
+    links: links.value,
   })
-  gantt.attachEvent('onTaskSelected', (id) => {
-    console.log('# onTaskSelected', id)
+  gantt.batchUpdate(() => {
+    gantt.eachTask((task) => {
+      gantt.open(task.id)
+    })
   })
   gantt.attachEvent('onAfterTaskDrag', (id, mode) => {
     console.log('# onAfterTaskDrag', id, mode)
+    update()
   })
   gantt.attachEvent('onTaskOpened', (id) => {
     console.log('# onTaskOpened', id)
+    update()
   })
   gantt.attachEvent('onTaskClosed', (id) => {
     console.log('# onTaskClosed', id)
+    update()
+  })
+  gantt.attachEvent('onDataRender', () => {
+    console.log('# onDataRender')
+  })
+  gantt.attachEvent('onGanttRender', () => {
+    console.log('# onGanttRender')
+  })
+  gantt.attachEvent('onAfterLinkAdd', () => {
+    update()
   })
 })
 onUnmounted(() => {
@@ -38,20 +57,37 @@ onUnmounted(() => {
 const onTableExpandChange = (_row: any, expandedRows: any[]) => {
   console.log('# onTableExpandChange', expandedRows)
 }
+const test = () => {
+  tasks[0]!.text = 'Project #2 (updated)'
+  gantt.refreshData()
+}
 </script>
 
 <template>
+  <el-button @click="test">
+    test
+  </el-button>
   <div class="wrapper">
-    <el-table class="my-table" :data="data" @expand-change="onTableExpandChange">
+    <el-table class="my-table" :data="tasks" @expand-change="onTableExpandChange">
       <el-table-column prop="id" label="id" />
       <el-table-column prop="text" label="task name" />
-      <el-table-column prop="start_date" label="start_date" :formatter="(row: any) => row.start_date" />
+      <el-table-column prop="start_date" label="start_date" :formatter="(row: any) => gantt.date.date_to_str('%Y-%m-%d')(row.start_date)" />
       <el-table-column prop="duration" label="duration" />
       <el-table-column prop="progress" label="progress" />
-      <el-table-column prop="open" label="open" />
+      <el-table-column prop="$open" label="$open" />
       <el-table-column prop="parent" label="parent" />
     </el-table>
     <div ref="container" class="my-gantt" />
+  </div>
+  <div class="info">
+    <div>
+      <h2>tasks:</h2>
+      <pre>{{ JSON.stringify(tasks, null, 2) }}</pre>
+    </div>
+    <div>
+      <h2>links:</h2>
+      <pre>{{ JSON.stringify(links, null, 2) }}</pre>
+    </div>
   </div>
 </template>
 
@@ -64,9 +100,27 @@ const onTableExpandChange = (_row: any, expandedRows: any[]) => {
   align-items: stretch;
 }
 .my-table {
-  width: 40%;
+  // width: 40%;
+  display: none;
 }
 .my-gantt {
-  flex: 1;
+  // flex: 1;
+  width: 100%;
+
+  :deep(.grid_cell) {
+    // width: 0 !important;
+  }
+  :deep(.timeline_cell) {
+    // width: 100% !important;
+  }
+}
+.info {
+  padding: 40px;
+  display: flex;
+  align-items: stretch;
+
+  > * {
+    flex: 1;
+  }
 }
 </style>

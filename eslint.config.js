@@ -10,6 +10,9 @@ export default antfu({
     html: true,
     markdown: true,
   },
+  ignores: [
+    './src/pages/dhtmlx-gantt',
+  ],
 }, {
   rules: {
     'no-console': 'off',
