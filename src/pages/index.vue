@@ -1,21 +1,36 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
+import { useAjax } from '@falconix/use-ajax'
 import dayjs from 'dayjs'
+import { useGanttDataStore } from './use-data'
 import { useGantt } from './use-gantt'
-import { useGanttDataStore } from './use-gantt-data'
+import { useOptions } from './use-options'
 import { useTable } from './use-table'
 import { useZoom } from './use-zoom'
+
+const { statusOptions, priorityOptions, taskTypeOptions } = useOptions()
 
 const { init: iniGantt, deinit: deinitGantt, gantt, openAllTasks } = useGantt()
 const dataStore = useGanttDataStore()
 const { init: initTable, deinit: deinitTable, props: tableProps } = useTable()
 const { props: zoomProps } = useZoom()
 
+const edit = ref(false)
+
 const tableRef = ref<TableInstance | null>(null)
 const ganttRef = ref<HTMLElement | null>(null)
-onMounted(() => {
+onMounted(async () => {
   initTable(tableRef)
   iniGantt(ganttRef)
+  const { result } = await useAjax.post({
+    url: `https://test.yingmai.net:9003/api/ym-project/projectPlan/listDetail`,
+    data: {
+      projectId: dataStore.projectId,
+      planId: dataStore.planId,
+    },
+  })
+  console.log(result)
+  dataStore.setData(result.projectTaskList, [])
   gantt.parse({
     tasks: dataStore.tasks,
     links: dataStore.links,
@@ -29,24 +44,108 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <div class="toolbar">
+    <el-input v-model="dataStore.projectId" style="width: 120px" />
+    <el-input v-model="dataStore.planId" style="width: 120px" />
+    <el-switch v-model="edit" active-text="edit" />
+    <el-segmented v-bind="zoomProps" style="margin-left: auto" />
+  </div>
   <div class="wrapper">
-    <div class="toolbar">
-      <el-segmented style="margin-left: auto; margin-right: 12px;" v-bind="zoomProps" />
-      <el-button>edit</el-button>
-    </div>
     <el-splitter class="splitter">
       <el-splitter-panel>
-        <el-table ref="tableRef" class="table" :data="dataStore.tasks" v-bind="tableProps">
-          <el-table-column prop="id" label="id" />
-          <el-table-column prop="text" label="task name">
+        <el-table ref="tableRef" class="table" :data="dataStore.data" default-expand-all v-bind="tableProps">
+          <el-table-column prop="taskId" label=" " fixed width="140" />
+          <el-table-column prop="taskName" label="阶段名称" fixed width="140" />
+          <el-table-column prop="taskName" label="负责人" width="140" />
+          <el-table-column label="状态" width="140">
             <template #default="{ row }">
-              {{ row.text }}--123
+              <template v-if="edit">
+                <el-select
+                  :model-value="row.status"
+                  placeholder="请选择状态"
+                  style="width: 100%"
+                  :options="statusOptions"
+                />
+              </template>
+              <template v-else>
+                {{ statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
+              </template>
             </template>
           </el-table-column>
-          <el-table-column prop="start_date" label="start_date" :formatter="(row: any) => dayjs(row.start_date).format('YYYY-MM-DD')" />
-          <el-table-column prop="duration" label="duration" />
-          <el-table-column prop="progress" label="progress" />
-          <el-table-column prop="parent" label="parent" />
+          <el-table-column label="开始时间" width="180">
+            <template #default="{ row }">
+              <template v-if="edit">
+                <el-date-picker
+                  :model-value="row.startDate"
+                  type="date"
+                  style="width: 100%;"
+                  placeholder="请选择开始时间"
+                />
+              </template>
+              <template v-else>
+                {{ row.startDate ? dayjs(row.startDate).format('YYYY-MM-DD') : '-' }}
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column label="结束时间" width="180">
+            <template #default="{ row }">
+              <template v-if="edit">
+                <el-date-picker
+                  :model-value="row.endDate"
+                  type="date"
+                  style="width: 100%;"
+                  placeholder="请选择结束时间"
+                />
+              </template>
+              <template v-else>
+                {{ row.endDate ? dayjs(row.endDate).format('YYYY-MM-DD') : '-' }}
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column label="任务类型" width="180">
+            <template #default="{ row }">
+              <template v-if="edit">
+                <el-select
+                  :model-value="row.businessType"
+                  placeholder="请选择任务类型"
+                  style="width: 100%"
+                  :options="taskTypeOptions"
+                />
+              </template>
+              <template v-else>
+                {{ taskTypeOptions.find((i: any) => i.value === row.businessType)?.label || '-' }}
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column label="优先级" width="160">
+            <template #default="{ row }">
+              <template v-if="edit">
+                <el-select :model-value="row.priority" placeholder="请选择优先级" style="width: 100%" :options="priorityOptions" />
+              </template>
+              <template v-else>
+                {{ priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column label="备注" width="160">
+            <template #default="{ row }">
+              <template v-if="edit">
+                <el-input :model-value="row.remark" placeholder="请输入备注" maxlength="50" />
+              </template>
+              <template v-else>
+                {{ row.remark || '-' }}
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column v-if="edit" label="操作" fixed="right" width="100">
+            <template #default="{ row }">
+              <div v-if="edit">
+                <el-button>
+                  新建
+                </el-button>
+              </div>
+            </template>
+          </el-table-column>
         </el-table>
       </el-splitter-panel>
       <el-splitter-panel>
@@ -55,6 +154,10 @@ onUnmounted(() => {
     </el-splitter>
   </div>
   <div class="info">
+    <div>
+      <h3>data:</h3>
+      <pre>{{ JSON.stringify(dataStore.data, null, 2) }}</pre>
+    </div>
     <div>
       <h3>tasks:</h3>
       <pre>{{ JSON.stringify(dataStore.tasks, null, 2) }}</pre>
@@ -75,13 +178,31 @@ onUnmounted(() => {
 }
 .toolbar {
   display: flex;
+  gap: 12px;
+  padding: 20px;
+}
+.splitter {
+  :deep(.el-splitter-bar) {
+    margin: 0 6px;
+  }
 }
 .table {
-  height: calc(100% - 15px);
+  height: 100%;
 
   :deep(.el-table__header) {
     height: 50px;
   }
+  :deep(.cell) {
+    white-space: nowrap;
+  }
+  :deep(.el-table__row) {
+    height: 50px;
+  }
+}
+.ccell {
+  width: 100%;
+  height: 23px;
+  background-color: lightblue;
 }
 .gantt {
   width: 100%;

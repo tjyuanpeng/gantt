@@ -1,7 +1,14 @@
+import { setUseAjaxGlobalConfig } from '@falconix/use-ajax'
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import store from './store'
+
+setUseAjaxGlobalConfig({
+  gotoLogin: () => {
+    console.log('# gotoLogin')
+  },
+})
 
 const app = createApp(App)
 app.use(router)

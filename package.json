@@ -11,6 +11,7 @@
   "dependencies": {
     "@falconix/fep": "^1.0.0",
     "@falconix/icons-vue": "^1.0.0",
+    "@falconix/use-ajax": "^1.0.0",
     "dayjs": "^1.11.19",
     "dhtmlx-gantt": "^9.1.1",
     "pinia": "^3.0.4",

@@ -1,22 +1,33 @@
 import type { TableInstance, TableProps } from '@falconix/fep'
 import type { Ref } from 'vue'
+import { useGanttDataStore } from './use-data'
 import { useGantt } from './use-gantt'
-import { useGanttDataStore } from './use-gantt-data'
 
 export const useTable = () => {
   const tableRef = ref<TableInstance | null>(null)
   const { gantt } = useGantt()
   const dataStore = useGanttDataStore()
 
+  let flag = false
   const props = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
+    'rowKey': 'taskId',
     'highlightCurrentRow': true,
     onScroll({ scrollTop }: any) {
       gantt.scrollTo(null, scrollTop)
       return true
     },
     'onCurrent-change': function (row: any) {
-      gantt.selectTask(row.id)
-      gantt.showTask(row.id)
+      gantt.selectTask(row.taskId)
+      const task = gantt.getTask(row.taskId)
+      const pos = gantt.getTaskPosition(task)
+      gantt.scrollTo(pos.left, null)
+    },
+    'onExpand-change': function (row: any, expanded: any[]) {
+      if (expanded) {
+        gantt.open(row.taskId)
+      } else {
+        gantt.close(row.taskId)
+      }
     },
   })
 
@@ -25,8 +36,8 @@ export const useTable = () => {
     gantt.attachEvent('onGanttScroll', (_left, top) => {
       tableRef.value?.setScrollTop(top)
     })
-    gantt.attachEvent('onTaskSelected', (id) => {
-      const found = dataStore.tasks.find(task => String(task.id) === String(id))
+    gantt.attachEvent('onTaskSelected', (id: string) => {
+      const found = dataStore.findDataItemById(id)
       found && tableRef.value?.setCurrentRow(found)
     })
   }
