@@ -1,39 +1,42 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
 import dayjs from 'dayjs'
-import { useGanttStore } from './use-gantt'
+import { useGantt } from './use-gantt'
 import { useGanttDataStore } from './use-gantt-data'
-import { useGanttTableStore } from './use-gantt-table'
+import { useTable } from './use-table'
+import { useZoom } from './use-zoom'
 
-const ganttStore = useGanttStore()
+const { init: iniGantt, deinit: deinitGantt, gantt, openAllTasks } = useGantt()
 const dataStore = useGanttDataStore()
-const tableStore = useGanttTableStore()
+const { init: initTable, deinit: deinitTable, props: tableProps } = useTable()
+const { props: zoomProps } = useZoom()
 
 const tableRef = ref<TableInstance | null>(null)
-const containerRef = ref<HTMLElement | null>(null)
+const ganttRef = ref<HTMLElement | null>(null)
 onMounted(() => {
-  tableStore.init(tableRef)
-  ganttStore.init(containerRef)
-  ganttStore.gantt.parse({
+  initTable(tableRef)
+  iniGantt(ganttRef)
+  gantt.parse({
     tasks: dataStore.tasks,
     links: dataStore.links,
   })
-  ganttStore.openAllTasks()
+  openAllTasks()
 })
 onUnmounted(() => {
-  ganttStore.deinit()
+  deinitGantt()
+  deinitTable()
 })
 </script>
 
 <template>
   <div class="wrapper">
     <div class="toolbar">
-      <el-segmented style="margin-left: auto; margin-right: 12px;" v-bind="ganttStore.zoomProps" />
+      <el-segmented style="margin-left: auto; margin-right: 12px;" v-bind="zoomProps" />
       <el-button>edit</el-button>
     </div>
     <el-splitter class="splitter">
       <el-splitter-panel>
-        <el-table ref="tableRef" class="table" :data="dataStore.tasks" v-bind="tableStore.props">
+        <el-table ref="tableRef" class="table" :data="dataStore.tasks" v-bind="tableProps">
           <el-table-column prop="id" label="id" />
           <el-table-column prop="text" label="task name">
             <template #default="{ row }">
@@ -47,7 +50,7 @@ onUnmounted(() => {
         </el-table>
       </el-splitter-panel>
       <el-splitter-panel>
-        <div ref="containerRef" class="gantt" />
+        <div ref="ganttRef" class="gantt" />
       </el-splitter-panel>
     </el-splitter>
   </div>

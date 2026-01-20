@@ -1,18 +1,6 @@
 import type { ZoomLevel } from 'dhtmlx-gantt'
 import { gantt } from 'dhtmlx-gantt'
 
-const layout = {
-  rows: [
-    {
-      cols: [
-        { view: 'timeline', scrollX: 'scrollHor', scrollY: 'scrollVer' },
-        { view: 'scrollbar', id: 'scrollVer' },
-      ],
-    },
-    { view: 'scrollbar', id: 'scrollHor' },
-  ],
-}
-
 const levels: ZoomLevel[] = [
   {
     name: 'day',
@@ -72,9 +60,22 @@ const levels: ZoomLevel[] = [
   },
 ]
 
-export default () => {
-  gantt.config.layout = layout
-  gantt.config.scale_height = 40
-  gantt.config.row_height = 40
-  gantt.ext.zoom.init({ levels })
+const zoom = ref('day')
+const options = ref([{ label: '日', value: 'day' }, { label: '周', value: 'week' }, { label: '月', value: 'month' }])
+const props = reactive<Partial<typeof ElSegmented>>({
+  'modelValue': zoom,
+  'onUpdate:modelValue': (value: string) => zoom.value = value,
+  'options': options.value,
+  'onChange': (value: string) => gantt.ext.zoom.setLevel(value),
+})
+
+export const useZoom = () => {
+  return {
+    zoom,
+    options,
+    props,
+    init: () => {
+      gantt.ext.zoom.init({ levels })
+    },
+  }
 }

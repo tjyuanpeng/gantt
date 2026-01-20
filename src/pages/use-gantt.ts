@@ -1,11 +1,12 @@
-import type { ElSegmented } from '@falconix/fep'
 import type { Ref } from 'vue'
 import { gantt } from 'dhtmlx-gantt'
-import { defineStore } from 'pinia'
-import setConfigs from './configs'
+import { useConfigs } from './use-configs'
+import { useZoom } from './use-zoom'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
-export const useGanttStore = defineStore('gantt', () => {
+export const useGantt = () => {
+  const { init: initZoom } = useZoom()
+  const { init: initConfigs } = useConfigs()
   const openAllTasks = () => gantt.batchUpdate(() => gantt.eachTask(task => gantt.open(task.id)))
 
   const attachEvent = () => {
@@ -23,25 +24,11 @@ export const useGanttStore = defineStore('gantt', () => {
     })
   }
 
-  const zoom = ref('day')
-  const zoomOptions = ref([{ label: '日', value: 'day' }, { label: '周', value: 'week' }, { label: '月', value: 'month' }])
-  const zoomProps = reactive<Partial<typeof ElSegmented>>({
-    'modelValue': zoom,
-    'onUpdate:modelValue': function (value: string) {
-      console.log('# onUpdate:modelValue', value)
-      zoom.value = value
-    },
-    'options': zoomOptions.value,
-    'onChange': function (value: string) {
-      gantt.ext.zoom.setLevel(value)
-    },
-  })
-
   const ganttRef = ref<HTMLElement | null>(null)
   const init = (container: Ref<HTMLElement | null>) => {
     ganttRef.value = container.value
-    setConfigs()
-    gantt.ext.zoom.setLevel(zoom.value)
+    initConfigs()
+    initZoom()
     gantt.init(ganttRef.value!)
     attachEvent()
   }
@@ -58,6 +45,5 @@ export const useGanttStore = defineStore('gantt', () => {
     init,
     deinit,
     openAllTasks,
-    zoomProps,
   }
-})
+}
