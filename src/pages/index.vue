@@ -1,90 +1,37 @@
 <script setup lang="ts">
+import type { TableInstance } from '@falconix/fep'
 import { gantt } from 'dhtmlx-gantt'
+import { useGanttStore } from './use-gantt'
+import { useGanttDataStore } from './use-gantt-data'
+import { useGanttTableStore } from './use-gantt-table'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
-const tasks = reactive([
-  { id: 1, text: 'Project #2', start_date: '01-04-2025', duration: 18, progress: 0.4 },
-  { id: 2, text: 'Task #1', start_date: '02-04-2025', duration: 8, progress: 0.6, parent: 1 },
-  { id: 3, text: 'Task #2', start_date: '11-04-2025', duration: 8, progress: 0.6, parent: 1 },
-])
-const links = ref<any[]>([
-  { id: 1, source: 1, target: 2, type: '1' },
-  { id: 2, source: 2, target: 3, type: '0' },
-])
+const ganttStore = useGanttStore()
+const dataStore = useGanttDataStore()
+const tableStore = useGanttTableStore()
 
-const update = () => {
-  links.value = gantt.getLinks()
-}
-
-const container = ref<HTMLDivElement | null>(null)
+const tableRef = ref<TableInstance | null>(null)
+const containerRef = ref<HTMLElement | null>(null)
 onMounted(() => {
-  gantt.config.layout = {
-    rows: [
-      {
-        cols: [
-          { view: 'timeline', scrollX: 'scrollHor', scrollY: 'scrollVer' },
-          { view: 'scrollbar', id: 'scrollVer' },
-        ],
-      },
-      { view: 'scrollbar', id: 'scrollHor', height: 20 },
-    ],
-  }
-  gantt.config.scale_height = 40
-  gantt.config.row_height = 40
-
-  gantt.init(container.value!)
-  gantt.parse({
-    tasks,
-    links: links.value,
-  })
-  gantt.batchUpdate(() => {
-    gantt.eachTask((task) => {
-      gantt.open(task.id)
-    })
-  })
-  gantt.attachEvent('onAfterTaskDrag', (id, mode) => {
-    console.log('# onAfterTaskDrag', id, mode)
-    update()
-  })
-  gantt.attachEvent('onTaskOpened', (id) => {
-    console.log('# onTaskOpened', id)
-    update()
-  })
-  gantt.attachEvent('onTaskClosed', (id) => {
-    console.log('# onTaskClosed', id)
-    update()
-  })
-  gantt.attachEvent('onDataRender', () => {
-    console.log('# onDataRender')
-  })
-  gantt.attachEvent('onGanttRender', () => {
-    console.log('# onGanttRender')
-  })
-  gantt.attachEvent('onAfterLinkAdd', () => {
-    update()
+  tableStore.init(tableRef)
+  ganttStore.init(containerRef)
+  ganttStore.gantt.parse({
+    tasks: dataStore.tasks,
+    links: dataStore.links,
   })
 })
 onUnmounted(() => {
-  gantt.destructor()
-  container.value && (container.value.innerHTML = '')
+  ganttStore.deinit()
 })
-const onTableExpandChange = (_row: any, expandedRows: any[]) => {
-  console.log('# onTableExpandChange', expandedRows)
-}
-const test = () => {
-  tasks[0]!.text = 'Project #2 (updated)'
-  gantt.refreshData()
-}
 </script>
 
 <template>
-  <el-button @click="test">
-    test
-  </el-button>
   <div class="wrapper">
-    <el-splitter class="my-splitter">
+    <el-splitter class="splitter">
       <el-splitter-panel>
-        <el-table class="my-table" :data="tasks" @expand-change="onTableExpandChange">
+        <el-table
+          ref="tableRef" class="table" highlight-current-row :data="dataStore.tasks"
+        >
           <el-table-column prop="id" label="id" />
           <el-table-column prop="text" label="task name" />
           <el-table-column prop="start_date" label="start_date" :formatter="(row: any) => gantt.date.date_to_str('%Y-%m-%d')(row.start_date)" />
@@ -95,18 +42,18 @@ const test = () => {
         </el-table>
       </el-splitter-panel>
       <el-splitter-panel>
-        <div ref="container" class="my-gantt" />
+        <div ref="containerRef" class="gantt" />
       </el-splitter-panel>
     </el-splitter>
   </div>
   <div class="info">
     <div>
       <h3>tasks:</h3>
-      <pre>{{ JSON.stringify(tasks, null, 2) }}</pre>
+      <pre>{{ JSON.stringify(dataStore.tasks, null, 2) }}</pre>
     </div>
     <div>
       <h3>links:</h3>
-      <pre>{{ JSON.stringify(links, null, 2) }}</pre>
+      <pre>{{ JSON.stringify(dataStore.links, null, 2) }}</pre>
     </div>
   </div>
 </template>
@@ -118,12 +65,7 @@ const test = () => {
   padding: 20px;
   box-sizing: border-box;
 }
-.my-splitter {
-  // border: 1px solid #dfe0e1;
-}
-.my-table {
-}
-.my-gantt {
+.gantt {
   width: 100%;
   height: 100%;
   border: none;
