@@ -1,13 +1,33 @@
+import dayjs from 'dayjs'
 import { defineStore } from 'pinia'
 
 export const useGanttDataStore = defineStore('ganttData', () => {
+  let i = 1
+  let base = dayjs('2025-04-01')
+  const plusOne = () => {
+    base = base.add(1, 'day')
+    return base.format('DD-MM-YYYY')
+  }
   const tasks = reactive([
-    { id: 1, text: 'Project #2', start_date: '01-04-2025', duration: 18, progress: 0.4 },
-    { id: 2, text: 'Task #1', start_date: '02-04-2025', duration: 8, progress: 0.6, parent: 1 },
-    { id: 3, text: 'Task #2', start_date: '11-04-2025', duration: 8, progress: 0.6, parent: 1 },
+    { id: i, text: 'Project #1', start_date: '01-04-2025', duration: 2, progress: 0.5 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 2, progress: 0.5, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
+    { id: ++i, text: `task #${i}`, start_date: plusOne(), duration: 1, progress: 0.6, parent: 1 },
   ])
   const links = ref<any[]>([
-    { id: 1, source: 1, target: 2, type: '1' },
+    { id: 1, source: 1, target: 2, type: '0' },
     { id: 2, source: 2, target: 3, type: '0' },
   ])
 

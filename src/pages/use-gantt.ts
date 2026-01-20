@@ -1,6 +1,9 @@
+import type { ElSegmented } from '@falconix/fep'
 import type { Ref } from 'vue'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import setConfigs from './configs'
+import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
 export const useGanttStore = defineStore('gantt', () => {
   const openAllTasks = () => gantt.batchUpdate(() => gantt.eachTask(task => gantt.open(task.id)))
@@ -9,55 +12,52 @@ export const useGanttStore = defineStore('gantt', () => {
     gantt.attachEvent('onAfterTaskDrag', (id, mode) => {
       console.log('# onAfterTaskDrag', id, mode)
     })
-    gantt.attachEvent('onTaskSelected', (id) => {
-      console.log('# onTaskSelected', id)
-    })
-    gantt.attachEvent('onTaskOpened', (id) => {
-      console.log('# onTaskOpened', id)
-    })
-    gantt.attachEvent('onTaskClosed', (id) => {
-      console.log('# onTaskClosed', id)
-    })
     gantt.attachEvent('onDataRender', () => {
       console.log('# onDataRender')
     })
     gantt.attachEvent('onGanttRender', () => {
       console.log('# onGanttRender')
     })
-    gantt.attachEvent('onAfterLinkAdd', () => {
+    gantt.attachEvent('onAfterLinkAdd', (id, link) => {
+      console.log('# onAfterLinkAdd', id, link)
     })
   }
 
-  const containerRef = ref<HTMLElement | null>(null)
+  const zoom = ref('day')
+  const zoomOptions = ref([{ label: '日', value: 'day' }, { label: '周', value: 'week' }, { label: '月', value: 'month' }])
+  const zoomProps = reactive<Partial<typeof ElSegmented>>({
+    'modelValue': zoom,
+    'onUpdate:modelValue': function (value: string) {
+      console.log('# onUpdate:modelValue', value)
+      zoom.value = value
+    },
+    'options': zoomOptions.value,
+    'onChange': function (value: string) {
+      gantt.ext.zoom.setLevel(value)
+    },
+  })
+
+  const ganttRef = ref<HTMLElement | null>(null)
   const init = (container: Ref<HTMLElement | null>) => {
-    containerRef.value = container.value
-    gantt.config.layout = {
-      rows: [
-        {
-          cols: [
-            { view: 'timeline', scrollX: 'scrollHor', scrollY: 'scrollVer' },
-            { view: 'scrollbar', id: 'scrollVer' },
-          ],
-        },
-        { view: 'scrollbar', id: 'scrollHor', height: 20 },
-      ],
-    }
-    gantt.config.scale_height = 40
-    gantt.config.row_height = 40
-    gantt.init(containerRef.value!)
+    ganttRef.value = container.value
+    setConfigs()
+    gantt.ext.zoom.setLevel(zoom.value)
+    gantt.init(ganttRef.value!)
     attachEvent()
   }
   const deinit = () => {
     gantt.destructor()
-    if (containerRef.value) {
-      containerRef.value.innerHTML = ''
-      containerRef.value = null
+    if (ganttRef.value) {
+      ganttRef.value.innerHTML = ''
+      ganttRef.value = null
     }
   }
   return {
     gantt,
+    ganttRef,
     init,
     deinit,
     openAllTasks,
+    zoomProps,
   }
 })

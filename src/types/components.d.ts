@@ -14,6 +14,8 @@ declare module 'vue' {
   export interface GlobalComponents {
     ElButton: typeof import('@falconix/fep/es')['ElButton']
     ElDivider: typeof import('@falconix/fep/es')['ElDivider']
+    ElImage: typeof import('@falconix/fep/es')['ElImage']
+    ElSegmented: typeof import('@falconix/fep/es')['ElSegmented']
     ElSplitter: typeof import('@falconix/fep/es')['ElSplitter']
     ElSplitterPanel: typeof import('@falconix/fep/es')['ElSplitterPanel']
     ElTable: typeof import('@falconix/fep/es')['ElTable']
@@ -27,6 +29,8 @@ declare module 'vue' {
 declare global {
   const ElButton: typeof import('@falconix/fep/es')['ElButton']
   const ElDivider: typeof import('@falconix/fep/es')['ElDivider']
+  const ElImage: typeof import('@falconix/fep/es')['ElImage']
+  const ElSegmented: typeof import('@falconix/fep/es')['ElSegmented']
   const ElSplitter: typeof import('@falconix/fep/es')['ElSplitter']
   const ElSplitterPanel: typeof import('@falconix/fep/es')['ElSplitterPanel']
   const ElTable: typeof import('@falconix/fep/es')['ElTable']
