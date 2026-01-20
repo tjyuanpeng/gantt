@@ -29,9 +29,7 @@ onUnmounted(() => {
   <div class="wrapper">
     <el-splitter class="splitter">
       <el-splitter-panel>
-        <el-table
-          ref="tableRef" class="table" highlight-current-row :data="dataStore.tasks"
-        >
+        <el-table ref="tableRef" class="table" highlight-current-row :data="dataStore.tasks">
           <el-table-column prop="id" label="id" />
           <el-table-column prop="text" label="task name" />
           <el-table-column prop="start_date" label="start_date" :formatter="(row: any) => gantt.date.date_to_str('%Y-%m-%d')(row.start_date)" />
