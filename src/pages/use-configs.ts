@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 
 const layout = {
@@ -21,6 +22,9 @@ export const useConfigs = () => {
       gantt.config.drag_progress = false
       gantt.config.fit_tasks = true
       gantt.attachEvent('onTaskDblClick', () => false)
+
+      gantt.config.start_date = dayjs().startOf('day').subtract(30, 'day').toDate()
+      gantt.config.end_date = dayjs().endOf('day').add(30, 'day').toDate()
     },
   }
 }

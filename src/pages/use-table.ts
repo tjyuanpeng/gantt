@@ -21,7 +21,7 @@ export const useTable = () => {
       gantt.selectTask(row.taskId)
       const task = gantt.getTask(row.taskId)
       const pos = gantt.getTaskPosition(task)
-      gantt.scrollTo(pos.left, null)
+      gantt.scrollTo(pos.left - 40, null)
     },
     'onExpand-change': function (row: any, expanded: any[]) {
       if (expanded) {

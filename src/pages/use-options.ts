@@ -51,6 +51,19 @@ export const useOptions = () => {
   }
   watch(() => dataStore.projectId, resolvePlanListOptions)
 
+  const personTreeData = ref<any[]>([])
+  const resolvePersonTreeData = async () => {
+    const { result } = await useAjax({
+      url: `/ym-project/public/queryDeptTreeListByProjectId`,
+      params: {
+        projectId: dataStore.projectId,
+      },
+    })
+
+    personTreeData.value = recurPersonTreeData(result)
+  }
+  watch(() => dataStore.projectId, resolvePersonTreeData)
+
   const taskTypeOptions = ref<any[]>([])
   const resolveTaskTypeOptions = async () => {
     const { result } = await useAjax.post({
@@ -64,24 +77,10 @@ export const useOptions = () => {
   }
   watch(() => dataStore.planId, resolveTaskTypeOptions)
 
-  const personTreeData = ref<any[]>([])
-  const resolvePersonTreeData = async () => {
-    const { result } = await useAjax({
-      url: `/ym-project/public/queryDeptTreeListByProjectId`,
-      params: {
-        projectId: dataStore.projectId,
-      },
-    })
-
-    personTreeData.value = recurPersonTreeData(result)
-    console.log('# recurPersonTreeData', personTreeData.value)
-  }
-  watch(() => dataStore.projectId, resolvePersonTreeData)
-
   return {
-    planListOptions,
     statusOptions,
     priorityOptions,
+    planListOptions,
     taskTypeOptions,
     personTreeData,
   }

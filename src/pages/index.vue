@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
+import { Delete, Plus } from '@falconix/icons-vue'
 import dayjs from 'dayjs'
 import { useGanttDataStore } from './use-data'
 import { useGantt } from './use-gantt'
@@ -24,7 +25,7 @@ onUnmounted(() => {
   deinitGantt()
   deinitTable()
 })
-const edit = ref(false)
+const edit = ref(true)
 </script>
 
 <template>
@@ -43,7 +44,16 @@ const edit = ref(false)
       <el-splitter-panel>
         <el-table ref="tableRef" class="table" v-bind="tableProps" :data="dataStore.data">
           <el-table-column prop="taskId" label=" " fixed width="140" />
-          <el-table-column prop="taskName" label="阶段名称" fixed width="200" />
+          <el-table-column label="阶段名称" width="200">
+            <template #default="{ row }">
+              <template v-if="edit">
+                <el-input v-model="row.taskName" placeholder="请输入阶段名称" maxlength="50" />
+              </template>
+              <template v-else>
+                {{ row.taskName || '-' }}
+              </template>
+            </template>
+          </el-table-column>
           <el-table-column label="负责人" width="200">
             <template #default="{ row }">
               <template v-if="edit">
@@ -68,7 +78,7 @@ const edit = ref(false)
             <template #default="{ row }">
               <template v-if="edit">
                 <el-select
-                  :model-value="row.status"
+                  v-model="row.status"
                   placeholder="请选择状态"
                   style="width: 100%"
                   :options="statusOptions"
@@ -83,7 +93,7 @@ const edit = ref(false)
             <template #default="{ row }">
               <template v-if="edit">
                 <el-date-picker
-                  :model-value="row.startDate"
+                  v-model="row.startDate"
                   type="date"
                   style="width: 100%;"
                   placeholder="请选择开始时间"
@@ -98,7 +108,7 @@ const edit = ref(false)
             <template #default="{ row }">
               <template v-if="edit">
                 <el-date-picker
-                  :model-value="row.endDate"
+                  v-model="row.endDate"
                   type="date"
                   style="width: 100%;"
                   placeholder="请选择结束时间"
@@ -113,7 +123,7 @@ const edit = ref(false)
             <template #default="{ row }">
               <template v-if="edit">
                 <el-select
-                  :model-value="row.businessType"
+                  v-model="row.businessType"
                   placeholder="请选择任务类型"
                   style="width: 100%"
                   :options="taskTypeOptions"
@@ -127,7 +137,7 @@ const edit = ref(false)
           <el-table-column label="优先级" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-select :model-value="row.priority" placeholder="请选择优先级" style="width: 100%" :options="priorityOptions" />
+                <el-select v-model="row.priority" placeholder="请选择优先级" style="width: 100%" :options="priorityOptions" />
               </template>
               <template v-else>
                 {{ priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
@@ -137,17 +147,16 @@ const edit = ref(false)
           <el-table-column label="备注" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-input :model-value="row.remark" placeholder="请输入备注" maxlength="50" />
+                <el-input v-model="row.remark" placeholder="请输入备注" maxlength="50" />
               </template>
               <template v-else>
                 {{ row.remark || '-' }}
               </template>
             </template>
           </el-table-column>
-          <el-table-column v-if="edit" label="操作" fixed="right" width="100">
-            <el-button>
-              新建
-            </el-button>
+          <el-table-column v-if="edit" label="操作" fixed="right" width="120">
+            <el-button :icon="Plus" circle />
+            <el-button :icon="Delete" circle />
           </el-table-column>
         </el-table>
       </el-splitter-panel>
@@ -175,7 +184,7 @@ const edit = ref(false)
 <style lang="scss" scoped>
 .wrapper {
   width: 100%;
-  height: 400px;
+  height: 500px;
   padding: 20px;
   box-sizing: border-box;
 }
@@ -186,11 +195,11 @@ const edit = ref(false)
 }
 .splitter {
   :deep(.el-splitter-bar) {
-    margin: 0 6px;
+    margin: 0 4px;
   }
 }
 .table {
-  height: 100%;
+  height: calc(100% - 17px);
   border-radius: unset;
   --el-border-color: transparent;
 
@@ -207,6 +216,9 @@ const edit = ref(false)
 
   :deep(.el-table__header) {
     height: 50px;
+  }
+  :deep(.el-table__inner-wrapper::before) {
+    background-color: transparent;
   }
   :deep(.cell) {
     white-space: nowrap;
