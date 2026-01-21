@@ -8,10 +8,11 @@ export const useTable = () => {
   const { gantt } = useGantt()
   const dataStore = useGanttDataStore()
 
-  let flag = false
   const props = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
     'rowKey': 'taskId',
     'highlightCurrentRow': true,
+    'showOverflowTooltip': true,
+    'defaultExpandAll': true,
     onScroll({ scrollTop }: any) {
       gantt.scrollTo(null, scrollTop)
       return true

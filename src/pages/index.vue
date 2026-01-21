@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
-import { useAjax } from '@falconix/use-ajax'
 import dayjs from 'dayjs'
 import { useGanttDataStore } from './use-data'
 import { useGantt } from './use-gantt'
@@ -8,56 +7,64 @@ import { useOptions } from './use-options'
 import { useTable } from './use-table'
 import { useZoom } from './use-zoom'
 
-const { statusOptions, priorityOptions, taskTypeOptions } = useOptions()
-
-const { init: iniGantt, deinit: deinitGantt, gantt, openAllTasks } = useGantt()
-const dataStore = useGanttDataStore()
+const { init: iniGantt, deinit: deinitGantt } = useGantt()
 const { init: initTable, deinit: deinitTable, props: tableProps } = useTable()
+const { planListOptions, statusOptions, priorityOptions, taskTypeOptions, personTreeData } = useOptions()
+const dataStore = useGanttDataStore()
 const { props: zoomProps } = useZoom()
-
-const edit = ref(false)
 
 const tableRef = ref<TableInstance | null>(null)
 const ganttRef = ref<HTMLElement | null>(null)
 onMounted(async () => {
   initTable(tableRef)
   iniGantt(ganttRef)
-  const { result } = await useAjax.post({
-    url: `https://test.yingmai.net:9003/api/ym-project/projectPlan/listDetail`,
-    data: {
-      projectId: dataStore.projectId,
-      planId: dataStore.planId,
-    },
-  })
-  console.log(result)
-  dataStore.setData(result.projectTaskList, [])
-  gantt.parse({
-    tasks: dataStore.tasks,
-    links: dataStore.links,
-  })
-  openAllTasks()
+  dataStore.projectId = '3071'
 })
 onUnmounted(() => {
   deinitGantt()
   deinitTable()
 })
+const edit = ref(false)
 </script>
 
 <template>
   <div class="toolbar">
     <el-input v-model="dataStore.projectId" style="width: 120px" />
-    <el-input v-model="dataStore.planId" style="width: 120px" />
+    <el-select
+      v-model="dataStore.planId"
+      style="width: 200px"
+      :options="planListOptions"
+    />
     <el-switch v-model="edit" active-text="edit" />
     <el-segmented v-bind="zoomProps" style="margin-left: auto" />
   </div>
   <div class="wrapper">
     <el-splitter class="splitter">
       <el-splitter-panel>
-        <el-table ref="tableRef" class="table" :data="dataStore.data" default-expand-all v-bind="tableProps">
+        <el-table ref="tableRef" class="table" v-bind="tableProps" :data="dataStore.data">
           <el-table-column prop="taskId" label=" " fixed width="140" />
-          <el-table-column prop="taskName" label="阶段名称" fixed width="140" />
-          <el-table-column prop="taskName" label="负责人" width="140" />
-          <el-table-column label="状态" width="140">
+          <el-table-column prop="taskName" label="阶段名称" fixed width="200" />
+          <el-table-column label="负责人" width="200">
+            <template #default="{ row }">
+              <template v-if="edit">
+                <el-tree-select
+                  v-model="row.directors"
+                  :data="personTreeData"
+                  multiple
+                  clearable
+                  filterable
+                  collapse-tags
+                  collapse-tags-tooltip
+                  placeholder="请选择负责人"
+                  style="width: 100%"
+                />
+              </template>
+              <template v-else>
+                {{ row.directorName || '-' }}
+              </template>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" width="200">
             <template #default="{ row }">
               <template v-if="edit">
                 <el-select
@@ -72,7 +79,7 @@ onUnmounted(() => {
               </template>
             </template>
           </el-table-column>
-          <el-table-column label="开始时间" width="180">
+          <el-table-column label="开始时间" width="200">
             <template #default="{ row }">
               <template v-if="edit">
                 <el-date-picker
@@ -87,7 +94,7 @@ onUnmounted(() => {
               </template>
             </template>
           </el-table-column>
-          <el-table-column label="结束时间" width="180">
+          <el-table-column label="结束时间" width="200">
             <template #default="{ row }">
               <template v-if="edit">
                 <el-date-picker
@@ -102,7 +109,7 @@ onUnmounted(() => {
               </template>
             </template>
           </el-table-column>
-          <el-table-column label="任务类型" width="180">
+          <el-table-column label="任务类型" width="200">
             <template #default="{ row }">
               <template v-if="edit">
                 <el-select
@@ -117,7 +124,7 @@ onUnmounted(() => {
               </template>
             </template>
           </el-table-column>
-          <el-table-column label="优先级" width="160">
+          <el-table-column label="优先级" width="200">
             <template #default="{ row }">
               <template v-if="edit">
                 <el-select :model-value="row.priority" placeholder="请选择优先级" style="width: 100%" :options="priorityOptions" />
@@ -127,7 +134,7 @@ onUnmounted(() => {
               </template>
             </template>
           </el-table-column>
-          <el-table-column label="备注" width="160">
+          <el-table-column label="备注" width="200">
             <template #default="{ row }">
               <template v-if="edit">
                 <el-input :model-value="row.remark" placeholder="请输入备注" maxlength="50" />
@@ -138,13 +145,9 @@ onUnmounted(() => {
             </template>
           </el-table-column>
           <el-table-column v-if="edit" label="操作" fixed="right" width="100">
-            <template #default="{ row }">
-              <div v-if="edit">
-                <el-button>
-                  新建
-                </el-button>
-              </div>
-            </template>
+            <el-button>
+              新建
+            </el-button>
           </el-table-column>
         </el-table>
       </el-splitter-panel>
@@ -188,6 +191,19 @@ onUnmounted(() => {
 }
 .table {
   height: 100%;
+  border-radius: unset;
+  --el-border-color: transparent;
+
+  :deep(.cell > .el-select) {
+    margin-left: -12px;
+  }
+  :deep(.cell > .el-input) {
+    margin-left: -12px;
+  }
+
+  :deep(th.el-table__cell) {
+    background-color: #fff;
+  }
 
   :deep(.el-table__header) {
     height: 50px;

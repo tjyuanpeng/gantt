@@ -2,6 +2,7 @@ import type { Link, NewTask } from 'dhtmlx-gantt'
 import { useAjax } from '@falconix/use-ajax'
 import dayjs from 'dayjs'
 import { defineStore } from 'pinia'
+import { useGantt } from './use-gantt'
 
 const today = dayjs().startOf('day').toDate()
 const todayEnd = dayjs().endOf('day').toDate()
@@ -38,39 +39,41 @@ const _findDataItemById = (list: any[], id: string): any => {
 }
 
 export const useGanttDataStore = defineStore('ganttData', () => {
-  const projectId = ref('3071')
-  const planId = ref('3313')
-
+  const projectId = ref()
+  const planId = ref()
   const data = ref<any[]>([])
   const tasks = ref<NewTask[]>([])
   const links = ref<Link[]>([])
+
+  const { gantt, openAllTasks } = useGantt()
   const setData = (input: any[], inputLinks: any[]) => {
     data.value = input
     links.value = inputLinks
     const list = convert(input)
     tasks.value = list
+
+    gantt.parse({
+      tasks: tasks.value,
+      links: links.value,
+    })
+    openAllTasks()
   }
 
-  const taskTypeOptions = ref<any[]>([])
-  const getTaskTypeOptions = async () => {
+  const getPlanDetail = async () => {
     const { result } = await useAjax.post({
-      url: `/ym-project/public/listByProjectId`,
+      url: `https://test.yingmai.net:9003/api/ym-project/projectPlan/listDetail`,
       data: {
         projectId: projectId.value,
         planId: planId.value,
       },
     })
-    taskTypeOptions.value = result.map((i: any) => ({ label: i.stageName, value: i.stageId }))
+    setData(result.projectTaskList, [])
   }
-
-  onMounted(() => {
-    getTaskTypeOptions()
-  })
+  watch(planId, getPlanDetail)
 
   return {
     projectId,
     planId,
-    taskTypeOptions,
     data,
     tasks,
     links,

@@ -26,6 +26,7 @@ declare module 'vue' {
     ElSwitch: typeof import('@falconix/fep/es')['ElSwitch']
     ElTable: typeof import('@falconix/fep/es')['ElTable']
     ElTableColumn: typeof import('@falconix/fep/es')['ElTableColumn']
+    ElTreeSelect: typeof import('@falconix/fep/es')['ElTreeSelect']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }
@@ -47,6 +48,7 @@ declare global {
   const ElSwitch: typeof import('@falconix/fep/es')['ElSwitch']
   const ElTable: typeof import('@falconix/fep/es')['ElTable']
   const ElTableColumn: typeof import('@falconix/fep/es')['ElTableColumn']
+  const ElTreeSelect: typeof import('@falconix/fep/es')['ElTreeSelect']
   const RouterLink: typeof import('vue-router')['RouterLink']
   const RouterView: typeof import('vue-router')['RouterView']
 }

@@ -1,6 +1,23 @@
 import { useAjax } from '@falconix/use-ajax'
 import { useGanttDataStore } from './use-data'
 
+const recurPersonTreeData = (list: any[]) => {
+  const result = []
+  for (const item of list) {
+    const datum: any = {
+      label: item.deptName,
+      value: item.deptId,
+    }
+    if (item.children && item.children.length) {
+      datum.children = recurPersonTreeData(item.children)
+    } else if (item.users) {
+      datum.children = item.users.map((i: any) => ({ label: i.nickName, value: i.userId }))
+    }
+    result.push(datum)
+  }
+  return result
+}
+
 export const useOptions = () => {
   const dataStore = useGanttDataStore()
 
@@ -18,8 +35,24 @@ export const useOptions = () => {
     { label: 'P4', value: 4 },
   ])
 
+  const planListOptions = ref<any[]>([])
+  const resolvePlanListOptions = async () => {
+    const { result } = await useAjax.post({
+      url: `/ym-project/projectPlan/list`,
+      data: {
+        projectId: dataStore.projectId,
+      },
+    })
+
+    planListOptions.value = result.map((i: any) => ({ label: i.planName, value: i.planId }))
+    if (planListOptions.value[0]) {
+      dataStore.planId = planListOptions.value[0].value
+    }
+  }
+  watch(() => dataStore.projectId, resolvePlanListOptions)
+
   const taskTypeOptions = ref<any[]>([])
-  const getTaskTypeOptions = async () => {
+  const resolveTaskTypeOptions = async () => {
     const { result } = await useAjax.post({
       url: `/ym-project/public/listByProjectId`,
       data: {
@@ -29,14 +62,27 @@ export const useOptions = () => {
     })
     taskTypeOptions.value = result.map((i: any) => ({ label: i.stageName, value: i.stageId }))
   }
+  watch(() => dataStore.planId, resolveTaskTypeOptions)
 
-  onMounted(() => {
-    getTaskTypeOptions()
-  })
+  const personTreeData = ref<any[]>([])
+  const resolvePersonTreeData = async () => {
+    const { result } = await useAjax({
+      url: `/ym-project/public/queryDeptTreeListByProjectId`,
+      params: {
+        projectId: dataStore.projectId,
+      },
+    })
+
+    personTreeData.value = recurPersonTreeData(result)
+    console.log('# recurPersonTreeData', personTreeData.value)
+  }
+  watch(() => dataStore.projectId, resolvePersonTreeData)
 
   return {
+    planListOptions,
     statusOptions,
     priorityOptions,
     taskTypeOptions,
+    personTreeData,
   }
 }
