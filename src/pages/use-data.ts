@@ -38,22 +38,23 @@ const _findDataItemById = (list: any[], id: string): any => {
 }
 
 export const useGanttDataStore = defineStore('ganttData', () => {
+  const projectId = ref('3071')
+  const planId = ref('3313')
+
   const data = ref<any[]>([])
   const tasks = ref<NewTask[]>([])
   const links = ref<Link[]>([])
-
   const setData = (input: any[], inputLinks: any[]) => {
     data.value = input
     links.value = inputLinks
     const list = convert(input)
     tasks.value = list
   }
-  const projectId = ref('3071')
-  const planId = ref('3313')
+
   const taskTypeOptions = ref<any[]>([])
   const getTaskTypeOptions = async () => {
     const { result } = await useAjax.post({
-      url: `https://test.yingmai.net:9003/api/ym-project/public/listByProjectId`,
+      url: `/ym-project/public/listByProjectId`,
       data: {
         projectId: projectId.value,
         planId: planId.value,

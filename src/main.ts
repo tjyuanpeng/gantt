@@ -5,6 +5,7 @@ import router from './router'
 import store from './store'
 
 setUseAjaxGlobalConfig({
+  baseURL: `https://test.yingmai.net:9003/api/`,
   gotoLogin: () => {
     console.log('# gotoLogin')
   },

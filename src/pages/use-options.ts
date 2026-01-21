@@ -21,7 +21,7 @@ export const useOptions = () => {
   const taskTypeOptions = ref<any[]>([])
   const getTaskTypeOptions = async () => {
     const { result } = await useAjax.post({
-      url: `https://test.yingmai.net:9003/api/ym-project/public/listByProjectId`,
+      url: `/ym-project/public/listByProjectId`,
       data: {
         projectId: dataStore.projectId,
         planId: dataStore.planId,

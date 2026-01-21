@@ -9,28 +9,12 @@ export const useGantt = () => {
   const { init: initConfigs } = useConfigs()
   const openAllTasks = () => gantt.batchUpdate(() => gantt.eachTask(task => gantt.open(task.id)))
 
-  const attachEvent = () => {
-    // gantt.attachEvent('onAfterTaskDrag', (id, mode) => {
-    //   console.log('# onAfterTaskDrag', id, mode)
-    // })
-    // gantt.attachEvent('onDataRender', () => {
-    //   console.log('# onDataRender')
-    // })
-    // gantt.attachEvent('onGanttRender', () => {
-    //   console.log('# onGanttRender')
-    // })
-    // gantt.attachEvent('onAfterLinkAdd', (id, link) => {
-    //   console.log('# onAfterLinkAdd', id, link)
-    // })
-  }
-
   const ganttRef = ref<HTMLElement | null>(null)
   const init = (container: Ref<HTMLElement | null>) => {
     ganttRef.value = container.value
     initConfigs()
     initZoom()
     gantt.init(ganttRef.value!)
-    // attachEvent()
 
     gantt.createDataProcessor({
       task: {
