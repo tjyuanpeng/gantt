@@ -17,19 +17,13 @@ export const useTable = () => {
       gantt.scrollTo(null, scrollTop)
       return true
     },
-    'onCurrent-change': function (row: any) {
+    'onCurrent-change': (row: any) => {
       gantt.selectTask(row.taskId)
       const task = gantt.getTask(row.taskId)
       const pos = gantt.getTaskPosition(task)
       gantt.scrollTo(pos.left - 40, null)
     },
-    'onExpand-change': function (row: any, expanded: any[]) {
-      if (expanded) {
-        gantt.open(row.taskId)
-      } else {
-        gantt.close(row.taskId)
-      }
-    },
+    'onExpand-change': (row: any, expanded: any[]) => expanded ? gantt.open(row.taskId) : gantt.close(row.taskId),
   })
 
   const init = (table: Ref<TableInstance | null>) => {

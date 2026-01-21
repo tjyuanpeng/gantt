@@ -2,6 +2,7 @@
 import type { TableInstance } from '@falconix/fep'
 import { Delete, Plus } from '@falconix/icons-vue'
 import dayjs from 'dayjs'
+import Contextmenu from './contextmenu.vue'
 import { useGanttDataStore } from './use-data'
 import { useGantt } from './use-gantt'
 import { useOptions } from './use-options'
@@ -25,7 +26,36 @@ onUnmounted(() => {
   deinitGantt()
   deinitTable()
 })
+const contextmenuRef = ref<InstanceType<typeof Contextmenu> | null>(null)
+
 const edit = ref(true)
+
+const addTask = () => {
+  dataStore.data.push({
+    id: 123,
+    text: '',
+    type: undefined,
+    businessType: undefined,
+    parent: '0',
+    open: true,
+    start_date: '',
+    end_date: '',
+    priority: '',
+    remark: '',
+    status: '0',
+    taskSource: 1,
+    director: [],
+    businessTypeList: [],
+    systemId: undefined,
+    systemParent: '0',
+    directors: [],
+    directorName: '',
+    foldLinkId: null,
+    phaseTemplateId: '',
+    updateDataTime: null,
+    erpDetaill: null,
+  })
+}
 </script>
 
 <template>
@@ -37,12 +67,15 @@ const edit = ref(true)
       :options="planListOptions"
     />
     <el-switch v-model="edit" active-text="edit" />
+    <el-button type="primary" @click="addTask">
+      添加任务
+    </el-button>
     <el-segmented v-bind="zoomProps" style="margin-left: auto" />
   </div>
   <div class="wrapper">
     <el-splitter class="splitter">
       <el-splitter-panel>
-        <el-table ref="tableRef" class="table" v-bind="tableProps" :data="dataStore.data">
+        <el-table ref="tableRef" class="table" v-bind="tableProps" :data="dataStore.data" @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)">
           <el-table-column prop="taskId" label=" " fixed width="140" />
           <el-table-column label="阶段名称" width="200">
             <template #default="{ row }">
@@ -155,8 +188,10 @@ const edit = ref(true)
             </template>
           </el-table-column>
           <el-table-column v-if="edit" label="操作" fixed="right" width="120">
-            <el-button :icon="Plus" circle />
-            <el-button :icon="Delete" circle />
+            <template #default="{ row }">
+              <el-button v-if="row.taskSource !== 2" :icon="Plus" circle />
+              <el-button v-if="row.taskSource === 1" :icon="Delete" circle />
+            </template>
           </el-table-column>
         </el-table>
       </el-splitter-panel>
@@ -165,6 +200,7 @@ const edit = ref(true)
       </el-splitter-panel>
     </el-splitter>
   </div>
+  <Contextmenu ref="contextmenuRef" />
   <div class="info">
     <div>
       <h3>data:</h3>
@@ -209,11 +245,9 @@ const edit = ref(true)
   :deep(.cell > .el-input) {
     margin-left: -12px;
   }
-
   :deep(th.el-table__cell) {
     background-color: #fff;
   }
-
   :deep(.el-table__header) {
     height: 50px;
   }
