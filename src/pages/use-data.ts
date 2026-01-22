@@ -3,7 +3,6 @@ import { useAjax } from '@falconix/use-ajax'
 import dayjs from 'dayjs'
 import { defineStore } from 'pinia'
 import { useGantt } from './use-gantt'
-import { useTable } from './use-table'
 
 interface Task {
   id: string
@@ -59,7 +58,6 @@ const _getIds = (item: any): string[] => {
 }
 
 export const useGanttDataStore = defineStore('ganttData', () => {
-  const { tableRef } = useTable()
   const projectId = ref()
   const planId = ref()
   const plan = ref()
