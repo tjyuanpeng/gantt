@@ -28,7 +28,7 @@ onUnmounted(() => {
 })
 const contextmenuRef = ref<InstanceType<typeof Contextmenu> | null>(null)
 
-const edit = ref(true)
+const edit = ref(false)
 </script>
 
 <template>
@@ -38,6 +38,12 @@ const edit = ref(true)
       style="width: 200px"
       :options="planListOptions"
     />
+    <el-button @click="edit = !edit">
+      编辑当前计划
+    </el-button>
+    <el-button>
+      删除当前计划
+    </el-button>
     <el-button>
       新增计划
     </el-button>
@@ -50,15 +56,14 @@ const edit = ref(true)
   </div>
   <div class="toolbar">
     <el-input placeholder="计划名称" style="width: 200px" />
-    <el-switch v-model="edit" active-text="edit" />
     <el-button @click="dataStore.addTask()">
       添加任务
     </el-button>
     <el-button>
-      保存当前计划
+      退出编辑模式
     </el-button>
     <el-button>
-      删除当前计划
+      保存当前计划
     </el-button>
     <el-segmented v-bind="zoomProps" style="margin-left: auto" />
   </div>
@@ -66,7 +71,7 @@ const edit = ref(true)
     <el-splitter class="splitter">
       <el-splitter-panel>
         <el-table ref="tableRef" class="table" v-bind="tableProps" :data="dataStore.data" @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)">
-          <el-table-column label=" " fixed width="120" />
+          <el-table-column label=" " fixed width="60" />
           <el-table-column label="类型" width="200">
             <template #default="{ row }">
               <template v-if="edit">
