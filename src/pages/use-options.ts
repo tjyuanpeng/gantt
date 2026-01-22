@@ -6,7 +6,7 @@ const recurPersonTreeData = (list: any[]) => {
   for (const item of list) {
     const datum: any = {
       label: item.deptName,
-      value: item.deptId,
+      value: `deptId-${item.deptId}`,
     }
     if (item.children && item.children.length) {
       datum.children = recurPersonTreeData(item.children)
@@ -17,9 +17,33 @@ const recurPersonTreeData = (list: any[]) => {
   }
   return result
 }
+const _findPersonItemByIds = (list: any[], ids: string[]): any[] => {
+  if (!ids || !ids.length) {
+    return []
+  }
+  const result = []
+  for (const item of list) {
+    if (ids.includes(item.value)) {
+      result.push(item)
+    }
+    if (item.children && item.children.length) {
+      const found = _findPersonItemByIds(item.children, ids)
+      if (found && found.length) {
+        result.push(...found)
+      }
+    }
+  }
+  return result
+}
 
 export const useOptions = () => {
   const dataStore = useGanttDataStore()
+
+  const taskTypeOptions = ref([
+    { label: '阶段', value: 0 },
+    { label: '任务', value: 1 },
+    { label: '里程碑', value: 2 },
+  ])
 
   const statusOptions = ref([
     { label: '未开始', value: 0 },
@@ -43,7 +67,6 @@ export const useOptions = () => {
         projectId: dataStore.projectId,
       },
     })
-
     planListOptions.value = result.map((i: any) => ({ label: i.planName, value: i.planId }))
     if (planListOptions.value[0]) {
       dataStore.planId = planListOptions.value[0].value
@@ -59,13 +82,12 @@ export const useOptions = () => {
         projectId: dataStore.projectId,
       },
     })
-
     personTreeData.value = recurPersonTreeData(result)
   }
   watch(() => dataStore.projectId, resolvePersonTreeData)
 
-  const taskTypeOptions = ref<any[]>([])
-  const resolveTaskTypeOptions = async () => {
+  const stageTypeOptions = ref<any[]>([])
+  const resolveStageTypeOptions = async () => {
     const { result } = await useAjax.post({
       url: `/ym-project/public/listByProjectId`,
       data: {
@@ -73,15 +95,18 @@ export const useOptions = () => {
         planId: dataStore.planId,
       },
     })
-    taskTypeOptions.value = result.map((i: any) => ({ label: i.stageName, value: i.stageId }))
+    stageTypeOptions.value = result.map((i: any) => ({ label: i.stageName, value: i.stageId }))
   }
-  watch(() => dataStore.planId, resolveTaskTypeOptions)
+  watch(() => dataStore.planId, resolveStageTypeOptions)
 
   return {
+    taskTypeOptions,
     statusOptions,
     priorityOptions,
     planListOptions,
-    taskTypeOptions,
+    stageTypeOptions,
     personTreeData,
+    findPersonItemByIds: (ids: string[]) => _findPersonItemByIds(personTreeData.value, ids),
+    getPersonNamesByDatum: (row: any) => _findPersonItemByIds(personTreeData.value, row.directors?.map((i: any) => i.userId) || []).map((i: any) => i.label).join(', '),
   }
 }

@@ -32,7 +32,7 @@ export const useTable = () => {
       tableRef.value?.setScrollTop(top)
     })
     gantt.attachEvent('onTaskSelected', (id: string) => {
-      const found = dataStore.findDataItemById(id)
+      const found = dataStore.findDatumById(id)
       found && tableRef.value?.setCurrentRow(found)
     })
   }

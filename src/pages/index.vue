@@ -9,9 +9,9 @@ import { useOptions } from './use-options'
 import { useTable } from './use-table'
 import { useZoom } from './use-zoom'
 
-const { init: iniGantt, deinit: deinitGantt } = useGantt()
+const { init: iniGantt, deinit: deinitGantt, gantt } = useGantt()
 const { init: initTable, deinit: deinitTable, props: tableProps } = useTable()
-const { planListOptions, statusOptions, priorityOptions, taskTypeOptions, personTreeData } = useOptions()
+const { taskTypeOptions, planListOptions, statusOptions, priorityOptions, stageTypeOptions, personTreeData, getPersonNamesByDatum } = useOptions()
 const dataStore = useGanttDataStore()
 const { props: zoomProps } = useZoom()
 
@@ -20,7 +20,7 @@ const ganttRef = ref<HTMLElement | null>(null)
 onMounted(async () => {
   initTable(tableRef)
   iniGantt(ganttRef)
-  dataStore.projectId = '3071'
+  dataStore.projectId = '41'
 })
 onUnmounted(() => {
   deinitGantt()
@@ -31,18 +31,18 @@ const contextmenuRef = ref<InstanceType<typeof Contextmenu> | null>(null)
 const edit = ref(true)
 
 const addTask = () => {
-  dataStore.data.push({
-    id: 123,
+  const task = {
+    taskId: '123',
     text: '',
     type: undefined,
     businessType: undefined,
     parent: '0',
     open: true,
-    start_date: '',
-    end_date: '',
+    start_date: dayjs().startOf('day').toDate(),
+    end_date: dayjs().endOf('day').toDate(),
     priority: '',
     remark: '',
-    status: '0',
+    status: 0,
     taskSource: 1,
     director: [],
     businessTypeList: [],
@@ -54,33 +54,66 @@ const addTask = () => {
     phaseTemplateId: '',
     updateDataTime: null,
     erpDetaill: null,
+  }
+  dataStore.data.push(task)
+  dataStore.tasks.push({
+    id: task.taskId,
+    text: undefined,
+    start_date: dayjs().startOf('day').toDate(),
+    end_date: dayjs().endOf('day').toDate(),
+    parent: '0',
   })
+  gantt.parse({
+    tasks: dataStore.tasks,
+    links: dataStore.links,
+  })
+  gantt.refreshData()
 }
 </script>
 
 <template>
   <div class="toolbar">
-    <el-input v-model="dataStore.projectId" style="width: 120px" />
     <el-select
       v-model="dataStore.planId"
       style="width: 200px"
       :options="planListOptions"
     />
+    <el-input :model-value="dataStore.plan?.planName" placeholder="计划名称" style="width: 200px" />
     <el-switch v-model="edit" active-text="edit" />
-    <el-button type="primary" @click="addTask">
+    <el-button @click="addTask">
       添加任务
     </el-button>
-    <el-segmented v-bind="zoomProps" style="margin-left: auto" />
+
+    <el-button style="margin-left: auto">
+      保存计划
+    </el-button>
+    <el-button>
+      新增计划
+    </el-button>
+    <el-button>
+      删除计划
+    </el-button>
+    <el-button>
+      导入计划
+    </el-button>
+    <el-button>
+      导出计划
+    </el-button>
+    <el-segmented v-bind="zoomProps" />
   </div>
   <div class="wrapper">
     <el-splitter class="splitter">
       <el-splitter-panel>
         <el-table ref="tableRef" class="table" v-bind="tableProps" :data="dataStore.data" @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)">
-          <el-table-column prop="taskId" label=" " fixed width="140" />
+          <el-table-column label=" " fixed width="140">
+            <template #default="{ row }">
+              {{ taskTypeOptions.find((i: any) => i.value === row.taskType)?.label || '-' }}
+            </template>
+          </el-table-column>
           <el-table-column label="阶段名称" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-input v-model="row.taskName" placeholder="请输入阶段名称" maxlength="50" />
+                <el-input v-model.lazy="row.taskName" placeholder="请输入阶段名称" maxlength="30" />
               </template>
               <template v-else>
                 {{ row.taskName || '-' }}
@@ -91,31 +124,25 @@ const addTask = () => {
             <template #default="{ row }">
               <template v-if="edit">
                 <el-tree-select
-                  v-model="row.directors"
                   :data="personTreeData"
+                  :model-value="row.directors?.map((i: any) => i.userId)"
                   multiple
-                  clearable
                   filterable
                   collapse-tags
                   collapse-tags-tooltip
                   placeholder="请选择负责人"
-                  style="width: 100%"
+                  @update:model-value="(val: any) => row.directors = val.map((i: any) => ({ userId: i }))"
                 />
               </template>
               <template v-else>
-                {{ row.directorName || '-' }}
+                {{ getPersonNamesByDatum(row) || '-' }}
               </template>
             </template>
           </el-table-column>
           <el-table-column label="状态" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-select
-                  v-model="row.status"
-                  placeholder="请选择状态"
-                  style="width: 100%"
-                  :options="statusOptions"
-                />
+                <el-select v-model="row.status" placeholder="请选择状态" :options="statusOptions" />
               </template>
               <template v-else>
                 {{ statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
@@ -125,12 +152,7 @@ const addTask = () => {
           <el-table-column label="开始时间" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-date-picker
-                  v-model="row.startDate"
-                  type="date"
-                  style="width: 100%;"
-                  placeholder="请选择开始时间"
-                />
+                <el-date-picker v-model="row.startDate" type="date" :clearable="false" placeholder="请选择开始时间" />
               </template>
               <template v-else>
                 {{ row.startDate ? dayjs(row.startDate).format('YYYY-MM-DD') : '-' }}
@@ -140,12 +162,7 @@ const addTask = () => {
           <el-table-column label="结束时间" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-date-picker
-                  v-model="row.endDate"
-                  type="date"
-                  style="width: 100%;"
-                  placeholder="请选择结束时间"
-                />
+                <el-date-picker v-model="row.endDate" type="date" :clearable="false" placeholder="请选择结束时间" />
               </template>
               <template v-else>
                 {{ row.endDate ? dayjs(row.endDate).format('YYYY-MM-DD') : '-' }}
@@ -155,22 +172,17 @@ const addTask = () => {
           <el-table-column label="任务类型" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-select
-                  v-model="row.businessType"
-                  placeholder="请选择任务类型"
-                  style="width: 100%"
-                  :options="taskTypeOptions"
-                />
+                <el-select v-model="row.stageId" placeholder="请选择任务类型" :options="stageTypeOptions" />
               </template>
               <template v-else>
-                {{ taskTypeOptions.find((i: any) => i.value === row.businessType)?.label || '-' }}
+                {{ stageTypeOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
               </template>
             </template>
           </el-table-column>
           <el-table-column label="优先级" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-select v-model="row.priority" placeholder="请选择优先级" style="width: 100%" :options="priorityOptions" />
+                <el-select v-model="row.priority" placeholder="请选择优先级" :options="priorityOptions" />
               </template>
               <template v-else>
                 {{ priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
@@ -180,7 +192,7 @@ const addTask = () => {
           <el-table-column label="备注" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-input v-model="row.remark" placeholder="请输入备注" maxlength="50" />
+                <el-input v-model.lazy="row.remark" placeholder="请输入备注" maxlength="50" />
               </template>
               <template v-else>
                 {{ row.remark || '-' }}
@@ -218,20 +230,20 @@ const addTask = () => {
 </template>
 
 <style lang="scss" scoped>
+.toolbar {
+  display: flex;
+  gap: 12px;
+  padding: 20px 20px 0;
+}
 .wrapper {
   width: 100%;
   height: 500px;
   padding: 20px;
   box-sizing: border-box;
 }
-.toolbar {
-  display: flex;
-  gap: 12px;
-  padding: 20px;
-}
 .splitter {
   :deep(.el-splitter-bar) {
-    margin: 0 4px;
+    margin: 0 3px;
   }
 }
 .table {
@@ -240,9 +252,11 @@ const addTask = () => {
   --el-border-color: transparent;
 
   :deep(.cell > .el-select) {
+    width: 100%;
     margin-left: -12px;
   }
   :deep(.cell > .el-input) {
+    width: 100%;
     margin-left: -12px;
   }
   :deep(th.el-table__cell) {
@@ -260,6 +274,9 @@ const addTask = () => {
   :deep(.el-table__row) {
     height: 50px;
   }
+  :deep(.el-input__prefix) {
+    display: none;
+  }
 }
 .ccell {
   width: 100%;
@@ -273,6 +290,32 @@ const addTask = () => {
 
   :deep(.gantt_layout_root) {
     border: none;
+  }
+  :deep(.gantt_selected) {
+    background-color: var(--el-color-primary-light-9);
+  }
+  :deep(.weekend) {
+    background-color: #f8f9fa;
+  }
+  :deep(.task-noStart) {
+    background-color: #999999;
+  }
+  :deep(.task-in-progress) {
+    background-color: #267dff;
+  }
+  :deep(.task-delayed) {
+    background-color: #ff6868;
+  }
+  :deep(.task-completed) {
+    background-color: #09be00;
+  }
+  :deep(.gantt_task_content) {
+    padding: 0 16px;
+    box-sizing: border-box;
+    text-align: left;
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
   }
 }
 .info {
