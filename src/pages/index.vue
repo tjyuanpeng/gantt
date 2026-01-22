@@ -78,20 +78,8 @@ const addTask = () => {
       style="width: 200px"
       :options="planListOptions"
     />
-    <el-input :model-value="dataStore.plan?.planName" placeholder="计划名称" style="width: 200px" />
-    <el-switch v-model="edit" active-text="edit" />
-    <el-button @click="addTask">
-      添加任务
-    </el-button>
-
-    <el-button style="margin-left: auto">
-      保存计划
-    </el-button>
     <el-button>
       新增计划
-    </el-button>
-    <el-button>
-      删除计划
     </el-button>
     <el-button>
       导入计划
@@ -99,7 +87,20 @@ const addTask = () => {
     <el-button>
       导出计划
     </el-button>
-    <el-segmented v-bind="zoomProps" />
+  </div>
+  <div class="toolbar">
+    <el-input placeholder="计划名称" style="width: 200px" />
+    <el-switch v-model="edit" active-text="edit" />
+    <el-button @click="addTask">
+      添加任务
+    </el-button>
+    <el-button>
+      保存当前计划
+    </el-button>
+    <el-button>
+      删除当前计划
+    </el-button>
+    <el-segmented v-bind="zoomProps" style="margin-left: auto" />
   </div>
   <div class="wrapper">
     <el-splitter class="splitter">

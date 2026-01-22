@@ -44,6 +44,10 @@ export const useConfigs = () => {
       gantt.templates.timeline_cell_class = function (_item, date) {
         return date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : ''
       }
+      gantt.templates.task_text = function (_start, _end, task) {
+        const item = dataStore.findDatumById(`${task.id}`)
+        return item.taskName
+      }
       gantt.templates.task_class = (_start, end, task) => {
         const item = dataStore.findDatumById(`${task.id}`)
         switch (item.status) {
