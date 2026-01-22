@@ -42,7 +42,6 @@ export const useOptions = () => {
   const taskTypeOptions = ref([
     { label: '阶段', value: 0 },
     { label: '任务', value: 1 },
-    { label: '里程碑', value: 2 },
   ])
 
   const statusOptions = ref([

@@ -1,12 +1,15 @@
 import type { Ref } from 'vue'
+import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { useConfigs } from './use-configs'
+import { useGanttDataStore } from './use-data'
 import { useZoom } from './use-zoom'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
 export const useGantt = () => {
   const { init: initZoom } = useZoom()
   const { init: initConfigs } = useConfigs()
+  const dataStore = useGanttDataStore()
   const openAllTasks = () => gantt.batchUpdate(() => gantt.eachTask(task => gantt.open(task.id)))
 
   const ganttRef = ref<HTMLElement | null>(null)
@@ -22,8 +25,12 @@ export const useGantt = () => {
           console.log('# create task', data)
         },
         async update(data, id) {
-          console.log('# update task', data, id)
-          console.log('# 22', typeof data.start_date)
+          const found = dataStore.findDatumById(`${id}`)
+          if (!found) {
+            return
+          }
+          found.startDate = dayjs(data.start_date, 'DD-MM-YYYY HH:mm').startOf('day').format('YYYY-MM-DD HH:mm:ss')
+          found.endDate = dayjs(data.end_date, 'DD-MM-YYYY HH:mm').endOf('day').format('YYYY-MM-DD HH:mm:ss')
         },
         async delete(id) {
           console.log('# delete task', id)

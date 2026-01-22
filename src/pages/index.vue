@@ -9,7 +9,7 @@ import { useOptions } from './use-options'
 import { useTable } from './use-table'
 import { useZoom } from './use-zoom'
 
-const { init: iniGantt, deinit: deinitGantt, gantt } = useGantt()
+const { init: iniGantt, deinit: deinitGantt } = useGantt()
 const { init: initTable, deinit: deinitTable, props: tableProps } = useTable()
 const { taskTypeOptions, planListOptions, statusOptions, priorityOptions, stageTypeOptions, personTreeData, getPersonNamesByDatum } = useOptions()
 const dataStore = useGanttDataStore()
@@ -29,46 +29,6 @@ onUnmounted(() => {
 const contextmenuRef = ref<InstanceType<typeof Contextmenu> | null>(null)
 
 const edit = ref(true)
-
-const addTask = () => {
-  const task = {
-    taskId: '123',
-    text: '',
-    type: undefined,
-    businessType: undefined,
-    parent: '0',
-    open: true,
-    start_date: dayjs().startOf('day').toDate(),
-    end_date: dayjs().endOf('day').toDate(),
-    priority: '',
-    remark: '',
-    status: 0,
-    taskSource: 1,
-    director: [],
-    businessTypeList: [],
-    systemId: undefined,
-    systemParent: '0',
-    directors: [],
-    directorName: '',
-    foldLinkId: null,
-    phaseTemplateId: '',
-    updateDataTime: null,
-    erpDetaill: null,
-  }
-  dataStore.data.push(task)
-  dataStore.tasks.push({
-    id: task.taskId,
-    text: undefined,
-    start_date: dayjs().startOf('day').toDate(),
-    end_date: dayjs().endOf('day').toDate(),
-    parent: '0',
-  })
-  gantt.parse({
-    tasks: dataStore.tasks,
-    links: dataStore.links,
-  })
-  gantt.refreshData()
-}
 </script>
 
 <template>
@@ -91,7 +51,7 @@ const addTask = () => {
   <div class="toolbar">
     <el-input placeholder="计划名称" style="width: 200px" />
     <el-switch v-model="edit" active-text="edit" />
-    <el-button @click="addTask">
+    <el-button @click="dataStore.addTask()">
       添加任务
     </el-button>
     <el-button>
@@ -106,15 +66,26 @@ const addTask = () => {
     <el-splitter class="splitter">
       <el-splitter-panel>
         <el-table ref="tableRef" class="table" v-bind="tableProps" :data="dataStore.data" @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)">
-          <el-table-column label=" " fixed width="140">
+          <el-table-column label=" " fixed width="120" />
+          <el-table-column label="类型" width="200">
             <template #default="{ row }">
-              {{ taskTypeOptions.find((i: any) => i.value === row.taskType)?.label || '-' }}
+              <template v-if="edit">
+                <el-select v-model="row.taskType" placeholder="请选择类型" :options="taskTypeOptions" />
+              </template>
+              <template v-else>
+                {{ taskTypeOptions.find((i: any) => i.value === row.taskType)?.label || '-' }}
+              </template>
             </template>
           </el-table-column>
           <el-table-column label="阶段名称" width="200">
             <template #default="{ row }">
-              <template v-if="edit">
-                <el-input v-model.lazy="row.taskName" placeholder="请输入阶段名称" maxlength="30" />
+              <template v-if="edit && row.taskSource === 1">
+                <el-input
+                  v-model="row.taskName"
+                  placeholder="请输入阶段名称"
+                  maxlength="30"
+                  @change="() => dataStore.updateTask(row)"
+                />
               </template>
               <template v-else>
                 {{ row.taskName || '-' }}
@@ -143,7 +114,7 @@ const addTask = () => {
           <el-table-column label="状态" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-select v-model="row.status" placeholder="请选择状态" :options="statusOptions" />
+                <el-select v-model="row.status" placeholder="请选择状态" :options="statusOptions" @change="() => dataStore.updateTask(row, true)" />
               </template>
               <template v-else>
                 {{ statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
@@ -153,20 +124,20 @@ const addTask = () => {
           <el-table-column label="开始时间" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-date-picker v-model="row.startDate" type="date" :clearable="false" placeholder="请选择开始时间" />
+                <el-date-picker v-model="row.startDate" type="date" :clearable="false" value-format="YYYY-MM-DD HH:mm:ss" placeholder="请选择开始时间" @change="() => dataStore.updateTask(row, true)" />
               </template>
               <template v-else>
-                {{ row.startDate ? dayjs(row.startDate).format('YYYY-MM-DD') : '-' }}
+                {{ row.startDate ? dayjs(row.startDate, "YYYY-MM-DD HH:mm:ss").format('YYYY-MM-DD') : '-' }}
               </template>
             </template>
           </el-table-column>
           <el-table-column label="结束时间" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-date-picker v-model="row.endDate" type="date" :clearable="false" placeholder="请选择结束时间" />
+                <el-date-picker v-model="row.endDate" type="date" :clearable="false" value-format="YYYY-MM-DD HH:mm:ss" placeholder="请选择结束时间" @change="() => dataStore.updateTask(row, true)" />
               </template>
               <template v-else>
-                {{ row.endDate ? dayjs(row.endDate).format('YYYY-MM-DD') : '-' }}
+                {{ row.endDate ? dayjs(row.endDate, "YYYY-MM-DD HH:mm:ss").format('YYYY-MM-DD') : '-' }}
               </template>
             </template>
           </el-table-column>
@@ -202,8 +173,8 @@ const addTask = () => {
           </el-table-column>
           <el-table-column v-if="edit" label="操作" fixed="right" width="120">
             <template #default="{ row }">
-              <el-button v-if="row.taskSource !== 2" :icon="Plus" circle />
-              <el-button v-if="row.taskSource === 1" :icon="Delete" circle />
+              <el-button v-if="row.taskSource !== 2" :icon="Plus" circle @click="dataStore.addTask(row)" />
+              <el-button v-if="row.taskSource === 1" :icon="Delete" circle @click="dataStore.removeTask(row.taskId)" />
             </template>
           </el-table-column>
         </el-table>

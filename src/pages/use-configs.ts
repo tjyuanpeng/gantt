@@ -30,6 +30,9 @@ export const useConfigs = () => {
       gantt.plugins({ tooltip: true })
       gantt.templates.tooltip_text = (_start, _end, task) => {
         const item = dataStore.findDatumById(`${task.id}`)
+        if (!item) {
+          return ''
+        }
         return `
           <table>
             <tr><td style="width: 5em;">名称:</td><td>${item.taskName}</td></tr>
@@ -45,14 +48,14 @@ export const useConfigs = () => {
         return date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : ''
       }
       gantt.templates.task_text = function (_start, _end, task) {
-        const item = dataStore.findDatumById(`${task.id}`)
-        return item.taskName
+        return dataStore.findDatumById(`${task.id}`)?.taskName || '-'
       }
       gantt.templates.task_class = (_start, end, task) => {
         const item = dataStore.findDatumById(`${task.id}`)
+        if (!item) {
+          return 'task-noStart'
+        }
         switch (item.status) {
-          case 0:
-            return 'task-noStart'
           case 1:
             if (now <= end) {
               return 'task-in-progress'
@@ -62,6 +65,7 @@ export const useConfigs = () => {
           case 2:
             return 'task-completed'
         }
+        return 'task-noStart'
       }
     },
   }

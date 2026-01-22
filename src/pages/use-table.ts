@@ -18,8 +18,14 @@ export const useTable = () => {
       return true
     },
     'onCurrent-change': (row: any) => {
-      gantt.selectTask(row.taskId)
+      if (!row) {
+        return
+      }
       const task = gantt.getTask(row.taskId)
+      if (!task) {
+        return
+      }
+      gantt.selectTask(row.taskId)
       const pos = gantt.getTaskPosition(task)
       gantt.scrollTo(pos.left - 40, null)
     },
