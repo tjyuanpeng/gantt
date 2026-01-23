@@ -1,5 +1,6 @@
 import { useAjax } from '@falconix/use-ajax'
-import { useGanttDataStore } from './use-data'
+import { defineStore } from 'pinia'
+import { useDataStore } from './use-data'
 
 const recurPersonTreeData = (list: any[]) => {
   const result = []
@@ -17,7 +18,7 @@ const recurPersonTreeData = (list: any[]) => {
   }
   return result
 }
-const _findPersonItemByIds = (list: any[], ids: string[]): any[] => {
+const _getPersonItemsByIds = (list: any[], ids: string[]): any[] => {
   if (!ids || !ids.length) {
     return []
   }
@@ -27,7 +28,7 @@ const _findPersonItemByIds = (list: any[], ids: string[]): any[] => {
       result.push(item)
     }
     if (item.children && item.children.length) {
-      const found = _findPersonItemByIds(item.children, ids)
+      const found = _getPersonItemsByIds(item.children, ids)
       if (found && found.length) {
         result.push(...found)
       }
@@ -36,8 +37,8 @@ const _findPersonItemByIds = (list: any[], ids: string[]): any[] => {
   return result
 }
 
-export const useOptions = () => {
-  const dataStore = useGanttDataStore()
+export const useOptionsStore = defineStore('ganttOptions', () => {
+  const dataStore = useDataStore()
 
   const taskTypeOptions = ref([
     { label: '阶段', value: 0 },
@@ -59,7 +60,7 @@ export const useOptions = () => {
   ])
 
   const planListOptions = ref<any[]>([])
-  const resolvePlanListOptions = async () => {
+  watch(() => dataStore.projectId, async () => {
     const { result } = await useAjax.post({
       url: `/ym-project/projectPlan/list`,
       data: {
@@ -70,11 +71,10 @@ export const useOptions = () => {
     if (planListOptions.value[0]) {
       dataStore.planId = planListOptions.value[0].value
     }
-  }
-  watch(() => dataStore.projectId, resolvePlanListOptions)
+  })
 
   const personTreeData = ref<any[]>([])
-  const resolvePersonTreeData = async () => {
+  watch(() => dataStore.projectId, async () => {
     const { result } = await useAjax({
       url: `/ym-project/public/queryDeptTreeListByProjectId`,
       params: {
@@ -82,11 +82,10 @@ export const useOptions = () => {
       },
     })
     personTreeData.value = recurPersonTreeData(result)
-  }
-  watch(() => dataStore.projectId, resolvePersonTreeData)
+  })
 
   const stageTypeOptions = ref<any[]>([])
-  const resolveStageTypeOptions = async () => {
+  watch(() => dataStore.planId, async () => {
     const { result } = await useAjax.post({
       url: `/ym-project/public/listByProjectId`,
       data: {
@@ -95,8 +94,7 @@ export const useOptions = () => {
       },
     })
     stageTypeOptions.value = result.map((i: any) => ({ label: i.stageName, value: i.stageId }))
-  }
-  watch(() => dataStore.planId, resolveStageTypeOptions)
+  })
 
   return {
     taskTypeOptions,
@@ -105,7 +103,7 @@ export const useOptions = () => {
     planListOptions,
     stageTypeOptions,
     personTreeData,
-    findPersonItemByIds: (ids: string[]) => _findPersonItemByIds(personTreeData.value, ids),
-    getPersonNamesByDatum: (row: any) => _findPersonItemByIds(personTreeData.value, row.directors?.map((i: any) => i.userId) || []).map((i: any) => i.label).join(', '),
+    getPersonItemsByIds: (ids: string[]) => _getPersonItemsByIds(personTreeData.value, ids),
+    getPersonNamesByDatum: (row: any) => _getPersonItemsByIds(personTreeData.value, row.directors?.map((i: any) => i.userId) || []).map((i: any) => i.label).join(', '),
   }
-}
+})

@@ -1,5 +1,6 @@
 import type { ZoomLevel } from 'dhtmlx-gantt'
 import { gantt } from 'dhtmlx-gantt'
+import { defineStore } from 'pinia'
 
 const levels: ZoomLevel[] = [
   {
@@ -34,11 +35,7 @@ const levels: ZoomLevel[] = [
         step: 1,
         format(date: Date) {
           const endDate = gantt.date.add(date, 6, 'day')
-          return (
-            `${gantt.date.date_to_str('%m-%d')(date)
-            } ~ ${
-              gantt.date.date_to_str('%m-%d')(endDate)}`
-          )
+          return `${gantt.date.date_to_str('%m-%d')(date)} ~ ${gantt.date.date_to_str('%m-%d')(endDate)}`
         },
       },
     ],
@@ -60,16 +57,16 @@ const levels: ZoomLevel[] = [
   },
 ]
 
-const zoom = ref('day')
-const options = ref([{ label: '日', value: 'day' }, { label: '周', value: 'week' }, { label: '月', value: 'month' }])
-const props = reactive<Partial<typeof ElSegmented>>({
-  'modelValue': zoom,
-  'onUpdate:modelValue': (value: string) => zoom.value = value,
-  'options': options.value,
-  'onChange': (value: string) => gantt.ext.zoom.setLevel(value),
-})
+export const useZoomStore = defineStore('ganttZoom', () => {
+  const zoom = ref('day')
+  const options = ref([{ label: '日', value: 'day' }, { label: '周', value: 'week' }, { label: '月', value: 'month' }])
+  const props = reactive<Partial<typeof ElSegmented>>({
+    'modelValue': zoom,
+    'onUpdate:modelValue': (value: string) => zoom.value = value,
+    'options': options.value,
+    'onChange': (value: string) => gantt.ext.zoom.setLevel(value),
+  })
 
-export const useZoom = () => {
   return {
     zoom,
     options,
@@ -78,4 +75,4 @@ export const useZoom = () => {
       gantt.ext.zoom.init({ levels })
     },
   }
-}
+})

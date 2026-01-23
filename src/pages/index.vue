@@ -2,29 +2,30 @@
 import type { TableInstance } from '@falconix/fep'
 import { Delete, Plus } from '@falconix/icons-vue'
 import dayjs from 'dayjs'
+import { gantt } from 'dhtmlx-gantt'
 import Contextmenu from './contextmenu.vue'
-import { useGanttDataStore } from './use-data'
-import { useGantt } from './use-gantt'
-import { useOptions } from './use-options'
-import { useTable } from './use-table'
-import { useZoom } from './use-zoom'
+import { useDataStore } from './use-data'
+import { useGanttStore } from './use-gantt'
+import { useOptionsStore } from './use-options'
+import { useTableStore } from './use-table'
+import { useZoomStore } from './use-zoom'
 
-const { init: iniGantt, deinit: deinitGantt, gantt } = useGantt()
-const { init: initTable, deinit: deinitTable, props: tableProps } = useTable()
-const { taskTypeOptions, planListOptions, statusOptions, priorityOptions, stageTypeOptions, personTreeData, getPersonNamesByDatum } = useOptions()
-const dataStore = useGanttDataStore()
-const { props: zoomProps } = useZoom()
+const ganttStore = useGanttStore()
+const tableStore = useTableStore()
+const optionsStore = useOptionsStore()
+const dataStore = useDataStore()
+const zoomStore = useZoomStore()
 
 const tableRef = ref<TableInstance | null>(null)
 const ganttRef = ref<HTMLElement | null>(null)
 onMounted(async () => {
-  initTable(tableRef)
-  iniGantt(ganttRef)
+  tableStore.init(tableRef)
+  ganttStore.init(ganttRef)
   dataStore.projectId = '41'
 })
 onUnmounted(() => {
-  deinitGantt()
-  deinitTable()
+  ganttStore.deinit()
+  tableStore.deinit()
 })
 const contextmenuRef = ref<InstanceType<typeof Contextmenu> | null>(null)
 
@@ -40,7 +41,7 @@ watch(edit, () => {
     <el-select
       v-model="dataStore.planId"
       style="width: 200px"
-      :options="planListOptions"
+      :options="optionsStore.planListOptions"
     />
     <el-button @click="edit = !edit">
       编辑当前计划
@@ -69,20 +70,20 @@ watch(edit, () => {
     <el-button>
       保存当前计划
     </el-button>
-    <el-segmented v-bind="zoomProps" style="margin-left: auto" />
+    <el-segmented v-bind="zoomStore.props" style="margin-left: auto" />
   </div>
   <div class="wrapper">
     <el-splitter class="splitter">
       <el-splitter-panel>
-        <el-table ref="tableRef" class="table" v-bind="tableProps" :data="dataStore.data" @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)">
-          <el-table-column label=" " fixed width="60" />
+        <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="dataStore.data" @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)">
+          <el-table-column fixed width="60" />
           <el-table-column label="类型" width="120">
             <template #default="{ row }">
               <template v-if="edit && row.taskSource === 1">
-                <el-select v-model="row.taskType" placeholder="请选择类型" :options="taskTypeOptions" />
+                <el-select v-model="row.taskType" placeholder="请选择类型" :options="optionsStore.taskTypeOptions" />
               </template>
               <template v-else>
-                {{ taskTypeOptions.find((i: any) => i.value === row.taskType)?.label || '-' }}
+                {{ optionsStore.taskTypeOptions.find((i: any) => i.value === row.taskType)?.label || '-' }}
               </template>
             </template>
           </el-table-column>
@@ -115,7 +116,7 @@ watch(edit, () => {
             <template #default="{ row }">
               <template v-if="edit">
                 <el-tree-select
-                  :data="personTreeData"
+                  :data="optionsStore.personTreeData"
                   :model-value="row.directors?.map((i: any) => i.userId)"
                   multiple
                   filterable
@@ -126,17 +127,17 @@ watch(edit, () => {
                 />
               </template>
               <template v-else>
-                {{ getPersonNamesByDatum(row) || '-' }}
+                {{ optionsStore.getPersonNamesByDatum(row) || '-' }}
               </template>
             </template>
           </el-table-column>
           <el-table-column label="状态" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-select v-model="row.status" placeholder="请选择状态" :options="statusOptions" @change="() => dataStore.updateTask(row, true)" />
+                <el-select v-model="row.status" placeholder="请选择状态" :options="optionsStore.statusOptions" @change="() => dataStore.updateTask(row, true)" />
               </template>
               <template v-else>
-                {{ statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
+                {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
               </template>
             </template>
           </el-table-column>
@@ -163,20 +164,20 @@ watch(edit, () => {
           <el-table-column label="任务类型" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-select v-model="row.stageId" placeholder="请选择任务类型" :options="stageTypeOptions" />
+                <el-select v-model="row.stageId" placeholder="请选择任务类型" :options="optionsStore.stageTypeOptions" />
               </template>
               <template v-else>
-                {{ stageTypeOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
+                {{ optionsStore.stageTypeOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
               </template>
             </template>
           </el-table-column>
           <el-table-column label="优先级" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-select v-model="row.priority" placeholder="请选择优先级" :options="priorityOptions" />
+                <el-select v-model="row.priority" placeholder="请选择优先级" :options="optionsStore.priorityOptions" />
               </template>
               <template v-else>
-                {{ priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
+                {{ optionsStore.priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
               </template>
             </template>
           </el-table-column>

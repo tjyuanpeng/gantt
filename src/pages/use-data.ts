@@ -1,13 +1,14 @@
 import { useAjax } from '@falconix/use-ajax'
 import dayjs from 'dayjs'
+import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
-import { useGantt } from './use-gantt'
 
 interface Task {
   id: string
   start_date: Date
   end_date: Date
   parent: string
+  open?: boolean
 }
 
 const _convertToTask = (i: any): Task => ({
@@ -15,6 +16,7 @@ const _convertToTask = (i: any): Task => ({
   start_date: i.startDate ? dayjs(i.startDate, 'YYYY-MM-DD HH:mm:ss').toDate() : dayjs().startOf('day').toDate(),
   end_date: i.endDate ? dayjs(i.endDate, 'YYYY-MM-DD HH:mm:ss').toDate() : dayjs().endOf('day').toDate(),
   parent: i.parentId,
+  open: true,
 })
 const convert = (data: any[]): Task[] => {
   const list: Task[] = []
@@ -46,7 +48,7 @@ const _findDatumById = (list: any[], id: string): { item: any, parent: any[] } |
   return undefined
 }
 
-export const useGanttDataStore = defineStore('ganttData', () => {
+export const useDataStore = defineStore('ganttData', () => {
   const projectId = ref()
   const planId = ref()
   const plan = ref()
@@ -54,7 +56,6 @@ export const useGanttDataStore = defineStore('ganttData', () => {
   const tasks = ref<Task[]>([])
   const links = ref<any[]>([])
 
-  const { gantt, openAllTasks } = useGantt()
   const setData = (input: any[], inputLinks: any[]) => {
     data.value = input
     tasks.value = convert(input)
@@ -64,7 +65,6 @@ export const useGanttDataStore = defineStore('ganttData', () => {
       tasks: tasks.value,
       links: links.value,
     })
-    openAllTasks()
   }
 
   const getPlanDetail = async () => {
@@ -134,7 +134,7 @@ export const useGanttDataStore = defineStore('ganttData', () => {
     tasks,
     links,
     setData,
-    findDatumById: (id: string) => _findDatumById(data.value, id)?.item,
+    findDatumById: (id: string | number) => _findDatumById(data.value, String(id))?.item,
     addTask,
     updateTask,
     removeTask,
