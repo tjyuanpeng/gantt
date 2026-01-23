@@ -9,7 +9,7 @@ import { useOptions } from './use-options'
 import { useTable } from './use-table'
 import { useZoom } from './use-zoom'
 
-const { init: iniGantt, deinit: deinitGantt } = useGantt()
+const { init: iniGantt, deinit: deinitGantt, gantt } = useGantt()
 const { init: initTable, deinit: deinitTable, props: tableProps } = useTable()
 const { taskTypeOptions, planListOptions, statusOptions, priorityOptions, stageTypeOptions, personTreeData, getPersonNamesByDatum } = useOptions()
 const dataStore = useGanttDataStore()
@@ -28,7 +28,11 @@ onUnmounted(() => {
 })
 const contextmenuRef = ref<InstanceType<typeof Contextmenu> | null>(null)
 
-const edit = ref(false)
+const edit = ref(true)
+watch(edit, () => {
+  gantt.config.readonly = !edit.value
+  gantt.render()
+})
 </script>
 
 <template>
@@ -72,9 +76,9 @@ const edit = ref(false)
       <el-splitter-panel>
         <el-table ref="tableRef" class="table" v-bind="tableProps" :data="dataStore.data" @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)">
           <el-table-column label=" " fixed width="60" />
-          <el-table-column label="类型" width="200">
+          <el-table-column label="类型" width="120">
             <template #default="{ row }">
-              <template v-if="edit">
+              <template v-if="edit && row.taskSource === 1">
                 <el-select v-model="row.taskType" placeholder="请选择类型" :options="taskTypeOptions" />
               </template>
               <template v-else>
@@ -95,6 +99,16 @@ const edit = ref(false)
               <template v-else>
                 {{ row.taskName || '-' }}
               </template>
+            </template>
+          </el-table-column>
+          <el-table-column label="前序节点" width="200">
+            <template #default="{ row }">
+              {{ row.preNodes || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="后序节点" width="200">
+            <template #default="{ row }">
+              {{ row.postNodes || '-' }}
             </template>
           </el-table-column>
           <el-table-column label="负责人" width="200">
@@ -191,14 +205,14 @@ const edit = ref(false)
   </div>
   <Contextmenu ref="contextmenuRef" />
   <div class="info">
-    <div>
+    <!-- <div>
       <h3>data:</h3>
       <pre>{{ JSON.stringify(dataStore.data, null, 2) }}</pre>
-    </div>
-    <div>
+    </div> -->
+    <!-- <div>
       <h3>tasks:</h3>
       <pre>{{ JSON.stringify(dataStore.tasks, null, 2) }}</pre>
-    </div>
+    </div> -->
     <div>
       <h3>links:</h3>
       <pre>{{ JSON.stringify(dataStore.links, null, 2) }}</pre>
@@ -267,6 +281,9 @@ const edit = ref(false)
 
   :deep(.gantt_layout_root) {
     border: none;
+  }
+  :deep(.gantt_task_drag) {
+    height: 100%;
   }
   :deep(.gantt_selected) {
     background-color: var(--el-color-primary-light-9);

@@ -1,4 +1,3 @@
-import type { Link } from 'dhtmlx-gantt'
 import { useAjax } from '@falconix/use-ajax'
 import dayjs from 'dayjs'
 import { defineStore } from 'pinia'
@@ -47,23 +46,13 @@ const _findDatumById = (list: any[], id: string): { item: any, parent: any[] } |
   return undefined
 }
 
-const _getIds = (item: any): string[] => {
-  const ids = [item.taskId]
-  if (item.children && item.children.length) {
-    for (const i of item.children) {
-      ids.push(..._getIds(i))
-    }
-  }
-  return ids
-}
-
 export const useGanttDataStore = defineStore('ganttData', () => {
   const projectId = ref()
   const planId = ref()
   const plan = ref()
   const data = ref<any[]>([])
   const tasks = ref<Task[]>([])
-  const links = ref<Link[]>([])
+  const links = ref<any[]>([])
 
   const { gantt, openAllTasks } = useGantt()
   const setData = (input: any[], inputLinks: any[]) => {
@@ -132,11 +121,8 @@ export const useGanttDataStore = defineStore('ganttData', () => {
     }
     const { parent, item } = found
     parent.splice(parent.indexOf(item), 1)
-    const ids = _getIds(item)
     setTimeout(() => {
-      ids.reverse().forEach((i) => {
-        gantt.deleteTask(i)
-      })
+      gantt.deleteTask(item.taskId)
     })
   }
 

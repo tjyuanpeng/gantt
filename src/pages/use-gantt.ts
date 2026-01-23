@@ -38,13 +38,56 @@ export const useGantt = () => {
       },
       link: {
         async create(data) {
+          // Default value:{ "finish_to_start":"0", "start_to_start":"1", "finish_to_finish":"2", "start_to_finish":"3" }
+          // finish_to_start - (string | number) - the target task can't start before the source task ends (but it may start later).
+          // start_to_start - (string | number) - the target task can't start until the source task starts (but it may start later).
+          // finish_to_finish - (string | number) - the target task can't end before the source task ends (but it may end later).
+          // start_to_finish - (string | number) - the target task can't end before the source task starts (but it may end later).
           console.log('# create link', data)
+          dataStore.links.push(data)
+          const source = dataStore.findDatumById(data.source)
+          const target = dataStore.findDatumById(data.target)
+          source.preNodes ??= new Set()
+          target.preNodes ??= new Set()
+          source.postNodes ??= new Set()
+          target.postNodes ??= new Set()
+          if (['0', '1'].includes(data.type)) {
+            target.preNodes.add({ source: source.taskId, type: data.type })
+          } else {
+            target.postNodes.add({ source: source.taskId, type: data.type })
+          }
         },
         async update(data, id) {
           console.log('# update link', data, id)
+          const found = dataStore.links.find(link => link.id === id)
+          if (!found) {
+            return
+          }
+          Object.assign(found, data)
         },
         async delete(id) {
           console.log('# delete link', id)
+          try {
+            const data = dataStore.links.find(link => link.id === id)
+            dataStore.links.splice(dataStore.links.indexOf(data), 1)
+            const source = dataStore.findDatumById(data.source as string)
+            const target = dataStore.findDatumById(data.target as string)
+            if (['0', '1'].includes(data.type)) {
+              target.preNodes.forEach((item: any) => {
+                if (item.taskId === source.source && item.type === data.type) {
+                  target.preNodes.delete(item)
+                }
+              })
+            } else {
+              target.postNodes.forEach((item: any) => {
+                if (item.taskId === source.source && item.type === data.type) {
+                  target.preNodes.delete(item)
+                }
+              })
+            }
+          } catch (error) {
+            console.log('# delete link error', error)
+          }
         },
       },
     })
