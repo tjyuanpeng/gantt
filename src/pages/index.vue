@@ -238,7 +238,7 @@ watch(edit, () => {
   }
 }
 .table {
-  height: calc(100% - 17px);
+  height: calc(100% - 18px);
   border-radius: unset;
   --el-border-color: transparent;
 
