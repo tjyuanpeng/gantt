@@ -18,7 +18,15 @@ export const useGanttStore = defineStore('gantt', () => {
     zoomStore.init()
     ganttRef.value = container.value
     gantt.init(ganttRef.value!)
-
+    gantt.attachEvent('onBeforeLinkAdd', (id, link) => {
+      console.log('onBeforeLinkAdd', id, link)
+      for (const item of dataStore.links) {
+        if ((item.source === link.source && item.target === link.target) || (item.source === link.target && item.target === link.source)) {
+          return false
+        }
+      }
+      return true
+    })
     gantt.createDataProcessor({
       task: {
         async create(_data) {},
@@ -40,34 +48,28 @@ export const useGanttStore = defineStore('gantt', () => {
       link: {
         async update(_data, _id) {},
         async create(data) {
-          dataStore.links.push(data)
-          const source = dataStore.findDatumById(data.source)
-          const target = dataStore.findDatumById(data.target)
-          if (['0', '1'].includes(data.type)) {
-            target.preNodes ??= new Set()
-            target.preNodes.add({ source: source.taskId, type: data.type })
-          } else {
-            target.postNodes ??= new Set()
-            target.postNodes.add({ source: source.taskId, type: data.type })
+          try {
+            dataStore.links.push(data)
+            const source = dataStore.findDatumById(data.source)
+            const target = dataStore.findDatumById(data.target)
+            source.postNodes ??= []
+            source.postNodes.push(target.taskId)
+            target.preNodes ??= ref([])
+            target.preNodes.push(source.taskId)
+          } catch (error) {
+            console.log('create link error', error)
           }
         },
         async delete(id) {
-          const data = dataStore.links.find(link => link.id === id)
-          dataStore.links.splice(dataStore.links.indexOf(data), 1)
-          const source = dataStore.findDatumById(data.source)
-          const target = dataStore.findDatumById(data.target)
-          if (['0', '1'].includes(data.type)) {
-            target.preNodes.forEach((item: any) => {
-              if (item.taskId === source.source && item.type === data.type) {
-                target.preNodes.delete(item)
-              }
-            })
-          } else {
-            target.postNodes.forEach((item: any) => {
-              if (item.taskId === source.source && item.type === data.type) {
-                target.preNodes.delete(item)
-              }
-            })
+          try {
+            const data = dataStore.links.find(link => link.id === id)
+            dataStore.links.splice(dataStore.links.indexOf(data), 1)
+            const source = dataStore.findDatumById(data.source)
+            const target = dataStore.findDatumById(data.target)
+            source.postNodes = source.postNodes.filter((item: any) => item !== target.taskId)
+            target.preNodes = target.preNodes.filter((item: any) => item !== source.taskId)
+          } catch (error) {
+            console.log('delete link error', error)
           }
         },
       },

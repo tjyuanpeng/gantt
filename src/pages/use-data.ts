@@ -58,7 +58,6 @@ export const useDataStore = defineStore('ganttData', () => {
     data.value = input
     tasks.value = convert(input)
     links.value = inputLinks
-
     gantt.parse({
       tasks: tasks.value,
       links: links.value,

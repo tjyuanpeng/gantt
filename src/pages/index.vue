@@ -208,10 +208,10 @@ watch(edit, () => {
   </div>
   <Contextmenu ref="contextmenuRef" />
   <div class="info">
-    <!-- <div>
+    <div>
       <h3>data:</h3>
       <pre>{{ JSON.stringify(dataStore.data, null, 2) }}</pre>
-    </div> -->
+    </div>
     <!-- <div>
       <h3>tasks:</h3>
       <pre>{{ JSON.stringify(dataStore.tasks, null, 2) }}</pre>
