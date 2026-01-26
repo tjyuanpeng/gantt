@@ -28,8 +28,8 @@ export const useGanttStore = defineStore('gantt', () => {
           if (!found) {
             return
           }
-          found.startDate = DateUilts.fromGanttToDatum(data.start_date).string()
-          found.endDate = DateUilts.fromGanttToDatum(data.end_date, true).string()
+          found.startDate = DateUilts.toDatum(data.start_date).string()
+          found.endDate = DateUilts.toDatum(data.end_date).end().string()
         },
       },
       // Default value:{ "finish_to_start":"0", "start_to_start":"1", "finish_to_finish":"2", "start_to_finish":"3" }

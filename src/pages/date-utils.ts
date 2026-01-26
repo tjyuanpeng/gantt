@@ -1,30 +1,41 @@
+import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 
-export const datumDateFormat = 'YYYY-MM-DD HH:mm:ss'
-export const ganttDateFormat = 'DD-MM-YYYY HH:mm'
+const datumDateFormat = 'YYYY-MM-DD HH:mm:ss'
+const datumDisplayDateFormat = 'YYYY-MM-DD'
+const ganttDateFormat = 'DD-MM-YYYY HH:mm'
 
-export const fromGanttToDatum = (date: string, end: boolean = false) => {
-  const edge = dayjs(date, ganttDateFormat)[end ? 'endOf' : 'startOf']('day')
+const toDatum = (date: string | Dayjs = dayjs(), format: string = ganttDateFormat) => {
+  const d = dayjs(date, format)
+  const edge = (dd: Dayjs) => ({
+    string: () => dd.format(datumDateFormat),
+    date: () => dd.toDate(),
+  })
   return {
-    string: () => edge.format(datumDateFormat),
-    date: () => edge.toDate(),
+    ...edge(d.startOf('day')),
+    end: () => edge(d.endOf('day')),
   }
 }
 
-export const fromDatumToGantt = (date: string, end: boolean = false) => {
-  const edge = dayjs(date, datumDateFormat)[end ? 'endOf' : 'startOf']('day')
+const toGantt = (date: string | Dayjs = dayjs(), format: string = datumDateFormat) => {
+  const d = dayjs(date, format)
+  const edge = (dd: Dayjs) => ({
+    string: () => dd.format(ganttDateFormat),
+    date: () => dd.toDate(),
+  })
   return {
-    string: () => edge.format(ganttDateFormat),
-    date: () => edge.toDate(),
+    ...edge(d.startOf('day')),
+    end: () => edge(d.endOf('day')),
   }
 }
 
-export const displayDatumDate = (date: string) => date ? dayjs(date, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD') : undefined
+export const displayDatumDate = (date: string) => date ? dayjs(date, datumDateFormat).format(datumDisplayDateFormat) : undefined
 
 export default {
   datumDateFormat,
+  datumDisplayDateFormat,
   ganttDateFormat,
-  fromGanttToDatum,
-  fromDatumToGantt,
+  toDatum,
+  toGantt,
   displayDatumDate,
 }

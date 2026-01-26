@@ -1,6 +1,6 @@
-import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import DateUilts from './date-utils'
 import { usePlanStore } from './use-plan'
 
 interface Task {
@@ -13,8 +13,8 @@ interface Task {
 
 const _convertToTask = (i: any): Task => ({
   id: i.taskId,
-  start_date: i.startDate ? dayjs(i.startDate, 'YYYY-MM-DD HH:mm:ss').toDate() : dayjs().startOf('day').toDate(),
-  end_date: i.endDate ? dayjs(i.endDate, 'YYYY-MM-DD HH:mm:ss').toDate() : dayjs().endOf('day').toDate(),
+  start_date: DateUilts.toGantt(i.startDate).date(),
+  end_date: DateUilts.toGantt(i.endDate).end().date(),
   parent: i.parentId,
   open: true,
 })
@@ -68,11 +68,11 @@ export const useDataStore = defineStore('ganttData', () => {
     setData(planStore.plan.projectTaskList, [])
   })
 
-  const addTask = (parent?: any) => {
+  const addTask = async (parent?: any) => {
     const datum = {
       taskId: `${gantt.uid()}`,
-      startDate: dayjs().startOf('day').format('YYYY-MM-DD HH:mm:ss'),
-      endDate: dayjs().endOf('day').format('YYYY-MM-DD HH:mm:ss'),
+      startDate: DateUilts.toDatum().string(),
+      endDate: DateUilts.toDatum().end().string(),
       parentId: parent ? parent.taskId : '0',
       status: 0,
       taskType: 1,
@@ -86,7 +86,10 @@ export const useDataStore = defineStore('ganttData', () => {
     }
     const task = _convertToTask(datum)
     gantt.addTask(task)
-    setTimeout(() => gantt.showTask(task.id))
+    setTimeout(() => {
+      gantt.selectTask(task.id)
+      gantt.showTask(task.id)
+    }, 0)
   }
 
   const updateTask = (row: any, sync: boolean = false) => {
@@ -95,8 +98,8 @@ export const useDataStore = defineStore('ganttData', () => {
       return
     }
     const task = gantt.getTask(row.taskId)
-    task.start_date = dayjs(row.startDate, 'YYYY-MM-DD HH:mm:ss').startOf('day').toDate()
-    task.end_date = dayjs(row.endDate, 'YYYY-MM-DD HH:mm:ss').endOf('day').toDate()
+    task.start_date = DateUilts.toGantt(row.startDate).date()
+    task.end_date = DateUilts.toGantt(row.endDate).end().date()
     gantt.refreshTask(row.taskId)
   }
 

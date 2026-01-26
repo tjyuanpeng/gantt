@@ -146,7 +146,7 @@ watch(edit, () => {
           <el-table-column label="开始时间" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-date-picker v-model="row.startDate" type="date" :clearable="false" value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" @change="() => dataStore.updateTask(row, true)" />
+                <el-date-picker v-model="row.startDate" type="date" :clearable="false" :value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" @change="() => dataStore.updateTask(row, true)" />
               </template>
               <template v-else>
                 {{ DateUtils.displayDatumDate(row.startDate) || '-' }}
@@ -156,7 +156,7 @@ watch(edit, () => {
           <el-table-column label="结束时间" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-date-picker v-model="row.endDate" type="date" :clearable="false" value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" @change="() => dataStore.updateTask(row, true)" />
+                <el-date-picker v-model="row.endDate" type="date" :clearable="false" :value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" @change="() => dataStore.updateTask(row, true)" />
               </template>
               <template v-else>
                 {{ DateUtils.displayDatumDate(row.endDate) || '-' }}
