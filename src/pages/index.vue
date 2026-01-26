@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
 import { Delete, Plus } from '@falconix/icons-vue'
-import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import Contextmenu from './contextmenu.vue'
+import DateUtils from './date-utils'
 import { useDataStore } from './use-data'
 import { useGanttStore } from './use-gantt'
 import { useOptionsStore } from './use-options'
+import { usePlanStore } from './use-plan'
 import { useTableStore } from './use-table'
 import { useZoomStore } from './use-zoom'
 
+const planStore = usePlanStore()
 const ganttStore = useGanttStore()
 const tableStore = useTableStore()
 const optionsStore = useOptionsStore()
@@ -21,7 +23,7 @@ const ganttRef = ref<HTMLElement | null>(null)
 onMounted(async () => {
   tableStore.init(tableRef)
   ganttStore.init(ganttRef)
-  dataStore.projectId = '41'
+  planStore.projectId = '41'
 })
 onUnmounted(() => {
   ganttStore.deinit()
@@ -39,9 +41,9 @@ watch(edit, () => {
 <template>
   <div class="toolbar">
     <el-select
-      v-model="dataStore.planId"
+      v-model="planStore.planId"
       style="width: 200px"
-      :options="optionsStore.planListOptions"
+      :options="planStore.planListOptions"
     />
     <el-button @click="edit = !edit">
       编辑当前计划
@@ -144,20 +146,20 @@ watch(edit, () => {
           <el-table-column label="开始时间" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-date-picker v-model="row.startDate" type="date" :clearable="false" value-format="YYYY-MM-DD HH:mm:ss" placeholder="请选择开始时间" @change="() => dataStore.updateTask(row, true)" />
+                <el-date-picker v-model="row.startDate" type="date" :clearable="false" value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" @change="() => dataStore.updateTask(row, true)" />
               </template>
               <template v-else>
-                {{ row.startDate ? dayjs(row.startDate, "YYYY-MM-DD HH:mm:ss").format('YYYY-MM-DD') : '-' }}
+                {{ DateUtils.displayDatumDate(row.startDate) || '-' }}
               </template>
             </template>
           </el-table-column>
           <el-table-column label="结束时间" width="200">
             <template #default="{ row }">
               <template v-if="edit">
-                <el-date-picker v-model="row.endDate" type="date" :clearable="false" value-format="YYYY-MM-DD HH:mm:ss" placeholder="请选择结束时间" @change="() => dataStore.updateTask(row, true)" />
+                <el-date-picker v-model="row.endDate" type="date" :clearable="false" value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" @change="() => dataStore.updateTask(row, true)" />
               </template>
               <template v-else>
-                {{ row.endDate ? dayjs(row.endDate, "YYYY-MM-DD HH:mm:ss").format('YYYY-MM-DD') : '-' }}
+                {{ DateUtils.displayDatumDate(row.endDate) || '-' }}
               </template>
             </template>
           </el-table-column>

@@ -1,7 +1,7 @@
-import { useAjax } from '@falconix/use-ajax'
 import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import { usePlanStore } from './use-plan'
 
 interface Task {
   id: string
@@ -49,9 +49,7 @@ const _findDatumById = (list: any[], id: string): { item: any, parent: any[] } |
 }
 
 export const useDataStore = defineStore('ganttData', () => {
-  const projectId = ref()
-  const planId = ref()
-  const plan = ref()
+  const planStore = usePlanStore()
   const data = ref<any[]>([])
   const tasks = ref<Task[]>([])
   const links = ref<any[]>([])
@@ -66,20 +64,8 @@ export const useDataStore = defineStore('ganttData', () => {
       links: links.value,
     })
   }
-
-  const getPlanDetail = async () => {
-    const { result } = await useAjax.post({
-      url: `/ym-project/projectPlan/listDetail`,
-      data: {
-        projectId: projectId.value,
-        planId: planId.value,
-      },
-    })
-    plan.value = result
-  }
-  watch(planId, async () => {
-    await getPlanDetail()
-    setData(plan.value.projectTaskList, [])
+  watch(() => planStore.plan, () => {
+    setData(planStore.plan.projectTaskList, [])
   })
 
   const addTask = (parent?: any) => {
@@ -127,9 +113,6 @@ export const useDataStore = defineStore('ganttData', () => {
   }
 
   return {
-    projectId,
-    planId,
-    plan,
     data,
     tasks,
     links,

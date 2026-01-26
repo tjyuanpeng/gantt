@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
-import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import DateUilts from './date-utils'
 import { useConfigsStore } from './use-configs'
 import { useDataStore } from './use-data'
 import { useZoomStore } from './use-zoom'
@@ -28,8 +28,8 @@ export const useGanttStore = defineStore('gantt', () => {
           if (!found) {
             return
           }
-          found.startDate = dayjs(data.start_date, 'DD-MM-YYYY HH:mm').startOf('day').format('YYYY-MM-DD HH:mm:ss')
-          found.endDate = dayjs(data.end_date, 'DD-MM-YYYY HH:mm').endOf('day').format('YYYY-MM-DD HH:mm:ss')
+          found.startDate = DateUilts.fromGanttToDatum(data.start_date).string()
+          found.endDate = DateUilts.fromGanttToDatum(data.end_date, true).string()
         },
       },
       // Default value:{ "finish_to_start":"0", "start_to_start":"1", "finish_to_finish":"2", "start_to_finish":"3" }

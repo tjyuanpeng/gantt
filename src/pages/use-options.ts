@@ -1,6 +1,6 @@
 import { useAjax } from '@falconix/use-ajax'
 import { defineStore } from 'pinia'
-import { useDataStore } from './use-data'
+import { usePlanStore } from './use-plan'
 
 const recurPersonTreeData = (list: any[]) => {
   const result = []
@@ -38,7 +38,7 @@ const _getPersonItemsByIds = (list: any[], ids: string[]): any[] => {
 }
 
 export const useOptionsStore = defineStore('ganttOptions', () => {
-  const dataStore = useDataStore()
+  const planStore = usePlanStore()
 
   const taskTypeOptions = ref([
     { label: '阶段', value: 0 },
@@ -59,38 +59,24 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
     { label: 'P4', value: 4 },
   ])
 
-  const planListOptions = ref<any[]>([])
-  watch(() => dataStore.projectId, async () => {
-    const { result } = await useAjax.post({
-      url: `/ym-project/projectPlan/list`,
-      data: {
-        projectId: dataStore.projectId,
-      },
-    })
-    planListOptions.value = result.map((i: any) => ({ label: i.planName, value: i.planId }))
-    if (planListOptions.value[0]) {
-      dataStore.planId = planListOptions.value[0].value
-    }
-  })
-
   const personTreeData = ref<any[]>([])
-  watch(() => dataStore.projectId, async () => {
+  watch(() => planStore.projectId, async () => {
     const { result } = await useAjax({
       url: `/ym-project/public/queryDeptTreeListByProjectId`,
       params: {
-        projectId: dataStore.projectId,
+        projectId: planStore.projectId,
       },
     })
     personTreeData.value = recurPersonTreeData(result)
   })
 
   const stageTypeOptions = ref<any[]>([])
-  watch(() => dataStore.planId, async () => {
+  watch(() => planStore.planId, async () => {
     const { result } = await useAjax.post({
       url: `/ym-project/public/listByProjectId`,
       data: {
-        projectId: dataStore.projectId,
-        planId: dataStore.planId,
+        projectId: planStore.projectId,
+        planId: planStore.planId,
       },
     })
     stageTypeOptions.value = result.map((i: any) => ({ label: i.stageName, value: i.stageId }))
@@ -100,7 +86,6 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
     taskTypeOptions,
     statusOptions,
     priorityOptions,
-    planListOptions,
     stageTypeOptions,
     personTreeData,
     getPersonItemsByIds: (ids: string[]) => _getPersonItemsByIds(personTreeData.value, ids),
