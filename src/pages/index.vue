@@ -40,6 +40,7 @@ watch(edit, () => {
 
 <template>
   <div class="toolbar">
+    <el-switch v-model="edit" />
     <el-select
       v-model="planStore.planId"
       style="width: 200px"
@@ -81,27 +82,23 @@ watch(edit, () => {
           <el-table-column fixed width="60" />
           <el-table-column label="类型" width="120">
             <template #default="{ row }">
-              <template v-if="edit && row.taskSource === 1">
-                <el-select v-model="row.taskType" placeholder="请选择类型" :options="optionsStore.taskTypeOptions" />
-              </template>
-              <template v-else>
-                {{ optionsStore.taskTypeOptions.find((i: any) => i.value === row.taskType)?.label || '-' }}
-              </template>
+              {{ optionsStore.taskTypeOptions.find((i: any) => i.value === row.taskType)?.label || '-' }}
+            </template>
+            <template #edit="{ row }">
+              <el-select v-model="row.taskType" :options="optionsStore.taskTypeOptions" />
             </template>
           </el-table-column>
           <el-table-column label="阶段名称" width="200">
             <template #default="{ row }">
-              <template v-if="edit && row.taskSource === 1">
-                <el-input
-                  v-model="row.taskName"
-                  placeholder="请输入阶段名称"
-                  maxlength="30"
-                  @change="() => dataStore.updateTask(row)"
-                />
-              </template>
-              <template v-else>
-                {{ row.taskName || '-' }}
-              </template>
+              {{ row.taskName || '-' }}
+            </template>
+            <template #edit="{ row }">
+              <el-input
+                v-model="row.taskName"
+                placeholder="请输入阶段名称"
+                maxlength="30"
+                @change="() => dataStore.updateTask(row)"
+              />
             </template>
           </el-table-column>
           <el-table-column label="前序节点" width="200">
