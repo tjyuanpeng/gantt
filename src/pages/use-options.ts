@@ -2,41 +2,6 @@ import { useAjax } from '@falconix/use-ajax'
 import { defineStore } from 'pinia'
 import { usePlanStore } from './use-plan'
 
-const recurPersonTreeData = (list: any[]) => {
-  const result = []
-  for (const item of list) {
-    const datum: any = {
-      label: item.deptName,
-      value: `deptId-${item.deptId}`,
-    }
-    if (item.children && item.children.length) {
-      datum.children = recurPersonTreeData(item.children)
-    } else if (item.users) {
-      datum.children = item.users.map((i: any) => ({ label: i.nickName, value: i.userId }))
-    }
-    result.push(datum)
-  }
-  return result
-}
-const _getPersonItemsByIds = (list: any[], ids: string[]): any[] => {
-  if (!ids || !ids.length) {
-    return []
-  }
-  const result = []
-  for (const item of list) {
-    if (ids.includes(item.value)) {
-      result.push(item)
-    }
-    if (item.children && item.children.length) {
-      const found = _getPersonItemsByIds(item.children, ids)
-      if (found && found.length) {
-        result.push(...found)
-      }
-    }
-  }
-  return result
-}
-
 export const useOptionsStore = defineStore('ganttOptions', () => {
   const planStore = usePlanStore()
 
@@ -52,23 +17,12 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
   ])
 
   const priorityOptions = ref([
-    { label: 'P0', value: 0 },
-    { label: 'P1', value: 1 },
-    { label: 'P2', value: 2 },
-    { label: 'P3', value: 3 },
-    { label: 'P4', value: 4 },
+    { label: '最高', value: 0 },
+    { label: '较高', value: 1 },
+    { label: '普通', value: 2 },
+    { label: '较低', value: 3 },
+    { label: '最低', value: 4 },
   ])
-
-  const personTreeData = ref<any[]>([])
-  watch(() => planStore.projectId, async () => {
-    const { result } = await useAjax({
-      url: `/ym-project/public/queryDeptTreeListByProjectId`,
-      params: {
-        projectId: planStore.projectId,
-      },
-    })
-    personTreeData.value = recurPersonTreeData(result)
-  })
 
   const stageTypeOptions = ref<any[]>([])
   watch(() => planStore.planId, async () => {
@@ -82,13 +36,28 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
     stageTypeOptions.value = result.map((i: any) => ({ label: i.stageName, value: i.stageId }))
   })
 
+  const memberOptions = ref<any[]>([])
+  watch(() => planStore.projectId, async () => {
+    const { result } = await useAjax({
+      url: `/ym-project/projectUser/getProjectUserInfo`,
+      params: {
+        projectId: planStore.projectId,
+      },
+    })
+    const { managers = [], members = [] } = result
+    memberOptions.value = [...managers, ...members].map((i: any) => ({ label: i.nickName, value: i.userId }))
+  })
+
+  const getMemberNamesByDatum = (row: any) => row.directors
+    ?.map((d: any) => memberOptions.value.find((m: any) => m.value === d.userId)?.label)
+    .join(', ')
+
   return {
     taskTypeOptions,
     statusOptions,
     priorityOptions,
     stageTypeOptions,
-    personTreeData,
-    getPersonItemsByIds: (ids: string[]) => _getPersonItemsByIds(personTreeData.value, ids),
-    getPersonNamesByDatum: (row: any) => _getPersonItemsByIds(personTreeData.value, row.directors?.map((i: any) => i.userId) || []).map((i: any) => i.label).join(', '),
+    memberOptions,
+    getMemberNamesByDatum,
   }
 })

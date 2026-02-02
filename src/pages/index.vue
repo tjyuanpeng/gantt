@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
-import { Delete, Plus } from '@falconix/icons-vue'
+import type Contextmenu from './contextmenu.vue'
+import { Delete, Edit, FullScreen, More, Plus } from '@falconix/icons-vue'
 import { gantt } from 'dhtmlx-gantt'
-import Contextmenu from './contextmenu.vue'
+import vAutoOperate from './autoOperate'
 import DateUtils from './date-utils'
 import { useDataStore } from './use-data'
 import { useGanttStore } from './use-gantt'
@@ -10,6 +11,7 @@ import { useOptionsStore } from './use-options'
 import { usePlanStore } from './use-plan'
 import { useTableStore } from './use-table'
 import { useZoomStore } from './use-zoom'
+import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
 const planStore = usePlanStore()
 const ganttStore = useGanttStore()
@@ -18,8 +20,12 @@ const optionsStore = useOptionsStore()
 const dataStore = useDataStore()
 const zoomStore = useZoomStore()
 
+const wrapperRef = ref<HTMLElement | null>(null)
+const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrapperRef.value?.requestFullscreen()
 const tableRef = ref<TableInstance | null>(null)
 const ganttRef = ref<HTMLElement | null>(null)
+const contextmenuRef = ref<InstanceType<typeof Contextmenu> | null>(null)
+
 onMounted(async () => {
   tableStore.init(tableRef)
   ganttStore.init(ganttRef)
@@ -29,79 +35,111 @@ onUnmounted(() => {
   ganttStore.deinit()
   tableStore.deinit()
 })
-const contextmenuRef = ref<InstanceType<typeof Contextmenu> | null>(null)
 
-const edit = ref(true)
+const edit = ref(false)
 watch(edit, () => {
   gantt.config.readonly = !edit.value
   gantt.render()
 })
+const editTableHasError = ref(false)
+const beforeEnterEdit = (scope: any) => {
+  if (scope.column.property === 'taskName' && scope.row.taskSource !== 1) {
+    return false
+  } else if (scope.column.property === 'taskType' && scope.row.taskSource !== 1) {
+    return false
+  }
+  return edit.value && !editTableHasError.value
+}
+const beforeExitEdit = () => !editTableHasError.value
 </script>
 
 <template>
-  <div class="toolbar">
-    <el-switch v-model="edit" />
-    <el-select
-      v-model="planStore.planId"
-      style="width: 200px"
-      :options="planStore.planListOptions"
-    />
-    <el-button @click="edit = !edit">
-      编辑当前计划
-    </el-button>
-    <el-button>
-      删除当前计划
-    </el-button>
-    <el-button>
-      新增计划
-    </el-button>
-    <el-button>
-      导入计划
-    </el-button>
-    <el-button>
-      导出计划
-    </el-button>
-  </div>
-  <div class="toolbar">
-    <el-input placeholder="计划名称" style="width: 200px" />
-    <el-button @click="dataStore.addTask()">
-      添加任务
-    </el-button>
-    <el-button>
-      退出编辑模式
-    </el-button>
-    <el-button>
-      保存当前计划
-    </el-button>
-    <el-segmented v-bind="zoomStore.props" style="margin-left: auto" />
-  </div>
-  <div class="wrapper">
+  <div ref="wrapperRef" class="wrapper">
+    <div class="toolbar">
+      <div class="left">
+        <el-select
+          v-model="planStore.planId"
+          style="width: 200px"
+          :options="planStore.planListOptions"
+          :disabled="edit"
+        />
+        <el-dropdown split-button :disabled="edit" @click="edit = !edit">
+          新增计划
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item>
+                导入计划
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+      <div class="middle">
+        <el-segmented v-bind="zoomStore.props" />
+        <el-button class="fs-btn" @click="toggleFullscreen">
+          <el-icon><FullScreen /></el-icon>&nbsp;
+          全屏模式
+        </el-button>
+      </div>
+      <div class="right">
+        <template v-if="!edit">
+          <el-dropdown split-button @click="edit = !edit">
+            编辑当前计划
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item>
+                  导出当前计划
+                </el-dropdown-item>
+                <el-dropdown-item>
+                  删除当前计划
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </template>
+        <template v-else>
+          <span>计划名称:</span>
+          <el-input placeholder="计划名称" style="width: 200px; " />
+          <el-button @click="edit = !edit">
+            退出编辑模式
+          </el-button>
+          <el-button @click="edit = !edit">
+            保存当前计划
+          </el-button>
+        </template>
+      </div>
+    </div>
     <el-splitter class="splitter">
       <el-splitter-panel>
-        <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="dataStore.data" @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)">
-          <el-table-column fixed width="60" />
-          <el-table-column label="类型" width="120">
+        <el-table
+          ref="tableRef" class="table" v-bind="tableStore.props" :data="dataStore.data" edit-trigger="click"
+          :before-enter-edit="beforeEnterEdit" :before-exit-edit="beforeExitEdit"
+          @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)"
+        >
+          <el-table-column fixed width="120">
+            <template #default="{ $index, treeNode, store }">
+              <span @click="console.log(treeNode, store)">
+                {{ treeNode?.level }}.{{ $index + 1 }}
+              </span>
+            </template>
+          </el-table-column>
+          <!-- <el-table-column label="类型" prop="taskType" width="120">
             <template #default="{ row }">
               {{ optionsStore.taskTypeOptions.find((i: any) => i.value === row.taskType)?.label || '-' }}
             </template>
             <template #edit="{ row }">
               <el-select v-model="row.taskType" :options="optionsStore.taskTypeOptions" />
             </template>
-          </el-table-column>
-          <el-table-column label="阶段名称" width="200">
+          </el-table-column> -->
+          <el-table-column label="阶段名称" prop="taskName" width="200">
             <template #default="{ row }">
               {{ row.taskName || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-input
-                v-model="row.taskName"
-                placeholder="请输入阶段名称"
-                maxlength="30"
-                @change="() => dataStore.updateTask(row)"
-              />
+              <el-input v-model="row.taskName" v-auto-operate placeholder="请输入阶段名称" maxlength="30" @change="() => dataStore.updateTask(row)" />
             </template>
           </el-table-column>
-          <el-table-column label="前序节点" width="200">
+          <!-- <el-table-column label="前序节点" width="200">
             <template #default="{ row }">
               {{ row.preNodes || '-' }}
             </template>
@@ -110,90 +148,95 @@ watch(edit, () => {
             <template #default="{ row }">
               {{ row.postNodes || '-' }}
             </template>
-          </el-table-column>
+          </el-table-column> -->
           <el-table-column label="负责人" width="200">
             <template #default="{ row }">
-              <template v-if="edit">
-                <el-tree-select
-                  :data="optionsStore.personTreeData"
-                  :model-value="row.directors?.map((i: any) => i.userId)"
-                  multiple
-                  filterable
-                  collapse-tags
-                  collapse-tags-tooltip
-                  placeholder="请选择负责人"
-                  @update:model-value="(val: any) => row.directors = val.map((i: any) => ({ userId: i }))"
-                />
-              </template>
-              <template v-else>
-                {{ optionsStore.getPersonNamesByDatum(row) || '-' }}
-              </template>
+              {{ optionsStore.getMemberNamesByDatum(row) || '-' }}
+            </template>
+            <template #edit="{ row }">
+              <el-select
+                v-auto-operate
+                :model-value="row.directors?.map((i: any) => i.userId)"
+                :options="optionsStore.memberOptions"
+                multiple
+                filterable
+                collapse-tags
+                collapse-tags-tooltip
+                placeholder="请选择负责人"
+                @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))"
+              />
             </template>
           </el-table-column>
           <el-table-column label="状态" width="200">
             <template #default="{ row }">
-              <template v-if="edit">
-                <el-select v-model="row.status" placeholder="请选择状态" :options="optionsStore.statusOptions" @change="() => dataStore.updateTask(row, true)" />
-              </template>
-              <template v-else>
-                {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
-              </template>
+              {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
+            </template>
+            <template #edit="{ row }">
+              <el-select v-model="row.status" v-auto-operate placeholder="请选择状态" :options="optionsStore.statusOptions" @change="() => dataStore.updateTask(row, true)" />
             </template>
           </el-table-column>
           <el-table-column label="开始时间" width="200">
             <template #default="{ row }">
-              <template v-if="edit">
+              {{ DateUtils.displayDatumDate(row.startDate) || '-' }}
+            </template>
+            <template #edit="{ row }">
+              <div v-auto-operate>
                 <el-date-picker v-model="row.startDate" type="date" :clearable="false" :value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" @change="() => dataStore.updateTask(row, true)" />
-              </template>
-              <template v-else>
-                {{ DateUtils.displayDatumDate(row.startDate) || '-' }}
-              </template>
+              </div>
             </template>
           </el-table-column>
           <el-table-column label="结束时间" width="200">
             <template #default="{ row }">
-              <template v-if="edit">
+              {{ DateUtils.displayDatumDate(row.endDate) || '-' }}
+            </template>
+            <template #edit="{ row }">
+              <div v-auto-operate>
                 <el-date-picker v-model="row.endDate" type="date" :clearable="false" :value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" @change="() => dataStore.updateTask(row, true)" />
-              </template>
-              <template v-else>
-                {{ DateUtils.displayDatumDate(row.endDate) || '-' }}
-              </template>
+              </div>
             </template>
           </el-table-column>
           <el-table-column label="任务类型" width="200">
             <template #default="{ row }">
-              <template v-if="edit">
-                <el-select v-model="row.stageId" placeholder="请选择任务类型" :options="optionsStore.stageTypeOptions" />
-              </template>
-              <template v-else>
-                {{ optionsStore.stageTypeOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
-              </template>
+              {{ optionsStore.stageTypeOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
+            </template>
+            <template #edit="{ row }">
+              <el-select v-model="row.stageId" v-auto-operate placeholder="请选择任务类型" :options="optionsStore.stageTypeOptions" />
             </template>
           </el-table-column>
           <el-table-column label="优先级" width="200">
             <template #default="{ row }">
-              <template v-if="edit">
-                <el-select v-model="row.priority" placeholder="请选择优先级" :options="optionsStore.priorityOptions" />
-              </template>
-              <template v-else>
-                {{ optionsStore.priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
-              </template>
+              {{ optionsStore.priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
+            </template>
+            <template #edit="{ row }">
+              <el-select v-model="row.priority" v-auto-operate placeholder="请选择优先级" :options="optionsStore.priorityOptions" />
             </template>
           </el-table-column>
           <el-table-column label="备注" width="200">
             <template #default="{ row }">
-              <template v-if="edit">
-                <el-input v-model.lazy="row.remark" placeholder="请输入备注" maxlength="50" />
-              </template>
-              <template v-else>
-                {{ row.remark || '-' }}
-              </template>
+              {{ row.remark || '-' }}
+            </template>
+            <template #edit="{ row }">
+              <el-input v-model.lazy="row.remark" v-auto-operate placeholder="请输入备注" maxlength="50" />
             </template>
           </el-table-column>
-          <el-table-column v-if="edit" label="操作" fixed="right" width="120">
-            <template #default="{ row }">
-              <el-button v-if="row.taskSource !== 2" :icon="Plus" circle @click="dataStore.addTask(row)" />
-              <el-button v-if="row.taskSource === 1" :icon="Delete" circle @click="dataStore.removeTask(row.taskId)" />
+          <el-table-column v-if="edit" label="操作" fixed="right" width="200">
+            <template #default="{ row, column }">
+              <el-dropdown trigger="click">
+                <el-button :disabled="row.taskSource === 2" :icon="Plus" circle />
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item @click="dataStore.addTask(row)">
+                      添加同级节点
+                    </el-dropdown-item>
+                    <el-dropdown-item @click="dataStore.addTask(row)">
+                      添加下级节点
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+              <el-button :icon="Edit" circle style="margin-left: 12px" @click="dataStore.removeTask(row.taskId)" />
+              <el-button :disabled="row.taskSource !== 1" :icon="Delete" circle @click="dataStore.removeTask(row.taskId)" />
+              <el-button :icon="More" circle @click="(e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)" />
             </template>
           </el-table-column>
         </el-table>
@@ -202,77 +245,115 @@ watch(edit, () => {
         <div ref="ganttRef" class="gantt" />
       </el-splitter-panel>
     </el-splitter>
+    <!-- <Contextmenu ref="contextmenuRef" /> -->
   </div>
-  <Contextmenu ref="contextmenuRef" />
-  <div class="info">
-    <div>
+  <!-- <div style="padding: 0 40px 0; display: flex; align-items: stretch;">
+    <div style="flex: 1;">
       <h3>data:</h3>
       <pre>{{ JSON.stringify(dataStore.data, null, 2) }}</pre>
     </div>
-    <!-- <div>
+    <div style="flex: 1;">
       <h3>tasks:</h3>
       <pre>{{ JSON.stringify(dataStore.tasks, null, 2) }}</pre>
-    </div> -->
-    <div>
+    </div>
+    <div style="flex: 1;">
       <h3>links:</h3>
       <pre>{{ JSON.stringify(dataStore.links, null, 2) }}</pre>
     </div>
-  </div>
+  </div> -->
 </template>
 
 <style lang="scss" scoped>
-.toolbar {
-  display: flex;
-  gap: 12px;
-  padding: 20px 20px 0;
-}
 .wrapper {
   width: 100%;
   height: 500px;
-  padding: 20px;
+  padding: 12px 12px 0;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &:fullscreen {
+    background-color: #fff;
+
+    .fs-btn {
+      color: #fff;
+      background-color: var(--el-color-primary);
+      border-color: var(--el-color-primary);
+    }
+  }
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+
+  .left {
+    display: flex;
+    justify-content: start;
+    gap: 12px;
+  }
+  .middle {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  .right {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 12px;
+  }
 }
 .splitter {
-  :deep(.el-splitter-bar) {
-    margin: 0 3px;
-  }
+  flex: 1;
+  height: 1px;
 }
 .table {
   height: calc(100% - 18px);
   border-radius: unset;
-  --el-border-color: transparent;
 
-  :deep(.cell > .el-select) {
-    width: 100%;
-    margin-left: -12px;
+  :deep(input, textarea) {
+    font-family: inherit;
   }
-  :deep(.cell > .el-input) {
-    width: 100%;
-    margin-left: -12px;
-  }
-  :deep(th.el-table__cell) {
-    background-color: #fff;
-  }
+
   :deep(.el-table__header) {
     height: 50px;
   }
   :deep(.el-table__inner-wrapper::before) {
     background-color: transparent;
   }
-  :deep(.cell) {
-    white-space: nowrap;
-  }
   :deep(.el-table__row) {
     height: 50px;
+  }
+  :deep(.el-table__row.current-row td.el-table__cell) {
+    box-shadow:
+      inset 0 1px 0 0 var(--el-color-primary),
+      inset 0 -1px 0 0 var(--el-color-primary);
+  }
+  :deep(.el-table__row.current-row td.el-table__cell:first-child) {
+    box-shadow:
+      inset 0 1px 0 0 var(--el-color-primary),
+      inset 0 -1px 0 0 var(--el-color-primary),
+      inset 1px 0 0 0 var(--el-color-primary);
+  }
+
+  :deep(.cell.cell-editing) {
+    padding: 0;
+  }
+  :deep(.cell .el-input) {
+    width: 100%;
+  }
+  :deep(.cell .el-input .el-input__wrapper) {
+    padding: 1px 11px 1px 12px;
   }
   :deep(.el-input__prefix) {
     display: none;
   }
-}
-.ccell {
-  width: 100%;
-  height: 23px;
-  background-color: lightblue;
 }
 .gantt {
   width: 100%;
@@ -282,13 +363,24 @@ watch(edit, () => {
   :deep(.gantt_layout_root) {
     border: none;
   }
+  :deep(.gantt_task_scale) {
+    background-color: #f5f6fa;
+    color: #848691;
+  }
   :deep(.gantt_task_drag) {
     height: 100%;
+    cursor: ew-resize;
   }
-  :deep(.gantt_selected) {
+  :deep(.gantt_task_row.gantt_selected) {
     background-color: var(--el-color-primary-light-9);
   }
-  :deep(.weekend) {
+  :deep(.gantt_task_row.gantt_selected > .gantt_task_cell) {
+    box-shadow:
+      inset 0 1px 0 0 var(--el-color-primary),
+      inset 0 -1px 0 0 var(--el-color-primary);
+  }
+
+  :deep(.gantt_task_cell.weekend) {
     background-color: #f8f9fa;
   }
   :deep(.task-noStart) {
@@ -310,15 +402,6 @@ watch(edit, () => {
     text-wrap: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
-  }
-}
-.info {
-  padding: 0 40px 0;
-  display: flex;
-  align-items: stretch;
-
-  > * {
-    flex: 1;
   }
 }
 </style>

@@ -32,7 +32,6 @@ const handleCommand = (command: string) => {
 <template>
   <el-dropdown
     ref="dropdownRef"
-    size="large"
     virtual-triggering
     trigger="contextmenu"
     placement="bottom-start"

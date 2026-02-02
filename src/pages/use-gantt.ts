@@ -5,7 +5,6 @@ import DateUilts from './date-utils'
 import { useConfigsStore } from './use-configs'
 import { useDataStore } from './use-data'
 import { useZoomStore } from './use-zoom'
-import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
 export const useGanttStore = defineStore('gantt', () => {
   const zoomStore = useZoomStore()

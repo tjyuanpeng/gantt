@@ -92,13 +92,11 @@ export const useDataStore = defineStore('ganttData', () => {
   }
 
   const updateTask = (row: any, sync: boolean = false) => {
-    gantt.refreshTask(row.taskId)
-    if (!sync) {
-      return
+    if (sync) {
+      const task = gantt.getTask(row.taskId)
+      task.start_date = DateUilts.toGantt(row.startDate).date()
+      task.end_date = DateUilts.toGantt(row.endDate).end().date()
     }
-    const task = gantt.getTask(row.taskId)
-    task.start_date = DateUilts.toGantt(row.startDate).date()
-    task.end_date = DateUilts.toGantt(row.endDate).end().date()
     gantt.refreshTask(row.taskId)
   }
 
