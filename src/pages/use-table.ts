@@ -10,9 +10,10 @@ export const useTableStore = defineStore('ganttTable', () => {
 
   const props = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
     'rowKey': 'taskId',
+    'indent': 10,
+    'defaultExpandAll': true,
     'highlightCurrentRow': true,
     'showOverflowTooltip': true,
-    'defaultExpandAll': true,
     onScroll({ scrollTop }: any) {
       gantt.scrollTo(null, scrollTop)
       return true

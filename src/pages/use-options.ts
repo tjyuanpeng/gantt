@@ -24,7 +24,7 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
     { label: '最低', value: 4 },
   ])
 
-  const stageTypeOptions = ref<any[]>([])
+  const stageOptions = ref<any[]>([])
   watch(() => planStore.planId, async () => {
     const { result } = await useAjax.post({
       url: `/ym-project/public/listByProjectId`,
@@ -33,7 +33,7 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
         planId: planStore.planId,
       },
     })
-    stageTypeOptions.value = result.map((i: any) => ({ label: i.stageName, value: i.stageId }))
+    stageOptions.value = result.map((i: any) => ({ label: i.stageName, value: i.stageId }))
   })
 
   const memberOptions = ref<any[]>([])
@@ -56,7 +56,7 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
     taskTypeOptions,
     statusOptions,
     priorityOptions,
-    stageTypeOptions,
+    stageOptions,
     memberOptions,
     getMemberNamesByDatum,
   }

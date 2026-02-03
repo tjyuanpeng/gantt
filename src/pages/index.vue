@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
 import type Contextmenu from './contextmenu.vue'
-import { Delete, Edit, FullScreen, More, Plus } from '@falconix/icons-vue'
+import type { Input as EMI, Output as EMO } from './edit-modal.vue'
+import { Back, Bottom, Delete, Download, Edit, FullScreen, More, Plus, Right, Top, Upload } from '@falconix/icons-vue'
 import { gantt } from 'dhtmlx-gantt'
+import { definePortal } from 'promise-portal'
 import vAutoOperate from './autoOperate'
 import DateUtils from './date-utils'
+import EditModal from './edit-modal.vue'
+import ProjectIcon from './icons/project.vue'
+import TaskIcon from './icons/task.vue'
 import { useDataStore } from './use-data'
 import { useGanttStore } from './use-gantt'
 import { useOptionsStore } from './use-options'
@@ -12,6 +17,8 @@ import { usePlanStore } from './use-plan'
 import { useTableStore } from './use-table'
 import { useZoomStore } from './use-zoom'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
+
+const [showEditModal] = definePortal<EMO, EMI>(EditModal)
 
 const planStore = usePlanStore()
 const ganttStore = useGanttStore()
@@ -36,7 +43,7 @@ onUnmounted(() => {
   tableStore.deinit()
 })
 
-const edit = ref(false)
+const edit = ref(true)
 watch(edit, () => {
   gantt.config.readonly = !edit.value
   gantt.render()
@@ -116,27 +123,21 @@ const beforeExitEdit = () => !editTableHasError.value
           :before-enter-edit="beforeEnterEdit" :before-exit-edit="beforeExitEdit"
           @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)"
         >
-          <el-table-column fixed width="120">
-            <template #default="{ $index, treeNode, store }">
-              <span @click="console.log(treeNode, store)">
-                {{ treeNode?.level }}.{{ $index + 1 }}
-              </span>
+          <el-table-column fixed label="序号" width="130">
+            <template #default="{ row }">
+              <el-icon>
+                <ProjectIcon v-if="row.taskType === 0" />
+                <TaskIcon v-else />
+              </el-icon>
+              {{ dataStore.getDatumDisplayIndexById(row.taskId) || '-' }}
             </template>
           </el-table-column>
-          <!-- <el-table-column label="类型" prop="taskType" width="120">
-            <template #default="{ row }">
-              {{ optionsStore.taskTypeOptions.find((i: any) => i.value === row.taskType)?.label || '-' }}
-            </template>
-            <template #edit="{ row }">
-              <el-select v-model="row.taskType" :options="optionsStore.taskTypeOptions" />
-            </template>
-          </el-table-column> -->
-          <el-table-column label="阶段名称" prop="taskName" width="200">
+          <el-table-column label="名称" prop="taskName" width="200">
             <template #default="{ row }">
               {{ row.taskName || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-input v-model="row.taskName" v-auto-operate placeholder="请输入阶段名称" maxlength="30" @change="() => dataStore.updateTask(row)" />
+              <el-input v-model="row.taskName" v-auto-operate placeholder="请输入名称" maxlength="30" @change="() => dataStore.updateTask(row.taskId)" />
             </template>
           </el-table-column>
           <!-- <el-table-column label="前序节点" width="200">
@@ -172,7 +173,7 @@ const beforeExitEdit = () => !editTableHasError.value
               {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.status" v-auto-operate placeholder="请选择状态" :options="optionsStore.statusOptions" @change="() => dataStore.updateTask(row, true)" />
+              <el-select v-model="row.status" v-auto-operate placeholder="请选择状态" :options="optionsStore.statusOptions" @change="() => dataStore.updateTask(row.taskId)" />
             </template>
           </el-table-column>
           <el-table-column label="开始时间" width="200">
@@ -181,7 +182,7 @@ const beforeExitEdit = () => !editTableHasError.value
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-model="row.startDate" type="date" :clearable="false" :value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" @change="() => dataStore.updateTask(row, true)" />
+                <el-date-picker v-model="row.startDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" @change="() => dataStore.updateTask(row.taskId, row)" />
               </div>
             </template>
           </el-table-column>
@@ -191,16 +192,16 @@ const beforeExitEdit = () => !editTableHasError.value
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-model="row.endDate" type="date" :clearable="false" :value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" @change="() => dataStore.updateTask(row, true)" />
+                <el-date-picker v-model="row.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" @change="() => dataStore.updateTask(row.taskId, row)" />
               </div>
             </template>
           </el-table-column>
           <el-table-column label="任务类型" width="200">
             <template #default="{ row }">
-              {{ optionsStore.stageTypeOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
+              {{ optionsStore.stageOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.stageId" v-auto-operate placeholder="请选择任务类型" :options="optionsStore.stageTypeOptions" />
+              <el-select v-model="row.stageId" v-auto-operate placeholder="请选择任务类型" :options="optionsStore.stageOptions" />
             </template>
           </el-table-column>
           <el-table-column label="优先级" width="200">
@@ -219,24 +220,51 @@ const beforeExitEdit = () => !editTableHasError.value
               <el-input v-model.lazy="row.remark" v-auto-operate placeholder="请输入备注" maxlength="50" />
             </template>
           </el-table-column>
-          <el-table-column v-if="edit" label="操作" fixed="right" width="200">
-            <template #default="{ row, column }">
+          <el-table-column v-if="edit" label="操作" fixed="right" width="60">
+            <template #default="{ row }">
               <el-dropdown trigger="click">
-                <el-button :disabled="row.taskSource === 2" :icon="Plus" circle />
+                <el-button :icon="More" circle />
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item @click="dataStore.addTask(row)">
+                    <el-dropdown-item
+                      :icon="Edit"
+                      @click="async () => {
+                        const { confirm, payload } = await showEditModal({ type: 'update', row })
+                        confirm && dataStore.updateTask(row.taskId, Object.assign(row, payload))
+                      }"
+                    >
+                      编辑节点
+                    </el-dropdown-item>
+                    <el-dropdown-item divided :icon="Plus" @click="dataStore.addChildTask(row.taskId)">
+                      添加下级节点
+                    </el-dropdown-item>
+                    <el-dropdown-item :icon="Plus" @click="dataStore.addSiblingTask(row.taskId)">
                       添加同级节点
                     </el-dropdown-item>
-                    <el-dropdown-item @click="dataStore.addTask(row)">
-                      添加下级节点
+                    <el-dropdown-item divided :icon="Top" @click="dataStore.moveTaskUp(row.taskId)">
+                      上移
+                    </el-dropdown-item>
+                    <el-dropdown-item :icon="Bottom" @click="dataStore.moveTaskDown(row.taskId)">
+                      下移
+                    </el-dropdown-item>
+                    <el-dropdown-item :icon="Upload" @click="dataStore.moveTaskToTop(row.taskId)">
+                      上移到顶
+                    </el-dropdown-item>
+                    <el-dropdown-item :icon="Download" @click="dataStore.moveTaskToBottom(row.taskId)">
+                      下移到底
+                    </el-dropdown-item>
+                    <el-dropdown-item :icon="Back" @click="dataStore.addSiblingTask(row.taskId)">
+                      升级
+                    </el-dropdown-item>
+                    <el-dropdown-item :icon="Right" @click="dataStore.addSiblingTask(row.taskId)">
+                      降级
+                    </el-dropdown-item>
+                    <el-dropdown-item divided :disabled="row.taskSource !== 1" :icon="Delete" @click="dataStore.removeTask(row.taskId)">
+                      删除节点
                     </el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
-              <el-button :icon="Edit" circle style="margin-left: 12px" @click="dataStore.removeTask(row.taskId)" />
-              <el-button :disabled="row.taskSource !== 1" :icon="Delete" circle @click="dataStore.removeTask(row.taskId)" />
-              <el-button :icon="More" circle @click="(e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)" />
             </template>
           </el-table-column>
         </el-table>
@@ -272,6 +300,18 @@ const beforeExitEdit = () => !editTableHasError.value
   display: flex;
   flex-direction: column;
   gap: 12px;
+
+  .fs-btn {
+    font-weight: normal;
+    color: var(--el-text-color-primary);
+    background-color: var(--el-fill-color-light);
+    border-color: var(--el-fill-color-light);
+
+    &:hover {
+      color: var(--el-text-color-primary);
+      background-color: var(--el-fill-color-dark);
+    }
+  }
 
   &:fullscreen {
     background-color: #fff;
@@ -317,15 +357,11 @@ const beforeExitEdit = () => !editTableHasError.value
   height: calc(100% - 18px);
   border-radius: unset;
 
-  :deep(input, textarea) {
-    font-family: inherit;
-  }
-
-  :deep(.el-table__header) {
-    height: 50px;
-  }
   :deep(.el-table__inner-wrapper::before) {
     background-color: transparent;
+  }
+  :deep(.el-table__header) {
+    height: 50px;
   }
   :deep(.el-table__row) {
     height: 50px;
@@ -341,9 +377,14 @@ const beforeExitEdit = () => !editTableHasError.value
       inset 0 -1px 0 0 var(--el-color-primary),
       inset 1px 0 0 0 var(--el-color-primary);
   }
-
+  :deep(.el-table__row td:first-child .cell) {
+    padding: 0;
+  }
   :deep(.cell.cell-editing) {
     padding: 0;
+  }
+  :deep(input, textarea) {
+    font-family: inherit;
   }
   :deep(.cell .el-input) {
     width: 100%;

@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import type { FormInstance } from '@falconix/fep'
+import { usePortalContext } from 'promise-portal'
+import DateUtils from './date-utils'
+import { useOptionsStore } from './use-options'
+
+export interface Input {
+  type: 'add' | 'update'
+  row?: any
+}
+export interface Output {
+  confirm: boolean
+  payload?: any
+}
+const props = defineProps<Input>()
+const optionsStore = useOptionsStore()
+const { resolve, show } = usePortalContext<Output>()
+
+const formRef = ref<FormInstance>()
+const form = reactive<any>({
+  taskType: 1,
+  taskName: undefined,
+  stageId: undefined,
+  status: undefined,
+  priority: undefined,
+  directors: undefined,
+  startDate: undefined,
+  endDate: undefined,
+  remark: undefined,
+  taskSource: 1,
+})
+Object.assign(form, props.row)
+const rules = reactive<any>({
+  taskType: [{ required: true, message: '请选择类型', trigger: 'change' }],
+  taskName: [{ required: true, message: '请输入名称', trigger: 'change' }],
+  status: [{ required: true, message: '请选择状态', trigger: 'change' }],
+  priority: [{ required: true, message: '请选择优先级', trigger: 'change' }],
+  startDate: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
+  endDate: [{ required: true, message: '请选择结束时间', trigger: 'change' }],
+})
+const submit = async () => {
+  const valid = await new Promise(resolve => formRef.value?.validate(valid => resolve(valid)))
+  valid && resolve({ confirm: true, payload: toRaw(form) })
+}
+</script>
+
+<template>
+  <el-dialog v-model="show" :title="type === 'add' ? '添加节点' : '编辑节点'" width="740" @close="() => resolve({ confirm: false })">
+    <el-form ref="formRef" :model="form" :rules="rules" label-width="140">
+      <el-form-item label="类型" prop="taskType">
+        <el-segmented v-model="form.taskType" :options="optionsStore.taskTypeOptions" />
+      </el-form-item>
+      <el-form-item label="名称" prop="taskName">
+        <el-input v-model="form.taskName" placeholder="请输入名称" maxlength="30" />
+      </el-form-item>
+      <el-form-item label="任务类型" prop="stageId">
+        <el-select v-model="form.stageId" placeholder="请选择任务类型" :options="optionsStore.stageOptions" />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="form.status" :options="optionsStore.statusOptions" placeholder="请选择状态" />
+      </el-form-item>
+      <el-form-item label="优先级" prop="priority">
+        <el-select v-model="form.priority" :options="optionsStore.priorityOptions" placeholder="请选择优先级" />
+      </el-form-item>
+      <el-form-item label="负责人" prop="directors">
+        <el-select :model-value="form.directors?.map((i: any) => i.userId)" :options="optionsStore.memberOptions" multiple filterable placeholder="请选择负责人" @update:model-value="(vs: string[]) => form.directors = vs?.map((v: string) => ({ userId: v }))" />
+      </el-form-item>
+      <el-form-item label="开始时间" prop="startDate">
+        <el-date-picker v-model="form.startDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isAfter(d, form.endDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" style="width: 100%;" />
+      </el-form-item>
+      <el-form-item label="结束时间" prop="endDate">
+        <el-date-picker v-model="form.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, form.startDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" style="width: 100%;" />
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input v-model="form.remark" placeholder="请输入备注" maxlength="50" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="() => resolve({ confirm: false })">
+        取消
+      </el-button>
+      <el-button type="primary" @click="submit">
+        确定
+      </el-button>
+    </template>
+  </el-dialog>
+</template>
+
+<style scoped>
+
+</style>

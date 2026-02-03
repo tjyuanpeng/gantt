@@ -30,17 +30,14 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
       gantt.plugins({ tooltip: true })
       gantt.templates.tooltip_text = (_start, _end, task) => {
         const item = dataStore.findDatumById(task.id)
-        if (!item) {
-          return ''
-        }
         return `
           <table>
-            <tr><td style="width: 5em;">名称:</td><td>${item.taskName}</td></tr>
-            <tr><td>开始时间:</td><td>${item.startDate ? dayjs(item.startDate).format('YYYY-MM-DD') : '-'}</tr>
-            <tr><td>结束时间:</td><td>${item.endDate ? dayjs(item.endDate).format('YYYY-MM-DD') : '-'}</tr>
+            <tr><td style="width: 5em;">名称:</td><td>${item?.taskName || '-'}</td></tr>
+            <tr><td>开始时间:</td><td>${item?.startDate ? dayjs(item.startDate).format('YYYY-MM-DD') : '-'}</tr>
+            <tr><td>结束时间:</td><td>${item?.endDate ? dayjs(item.endDate).format('YYYY-MM-DD') : '-'}</tr>
             <tr><td>负责人:</td><td>${optionsStore.getMemberNamesByDatum(item) || '-'}</tr>
-            <tr><td>任务类型:</td><td>${optionsStore.stageTypeOptions.find((i: any) => i.value === item.stageId)?.label || '-'}</tr>
-            <tr><td>备注:</td><td>${item.remark || '-'}</tr>
+            <tr><td>任务类型:</td><td>${optionsStore.stageOptions.find((i: any) => i.value === item?.stageId)?.label || '-'}</tr>
+            <tr><td>备注:</td><td>${item?.remark || '-'}</tr>
           </table>
         `
       }

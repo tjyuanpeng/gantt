@@ -31,6 +31,9 @@ const toGantt = (date: string | Dayjs = dayjs(), format: string = datumDateForma
 
 export const displayDatumDate = (date: string) => date ? dayjs(date, datumDateFormat).format(datumDisplayDateFormat) : undefined
 
+export const isAfter = (d: Date, target: string) => dayjs(d).isAfter(dayjs(target, datumDateFormat))
+export const isBefore = (d: Date, target: string) => dayjs(d).isBefore(dayjs(target, datumDateFormat))
+
 export default {
   datumDateFormat,
   datumDisplayDateFormat,
@@ -38,4 +41,6 @@ export default {
   toDatum,
   toGantt,
   displayDatumDate,
+  isAfter,
+  isBefore,
 }
