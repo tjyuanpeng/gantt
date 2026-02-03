@@ -2,6 +2,7 @@ import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import DateUilts from './date-utils'
 import { usePlanStore } from './use-plan'
+import { useTableStore } from './use-table'
 
 interface Datum {
   taskId: string
@@ -16,6 +17,8 @@ interface Datum {
   remark?: string
   taskSource: 0 | 1 | 2
   children?: Datum[]
+  preNodes?: string[]
+  postNodes?: string[]
 }
 
 interface DatumInfo {
@@ -79,6 +82,7 @@ const _findDatumInfoById = (root: Datum, id: string, indexPath: number[] = []): 
 
 export const useDataStore = defineStore('ganttData', () => {
   const planStore = usePlanStore()
+  const tableStore = useTableStore()
   const data = ref<any[]>([])
   const tasks = ref<GanttTask[]>([])
   const links = ref<any[]>([])
@@ -164,7 +168,7 @@ export const useDataStore = defineStore('ganttData', () => {
     setTimeout(() => gantt.deleteTask(item.taskId))
   }
 
-  const moveTaskUp = (taskId: string) => {
+  const moveTask = (taskId: string, position: 'up' | 'down' | 'top' | 'bottom') => {
     const found = findDatumInfoById(taskId)
     if (!found) {
       return
@@ -173,46 +177,49 @@ export const useDataStore = defineStore('ganttData', () => {
     const index = parent.children?.indexOf(item) ?? -1
     if (index > -1) {
       const e = parent.children!.splice(index, 1)[0]
-      parent.children!.splice(index - 1, 0, e!)
+      let i
+      switch (position) {
+        case 'up':
+          i = index - 1
+          break
+        case 'down':
+          i = index + 1
+          break
+        case 'top':
+          i = 0
+          break
+        case 'bottom':
+          i = parent.children!.length
+          break
+      }
+      parent.children!.splice(i, 0, e!)
+      setTimeout(() => {
+        gantt.moveTask(item.taskId, i, parent.taskId)
+        const row = findDatumById(item.taskId)
+        row && tableStore.tableRef?.setCurrentRow(row)
+      })
     }
   }
 
-  const moveTaskDown = (taskId: string) => {
-    const found = findDatumInfoById(taskId)
-    if (!found) {
+  const moveTaskTo = (sourceTaskId: string, targetTaskId: string, head: boolean) => {
+    const source = findDatumInfoById(sourceTaskId)
+    const target = findDatumInfoById(targetTaskId)
+    if (!source || !target) {
       return
     }
-    const { parent, item } = found
-    const index = parent.children?.indexOf(item) ?? -1
-    if (index > -1) {
-      const e = parent.children!.splice(index, 1)[0]
-      parent.children!.splice(index + 1, 0, e!)
+    const si = source.parent.children?.indexOf(source.item) ?? -1
+    if (si > -1) {
+      source.parent.children!.splice(si, 1)
     }
-  }
-
-  const moveTaskToTop = (taskId: string) => {
-    const found = findDatumInfoById(taskId)
-    if (!found) {
-      return
-    }
-    const { parent, item } = found
-    const index = parent.children?.indexOf(item) ?? -1
-    if (index > -1) {
-      const e = parent.children!.splice(index, 1)[0]
-      parent.children!.unshift(e!)
-    }
-  }
-
-  const moveTaskToBottom = (taskId: string) => {
-    const found = findDatumInfoById(taskId)
-    if (!found) {
-      return
-    }
-    const { parent, item } = found
-    const index = parent.children?.indexOf(item) ?? -1
-    if (index > -1) {
-      const e = parent.children!.splice(index, 1)[0]
-      parent.children!.push(e!)
+    const ti = target.parent.children?.indexOf(target.item) ?? -1
+    if (ti > -1) {
+      const i = head ? ti : ti + 1
+      target.parent.children!.splice(i, 0, source.item)
+      setTimeout(() => {
+        gantt.moveTask(sourceTaskId, i, target.parent.taskId)
+        const row = findDatumById(sourceTaskId)
+        row && tableStore.tableRef?.setCurrentRow(row)
+      })
     }
   }
 
@@ -228,9 +235,7 @@ export const useDataStore = defineStore('ganttData', () => {
     addSiblingTask,
     updateTask,
     removeTask,
-    moveTaskUp,
-    moveTaskDown,
-    moveTaskToTop,
-    moveTaskToBottom,
+    moveTask,
+    moveTaskTo,
   }
 })

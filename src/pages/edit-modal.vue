@@ -33,6 +33,7 @@ Object.assign(form, props.row)
 const rules = reactive<any>({
   taskType: [{ required: true, message: '请选择类型', trigger: 'change' }],
   taskName: [{ required: true, message: '请输入名称', trigger: 'change' }],
+  stageId: [{ required: true, message: '请选择任务类型', trigger: 'change' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
   priority: [{ required: true, message: '请选择优先级', trigger: 'change' }],
   startDate: [{ required: true, message: '请选择开始时间', trigger: 'change' }],

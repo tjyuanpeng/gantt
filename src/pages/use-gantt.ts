@@ -49,11 +49,11 @@ export const useGanttStore = defineStore('gantt', () => {
         async create(data) {
           try {
             dataStore.links.push(data)
-            const source = dataStore.findDatumById(data.source)
-            const target = dataStore.findDatumById(data.target)
+            const source = dataStore.findDatumById(data.source)!
+            const target = dataStore.findDatumById(data.target)!
             source.postNodes ??= []
             source.postNodes.push(target.taskId)
-            target.preNodes ??= ref([])
+            target.preNodes ??= []
             target.preNodes.push(source.taskId)
           } catch (error) {
             console.log('create link error', error)
@@ -63,10 +63,10 @@ export const useGanttStore = defineStore('gantt', () => {
           try {
             const data = dataStore.links.find(link => link.id === id)
             dataStore.links.splice(dataStore.links.indexOf(data), 1)
-            const source = dataStore.findDatumById(data.source)
-            const target = dataStore.findDatumById(data.target)
-            source.postNodes = source.postNodes.filter((item: any) => item !== target.taskId)
-            target.preNodes = target.preNodes.filter((item: any) => item !== source.taskId)
+            const source = dataStore.findDatumById(data.source)!
+            const target = dataStore.findDatumById(data.target)!
+            source.postNodes = source.postNodes?.filter((item: any) => item !== target.taskId)
+            target.preNodes = target.preNodes?.filter((item: any) => item !== source.taskId)
           } catch (error) {
             console.log('delete link error', error)
           }

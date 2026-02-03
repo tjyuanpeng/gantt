@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
-import type Contextmenu from './contextmenu.vue'
 import type { Input as EMI, Output as EMO } from './edit-modal.vue'
-import { Back, Bottom, Delete, Download, Edit, FullScreen, More, Plus, Right, Top, Upload } from '@falconix/icons-vue'
+import { Bottom, Delete, Download, Edit, FullScreen, More, Plus, Rank, Top, Upload } from '@falconix/icons-vue'
 import { gantt } from 'dhtmlx-gantt'
 import { definePortal } from 'promise-portal'
 import vAutoOperate from './autoOperate'
@@ -11,6 +10,7 @@ import EditModal from './edit-modal.vue'
 import ProjectIcon from './icons/project.vue'
 import TaskIcon from './icons/task.vue'
 import { useDataStore } from './use-data'
+import { useDragStore } from './use-drag'
 import { useGanttStore } from './use-gantt'
 import { useOptionsStore } from './use-options'
 import { usePlanStore } from './use-plan'
@@ -26,12 +26,12 @@ const tableStore = useTableStore()
 const optionsStore = useOptionsStore()
 const dataStore = useDataStore()
 const zoomStore = useZoomStore()
+const dragStore = useDragStore()
 
 const wrapperRef = ref<HTMLElement | null>(null)
 const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrapperRef.value?.requestFullscreen()
 const tableRef = ref<TableInstance | null>(null)
 const ganttRef = ref<HTMLElement | null>(null)
-const contextmenuRef = ref<InstanceType<typeof Contextmenu> | null>(null)
 
 onMounted(async () => {
   tableStore.init(tableRef)
@@ -118,14 +118,10 @@ const beforeExitEdit = () => !editTableHasError.value
     </div>
     <el-splitter class="splitter">
       <el-splitter-panel>
-        <el-table
-          ref="tableRef" class="table" v-bind="tableStore.props" :data="dataStore.data" edit-trigger="click"
-          :before-enter-edit="beforeEnterEdit" :before-exit-edit="beforeExitEdit"
-          @row-contextmenu="(row: any, column: unknown, e: MouseEvent) => contextmenuRef?.showContextmenu(row, column, e)"
-        >
+        <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="dataStore.data" edit-trigger="click" :before-enter-edit="beforeEnterEdit" :before-exit-edit="beforeExitEdit">
           <el-table-column fixed label="序号" width="130">
             <template #default="{ row }">
-              <el-icon>
+              <el-icon :data-task-id="row.taskId" :title="row.taskId">
                 <ProjectIcon v-if="row.taskType === 0" />
                 <TaskIcon v-else />
               </el-icon>
@@ -140,16 +136,6 @@ const beforeExitEdit = () => !editTableHasError.value
               <el-input v-model="row.taskName" v-auto-operate placeholder="请输入名称" maxlength="30" @change="() => dataStore.updateTask(row.taskId)" />
             </template>
           </el-table-column>
-          <!-- <el-table-column label="前序节点" width="200">
-            <template #default="{ row }">
-              {{ row.preNodes || '-' }}
-            </template>
-          </el-table-column>
-          <el-table-column label="后序节点" width="200">
-            <template #default="{ row }">
-              {{ row.postNodes || '-' }}
-            </template>
-          </el-table-column> -->
           <el-table-column label="负责人" width="200">
             <template #default="{ row }">
               {{ optionsStore.getMemberNamesByDatum(row) || '-' }}
@@ -220,8 +206,15 @@ const beforeExitEdit = () => !editTableHasError.value
               <el-input v-model.lazy="row.remark" v-auto-operate placeholder="请输入备注" maxlength="50" />
             </template>
           </el-table-column>
-          <el-table-column v-if="edit" label="操作" fixed="right" width="60">
+          <el-table-column v-if="edit" label="操作" fixed="right" width="120">
             <template #default="{ row }">
+              <el-button
+                :icon="Rank" circle style="margin-right: 12px; cursor: move;"
+                @mousedown="async (e: MouseEvent) => {
+                  const { source, target, head } = await dragStore.startDrag(e)
+                  dataStore.moveTaskTo(source, target, head)
+                }"
+              />
               <el-dropdown trigger="click">
                 <el-button :icon="More" circle />
                 <template #dropdown>
@@ -241,23 +234,17 @@ const beforeExitEdit = () => !editTableHasError.value
                     <el-dropdown-item :icon="Plus" @click="dataStore.addSiblingTask(row.taskId)">
                       添加同级节点
                     </el-dropdown-item>
-                    <el-dropdown-item divided :icon="Top" @click="dataStore.moveTaskUp(row.taskId)">
+                    <el-dropdown-item divided :icon="Top" @click="dataStore.moveTask(row.taskId, 'up')">
                       上移
                     </el-dropdown-item>
-                    <el-dropdown-item :icon="Bottom" @click="dataStore.moveTaskDown(row.taskId)">
+                    <el-dropdown-item :icon="Bottom" @click="dataStore.moveTask(row.taskId, 'down')">
                       下移
                     </el-dropdown-item>
-                    <el-dropdown-item :icon="Upload" @click="dataStore.moveTaskToTop(row.taskId)">
+                    <el-dropdown-item :icon="Upload" @click="dataStore.moveTask(row.taskId, 'top')">
                       上移到顶
                     </el-dropdown-item>
-                    <el-dropdown-item :icon="Download" @click="dataStore.moveTaskToBottom(row.taskId)">
+                    <el-dropdown-item :icon="Download" @click="dataStore.moveTask(row.taskId, 'bottom')">
                       下移到底
-                    </el-dropdown-item>
-                    <el-dropdown-item :icon="Back" @click="dataStore.addSiblingTask(row.taskId)">
-                      升级
-                    </el-dropdown-item>
-                    <el-dropdown-item :icon="Right" @click="dataStore.addSiblingTask(row.taskId)">
-                      降级
                     </el-dropdown-item>
                     <el-dropdown-item divided :disabled="row.taskSource !== 1" :icon="Delete" @click="dataStore.removeTask(row.taskId)">
                       删除节点
@@ -273,7 +260,6 @@ const beforeExitEdit = () => !editTableHasError.value
         <div ref="ganttRef" class="gantt" />
       </el-splitter-panel>
     </el-splitter>
-    <!-- <Contextmenu ref="contextmenuRef" /> -->
   </div>
   <!-- <div style="padding: 0 40px 0; display: flex; align-items: stretch;">
     <div style="flex: 1;">
@@ -395,6 +381,18 @@ const beforeExitEdit = () => !editTableHasError.value
   :deep(.el-input__prefix) {
     display: none;
   }
+
+  :deep(.el-table__row.dragging) {
+    opacity: 0.5;
+  }
+  :deep(.el-table__row.dragover-head td.el-table__cell) {
+    box-shadow: inset 0 3px 0 0 var(--el-color-primary);
+    background-color: #bae0ff;
+  }
+  :deep(.el-table__row.dragover-tail td.el-table__cell) {
+    box-shadow: inset 0 -3px 0 0 var(--el-color-primary);
+    background-color: #bae0ff;
+  }
 }
 .gantt {
   width: 100%;
@@ -444,5 +442,16 @@ const beforeExitEdit = () => !editTableHasError.value
     text-overflow: ellipsis;
     overflow: hidden;
   }
+}
+.drag-handler {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  justify-content: center;
+  align-items: center;
+  margin-right: 12px;
+  border: 1px solid var(--el-color-primary);
+  border-radius: 50%;
+  cursor: move;
 }
 </style>
