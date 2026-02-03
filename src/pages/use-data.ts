@@ -1,6 +1,7 @@
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import DateUilts from './date-utils'
+import { useOptionsStore } from './use-options'
 import { usePlanStore } from './use-plan'
 import { useTableStore } from './use-table'
 
@@ -83,6 +84,8 @@ const _findDatumInfoById = (root: Datum, id: string, indexPath: number[] = []): 
 export const useDataStore = defineStore('ganttData', () => {
   const planStore = usePlanStore()
   const tableStore = useTableStore()
+  const optionsStore = useOptionsStore()
+
   const data = ref<any[]>([])
   const tasks = ref<GanttTask[]>([])
   const links = ref<any[]>([])
@@ -110,28 +113,33 @@ export const useDataStore = defineStore('ganttData', () => {
   const findDatumById = (id: string | number): Datum | undefined => findDatumInfoById(id)?.item
   const getDatumDisplayIndexById = (id: string) => findDatumInfoById(id)?.indexPath.map(i => i + 1).join('.')
 
-  const addTask = async (parentTaskId?: string, datum?: any) => {
+  const addTask = async (parentTaskId: string, datum?: any) => {
     datum ??= {
       taskId: `${gantt.uid()}`,
       taskType: 1,
       taskName: '<新建任务>',
+      stageId: optionsStore.stageOptions[0].value,
       status: 0,
       priority: 2,
       startDate: DateUilts.toDatum().string(),
       endDate: DateUilts.toDatum().end().string(),
       taskSource: 1,
+      parentId: parentTaskId,
     }
-    datum.parentId = parentTaskId ?? '0'
-    if (parentTaskId) {
-      const found = findDatumById(parentTaskId)
-      if (!found) {
-        throw new Error(`parent task not found: ${parentTaskId}`)
-      }
-      found.children ??= []
-      found.children.push(datum)
-    } else {
-      data.value.push(datum)
+
+    const parent = findDatumById(parentTaskId)
+    if (!parent) {
+      throw new Error(`parent task not found: ${parentTaskId}`)
     }
+
+    if (parentTaskId !== '0') {
+      datum.stageId = parent.stageId
+      datum.startDate = parent.startDate
+      datum.endDate = parent.endDate
+      datum.priority = parent.priority
+    }
+    parent.children ??= []
+    parent.children.push(datum)
 
     const task = _convertToTask(datum)
     gantt.addTask(task)
@@ -146,7 +154,7 @@ export const useDataStore = defineStore('ganttData', () => {
   }
 
   const addSiblingTask = async (taskId: string, datum?: any) => {
-    return addTask(findDatumInfoById(taskId)?.parent?.taskId, datum)
+    return addTask(findDatumInfoById(taskId)?.parent?.taskId ?? '0', datum)
   }
 
   const updateTask = (taskId: string, datum?: any) => {
