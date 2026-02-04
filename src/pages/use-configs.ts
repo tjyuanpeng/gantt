@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import DateUtils from './date-utils'
 import { useDataStore } from './use-data'
 import { useOptionsStore } from './use-options'
 
@@ -30,16 +31,26 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
       gantt.plugins({ tooltip: true })
       gantt.templates.tooltip_text = (_start, _end, task) => {
         const item = dataStore.findDatumById(task.id)
-        return `
-          <table>
-            <tr><td style="width: 5em;">名称:</td><td>${item?.taskName || '-'}</td></tr>
-            <tr><td>开始时间:</td><td>${item?.startDate ? dayjs(item.startDate).format('YYYY-MM-DD') : '-'}</tr>
-            <tr><td>结束时间:</td><td>${item?.endDate ? dayjs(item.endDate).format('YYYY-MM-DD') : '-'}</tr>
-            <tr><td>负责人:</td><td>${optionsStore.getMemberNamesByDatum(item) || '-'}</tr>
-            <tr><td>任务类型:</td><td>${optionsStore.stageOptions.find((i: any) => i.value === item?.stageId)?.label || '-'}</tr>
-            <tr><td>备注:</td><td>${item?.remark || '-'}</tr>
-          </table>
-        `
+        const map = {
+          名称: item?.taskName,
+          负责人: optionsStore.getMemberNamesByDatum(item),
+          状态: optionsStore.statusOptions.find((i: any) => i.value === item?.status)?.label,
+          开始时间: DateUtils.displayDatumDate(item?.startDate),
+          结束时间: item?.endDate && dayjs(item.endDate).format('YYYY-MM-DD'),
+          任务类型: optionsStore.stageOptions.find((i: any) => i.value === item?.stageId)?.label,
+          优先级: optionsStore.priorityOptions.find((i: any) => i.value === item?.priority)?.label,
+          备注: item?.remark,
+        }
+        const arr = []
+        arr.push(`<div class="gantt_tooltip_content" >`)
+        for (const key in map) {
+          arr.push(`<div>`)
+          arr.push(`<span>${key}: </span>`)
+          arr.push(`<span>${map[key as keyof typeof map] || '-'}</span>`)
+          arr.push(`</div>`)
+        }
+        arr.push(`</div>`)
+        return arr.join('')
       }
       gantt.templates.timeline_cell_class = function (_item, date) {
         return date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : ''

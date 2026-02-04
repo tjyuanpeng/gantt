@@ -5,7 +5,7 @@ import { useOptionsStore } from './use-options'
 import { usePlanStore } from './use-plan'
 import { useTableStore } from './use-table'
 
-interface Datum {
+export interface Datum {
   taskId: string
   taskType: 0 | 1
   taskName: string
@@ -22,13 +22,13 @@ interface Datum {
   postNodes?: string[]
 }
 
-interface DatumInfo {
+export interface DatumInfo {
   item: Datum
   parent: Datum
   indexPath: number[]
 }
 
-interface GanttTask {
+export interface GanttTask {
   id: string
   start_date: Date
   end_date: Date

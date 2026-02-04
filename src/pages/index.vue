@@ -312,6 +312,7 @@ const beforeExitEdit = () => !editTableHasError.value
 .toolbar {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
 
   :deep(.el-button + .el-button) {
@@ -443,15 +444,28 @@ const beforeExitEdit = () => !editTableHasError.value
     overflow: hidden;
   }
 }
-.drag-handler {
-  display: inline-flex;
-  width: 32px;
-  height: 32px;
-  justify-content: center;
-  align-items: center;
-  margin-right: 12px;
-  border: 1px solid var(--el-color-primary);
-  border-radius: 50%;
-  cursor: move;
+</style>
+
+<style lang="scss">
+.gantt_tooltip_content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  > div {
+    display: flex;
+    gap: 12px;
+
+    > *:nth-child(1) {
+      width: 5em;
+      text-align: right;
+    }
+    > *:nth-child(2) {
+      flex: 1;
+      max-width: 200px;
+      word-break: break-all;
+      white-space: normal;
+    }
+  }
 }
 </style>
