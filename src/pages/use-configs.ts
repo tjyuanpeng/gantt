@@ -1,3 +1,4 @@
+import type { Tooltip } from 'dhtmlx-gantt'
 import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
@@ -11,7 +12,6 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
 
   return {
     init: () => {
-      const now = new Date()
       gantt.config.layout = {
         rows: [
           {
@@ -27,8 +27,19 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
       gantt.config.row_height = 50
       gantt.config.drag_progress = false
       gantt.config.fit_tasks = true
+      gantt.config.drag_links = false
       gantt.attachEvent('onTaskDblClick', () => false)
       gantt.plugins({ tooltip: true })
+      const oldShow = gantt.ext.tooltips.tooltip.show
+      gantt.ext.tooltips.tooltip.show = function (this: Tooltip & { _gantt: typeof gantt }, left, top) {
+        const result = oldShow.call(this, left, top)
+        const node = this.getNode()
+        if (node?.parentNode === document.body) {
+          document.body.removeChild(node)
+          this._gantt.$root.closest('.wrapper')?.appendChild(node)
+        }
+        return result
+      }
       gantt.templates.tooltip_text = (_start, _end, task) => {
         const item = dataStore.findDatumById(task.id)
         const map = {
@@ -61,7 +72,7 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
       gantt.templates.task_class = (_start, end, task) => {
         const item = dataStore.findDatumById(task.id)
         if (item?.status === 1) {
-          if (now <= end) {
+          if (new Date() <= end) {
             return 'task-in-progress'
           } else {
             return 'task-delayed'
@@ -71,6 +82,15 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
         }
         return 'task-noStart'
       }
+      // gantt.templates.drag_link = function (from, from_start, to, to_start) {
+      //   const source = dataStore.findDatumById(from)
+      //   let text = `From:<b> ${source?.taskName}</b> ${(from_start ? 'Start' : 'End')}<br/>`
+      //   if (to) {
+      //     const target = dataStore.findDatumById(to)
+      //     text += `To:<b> ${target?.taskName}</b> ${(to_start ? 'Start' : 'End')}<br/>`
+      //   }
+      //   return text
+      // }
     },
   }
 })

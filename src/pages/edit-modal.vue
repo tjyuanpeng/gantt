@@ -49,28 +49,28 @@ const submit = async () => {
   <el-dialog v-model="show" :title="type === 'add' ? '添加节点' : '编辑节点'" width="740" @close="() => resolve({ confirm: false })">
     <el-form ref="formRef" :model="form" :rules="rules" label-width="140">
       <el-form-item label="类型" prop="taskType">
-        <el-segmented v-model="form.taskType" :options="optionsStore.taskTypeOptions" />
+        <el-segmented v-model="form.taskType" :options="optionsStore.taskTypeOptions" :disabled="form.taskSource !== 1" />
       </el-form-item>
       <el-form-item label="名称" prop="taskName">
-        <el-input v-model="form.taskName" placeholder="请输入名称" maxlength="30" />
-      </el-form-item>
-      <el-form-item label="任务类型" prop="stageId">
-        <el-select v-model="form.stageId" placeholder="请选择任务类型" :options="optionsStore.stageOptions" />
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="form.status" :options="optionsStore.statusOptions" placeholder="请选择状态" />
-      </el-form-item>
-      <el-form-item label="优先级" prop="priority">
-        <el-select v-model="form.priority" :options="optionsStore.priorityOptions" placeholder="请选择优先级" />
+        <el-input v-model="form.taskName" placeholder="请输入名称" maxlength="30" :disabled="form.taskSource !== 1" />
       </el-form-item>
       <el-form-item label="负责人" prop="directors">
         <el-select :model-value="form.directors?.map((i: any) => i.userId)" :options="optionsStore.memberOptions" multiple filterable placeholder="请选择负责人" @update:model-value="(vs: string[]) => form.directors = vs?.map((v: string) => ({ userId: v }))" />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="form.status" :options="optionsStore.statusOptions" placeholder="请选择状态" />
       </el-form-item>
       <el-form-item label="开始时间" prop="startDate">
         <el-date-picker v-model="form.startDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isAfter(d, form.endDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" style="width: 100%;" />
       </el-form-item>
       <el-form-item label="结束时间" prop="endDate">
         <el-date-picker v-model="form.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, form.startDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" style="width: 100%;" />
+      </el-form-item>
+      <el-form-item label="任务类型" prop="stageId">
+        <el-select v-model="form.stageId" placeholder="请选择任务类型" :options="optionsStore.stageOptions" />
+      </el-form-item>
+      <el-form-item label="优先级" prop="priority">
+        <el-select v-model="form.priority" :options="optionsStore.priorityOptions" placeholder="请选择优先级" />
       </el-form-item>
       <el-form-item label="备注" prop="remark">
         <el-input v-model="form.remark" placeholder="请输入备注" maxlength="50" />
@@ -86,7 +86,3 @@ const submit = async () => {
     </template>
   </el-dialog>
 </template>
-
-<style scoped>
-
-</style>

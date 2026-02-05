@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  promise-portal: link:../../Library/pnpm/global/5/node_modules/promise-portal
+
 importers:
 
   .:
@@ -30,8 +33,8 @@ importers:
         specifier: ^3.0.4
         version: 3.0.4(typescript@5.9.3)(vue@3.5.26(typescript@5.9.3))
       promise-portal:
-        specifier: ^1.2.1
-        version: 1.2.1(vue@3.5.26(typescript@5.9.3))
+        specifier: ^2.0.1
+        version: 2.0.1(vue@3.5.26(typescript@5.9.3))
       sortablejs:
         specifier: ^1.15.6
         version: 1.15.6
@@ -2012,10 +2015,10 @@ packages:
     engines: {node: '>=14'}
     hasBin: true
 
-  promise-portal@1.2.1:
-    resolution: {integrity: sha512-RaHTjwpcTj3QdCwyzDxVPiPBA1cAbdgdHQ1Mv5cUtvK1eJHjRAp1HzwU8KNxBdc0HlaKt3VEqUo7h8u69mM3sw==}
+  promise-portal@2.0.1:
+    resolution: {integrity: sha512-yWBucUmg2XIOrBYUbH3gGx6YtfmfdLng3JTfeRNDrW5Q+S+it3upgU1HQRvASeyjxH4XqP9HZkER6qe3cthqRQ==}
     peerDependencies:
-      vue: ^3.2.13
+      vue: '3'
 
   proxy-from-env@1.1.0:
     resolution: {integrity: sha512-D+zkORCbA9f1tdWRK0RaCR3GPv50cMxcrz4X8k5LTSUD1Dkw47mKJEZQNunItRTkWwgtaUSo1RVFRIG9ZXiFYg==}
@@ -4677,7 +4680,7 @@ snapshots:
 
   prettier@3.8.0: {}
 
-  promise-portal@1.2.1(vue@3.5.26(typescript@5.9.3)):
+  promise-portal@2.0.1(vue@3.5.26(typescript@5.9.3)):
     dependencies:
       vue: 3.5.26(typescript@5.9.3)
 

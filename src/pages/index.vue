@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
 import type { Input as EMI, Output as EMO } from './edit-modal.vue'
-import { Bottom, Delete, Download, Edit, FullScreen, More, Plus, Rank, Top, Upload } from '@falconix/icons-vue'
+import { Bottom, Delete, Download, Edit, More, Plus, Rank, Top, Upload } from '@falconix/icons-vue'
 import { gantt } from 'dhtmlx-gantt'
 import { definePortal } from 'promise-portal'
 import vAutoOperate from './autoOperate'
@@ -18,8 +18,6 @@ import { useTableStore } from './use-table'
 import { useZoomStore } from './use-zoom'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
-const [showEditModal] = definePortal<EMO, EMI>(EditModal)
-
 const planStore = usePlanStore()
 const ganttStore = useGanttStore()
 const tableStore = useTableStore()
@@ -28,8 +26,10 @@ const dataStore = useDataStore()
 const zoomStore = useZoomStore()
 const dragStore = useDragStore()
 
-const wrapperRef = ref<HTMLElement | null>(null)
-const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrapperRef.value?.requestFullscreen()
+const wrapperRef = ref<HTMLElement>()
+const [showEditModal] = definePortal<EMO, EMI>(EditModal, { appendTo: () => wrapperRef.value! })
+
+// const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrapperRef.value?.requestFullscreen()
 const tableRef = ref<TableInstance | null>(null)
 const ganttRef = ref<HTMLElement | null>(null)
 
@@ -43,7 +43,7 @@ onUnmounted(() => {
   tableStore.deinit()
 })
 
-const edit = ref(true)
+const edit = ref(false)
 watch(edit, () => {
   gantt.config.readonly = !edit.value
   gantt.render()
@@ -83,10 +83,10 @@ const beforeExitEdit = () => !editTableHasError.value
       </div>
       <div class="middle">
         <el-segmented v-bind="zoomStore.props" />
-        <el-button class="fs-btn" @click="toggleFullscreen">
+        <!-- <el-button class="fs-btn" @click="toggleFullscreen">
           <el-icon><FullScreen /></el-icon>&nbsp;
           全屏模式
-        </el-button>
+        </el-button> -->
       </div>
       <div class="right">
         <template v-if="!edit">
@@ -150,6 +150,7 @@ const beforeExitEdit = () => !editTableHasError.value
                 collapse-tags
                 collapse-tags-tooltip
                 placeholder="请选择负责人"
+                :append-to="wrapperRef"
                 @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))"
               />
             </template>
@@ -159,7 +160,7 @@ const beforeExitEdit = () => !editTableHasError.value
               {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.status" v-auto-operate placeholder="请选择状态" :options="optionsStore.statusOptions" @change="() => dataStore.updateTask(row.taskId)" />
+              <el-select v-model="row.status" v-auto-operate placeholder="请选择状态" :options="optionsStore.statusOptions" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId)" />
             </template>
           </el-table-column>
           <el-table-column label="开始时间" width="200">
@@ -168,7 +169,7 @@ const beforeExitEdit = () => !editTableHasError.value
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-model="row.startDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" @change="() => dataStore.updateTask(row.taskId, row)" />
+                <el-date-picker v-model="row.startDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId, row)" />
               </div>
             </template>
           </el-table-column>
@@ -178,7 +179,7 @@ const beforeExitEdit = () => !editTableHasError.value
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-model="row.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" @change="() => dataStore.updateTask(row.taskId, row)" />
+                <el-date-picker v-model="row.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId, row)" />
               </div>
             </template>
           </el-table-column>
@@ -187,7 +188,7 @@ const beforeExitEdit = () => !editTableHasError.value
               {{ optionsStore.stageOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.stageId" v-auto-operate placeholder="请选择任务类型" :options="optionsStore.stageOptions" />
+              <el-select v-model="row.stageId" v-auto-operate placeholder="请选择任务类型" :options="optionsStore.stageOptions" :append-to="wrapperRef" />
             </template>
           </el-table-column>
           <el-table-column label="优先级" width="200">
@@ -195,7 +196,7 @@ const beforeExitEdit = () => !editTableHasError.value
               {{ optionsStore.priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.priority" v-auto-operate placeholder="请选择优先级" :options="optionsStore.priorityOptions" />
+              <el-select v-model="row.priority" v-auto-operate placeholder="请选择优先级" :options="optionsStore.priorityOptions" :append-to="wrapperRef" />
             </template>
           </el-table-column>
           <el-table-column label="备注" width="200">
@@ -215,7 +216,7 @@ const beforeExitEdit = () => !editTableHasError.value
                   dataStore.moveTaskTo(source, target, head)
                 }"
               />
-              <el-dropdown trigger="click">
+              <el-dropdown trigger="click" :persistent="false" :append-to="wrapperRef">
                 <el-button :icon="More" circle />
                 <template #dropdown>
                   <el-dropdown-menu>
