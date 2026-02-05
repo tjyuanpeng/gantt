@@ -67,6 +67,14 @@ export const useZoomStore = defineStore('ganttZoom', () => {
     'onChange': (value: string) => gantt.ext.zoom.setLevel(value),
   })
 
+  const layout = ref('horizontal')
+  const layoutOptions = ref([{ label: 'horizontal', value: 'horizontal' }, { label: 'vertical', value: 'vertical' }])
+  const layoutProps = reactive<Partial<typeof ElSegmented>>({
+    'modelValue': layout,
+    'onUpdate:modelValue': (value: string) => layout.value = value,
+    'options': layoutOptions.value,
+  })
+
   return {
     zoom,
     options,
@@ -74,5 +82,7 @@ export const useZoomStore = defineStore('ganttZoom', () => {
     init: () => {
       gantt.ext.zoom.init({ levels })
     },
+    layout,
+    layoutProps,
   }
 })

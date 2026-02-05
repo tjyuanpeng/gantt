@@ -6,9 +6,11 @@ import { definePortal } from 'promise-portal'
 import vAutoOperate from './autoOperate'
 import DateUtils from './date-utils'
 import EditModal from './edit-modal.vue'
+import Horizontal from './icons/horizontal.vue'
 import ProjectIcon from './icons/project.vue'
 import TaskIcon from './icons/task.vue'
 import ToTop from './icons/to-top.vue'
+import Vertical from './icons/vertical.vue'
 import { useDataStore } from './use-data'
 import { useDragStore } from './use-drag'
 import { useGanttStore } from './use-gantt'
@@ -91,6 +93,14 @@ const confirmDeletePlan = async () => {
       </div>
       <div class="middle">
         <el-segmented v-bind="zoomStore.props" />
+        <el-segmented v-bind="zoomStore.layoutProps">
+          <template #default="{ item }">
+            <el-icon style="font-size: 20px; vertical-align: middle">
+              <Horizontal v-if="item.value === 'horizontal'" />
+              <Vertical v-if="item.value === 'vertical'" />
+            </el-icon>
+          </template>
+        </el-segmented>
         <el-button class="fs-btn" @click="toggleFullscreen">
           <el-icon><FullScreen /></el-icon>&nbsp;
           全屏模式
@@ -120,6 +130,7 @@ const confirmDeletePlan = async () => {
           </el-button>
           <el-button
             :icon="Select"
+            type="primary"
             @click="async () => {
               await planStore.savePlan()
               dataStore.edit = false
@@ -130,10 +141,10 @@ const confirmDeletePlan = async () => {
         </template>
       </div>
     </div>
-    <el-splitter v-loading="planStore.loading" class="splitter">
+    <el-splitter v-loading="planStore.loading" class="splitter" :layout="zoomStore.layout as any">
       <el-splitter-panel>
         <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="planStore.plan.projectTaskList" edit-trigger="click" :before-enter-edit="beforeEnterEdit" :before-exit-edit="beforeExitEdit">
-          <el-table-column fixed label="序号" width="130">
+          <el-table-column fixed label="序号" min-width="130">
             <template #default="{ row }">
               <el-icon :data-task-id="row.taskId" :title="row.taskId">
                 <ProjectIcon v-if="row.taskType === 0" />
@@ -142,7 +153,7 @@ const confirmDeletePlan = async () => {
               {{ dataStore.getDatumDisplayIndexById(row.taskId) || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="名称" prop="taskName" width="200">
+          <el-table-column label="名称" prop="taskName" min-width="200">
             <template #default="{ row }">
               {{ row.taskName || '-' }}
             </template>
@@ -169,7 +180,7 @@ const confirmDeletePlan = async () => {
               />
             </template>
           </el-table-column>
-          <el-table-column label="状态" width="140">
+          <el-table-column label="状态" width="200">
             <template #default="{ row }">
               {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
             </template>
@@ -177,7 +188,7 @@ const confirmDeletePlan = async () => {
               <el-select v-model="row.status" v-auto-operate placeholder="请选择状态" :options="optionsStore.statusOptions" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId)" />
             </template>
           </el-table-column>
-          <el-table-column label="开始时间" width="140">
+          <el-table-column label="开始时间" width="200">
             <template #default="{ row }">
               {{ DateUtils.displayDatumDate(row.startDate) || '-' }}
             </template>
@@ -187,7 +198,7 @@ const confirmDeletePlan = async () => {
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="结束时间" width="140">
+          <el-table-column label="结束时间" width="200">
             <template #default="{ row }">
               {{ DateUtils.displayDatumDate(row.endDate) || '-' }}
             </template>
@@ -197,7 +208,7 @@ const confirmDeletePlan = async () => {
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="任务类型" width="140">
+          <el-table-column label="任务类型" width="200">
             <template #default="{ row }">
               {{ optionsStore.stageOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
             </template>
@@ -205,7 +216,7 @@ const confirmDeletePlan = async () => {
               <el-select v-model="row.stageId" v-auto-operate placeholder="请选择任务类型" :options="optionsStore.stageOptions" :append-to="wrapperRef" />
             </template>
           </el-table-column>
-          <el-table-column label="优先级" width="140">
+          <el-table-column label="优先级" width="200">
             <template #default="{ row }">
               {{ optionsStore.priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
             </template>
@@ -281,7 +292,7 @@ const confirmDeletePlan = async () => {
 <style lang="scss" scoped>
 .wrapper {
   width: 100%;
-  height: 500px;
+  height: 100%;
   padding: 12px 12px 0;
   box-sizing: border-box;
   display: flex;
