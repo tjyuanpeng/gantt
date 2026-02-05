@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import DateUilts from './date-utils'
@@ -17,6 +18,7 @@ export interface Datum {
   directors?: any[]
   remark?: string
   taskSource: 0 | 1 | 2
+  parentId?: string
   children?: Datum[]
   preNodes?: string[]
   postNodes?: string[]
@@ -36,20 +38,23 @@ export interface GanttTask {
   open?: boolean
 }
 
-const _convertToTask = (i: any): GanttTask => ({
+const _convertToGanttTask = (i: Datum): GanttTask => ({
   id: i.taskId,
   start_date: DateUilts.toGantt(i.startDate).date(),
   end_date: DateUilts.toGantt(i.endDate).end().date(),
   parent: i.parentId,
   open: true,
 })
-const convert = (data: any[]): GanttTask[] => {
+
+const convertToGanttTask = (data: any[]): GanttTask[] => {
   const list: GanttTask[] = []
   for (const i of data) {
     delete i.businessTypeList
-    list.push(_convertToTask(i))
+    i.startDate ??= DateUilts.toDatum(dayjs()).string()
+    i.endDate ??= DateUilts.toDatum(dayjs()).end().string()
+    list.push(_convertToGanttTask(i))
     if (i.children) {
-      list.push(...convert(i.children))
+      list.push(...convertToGanttTask(i.children))
     }
   }
   return list
@@ -87,20 +92,15 @@ export const useDataStore = defineStore('ganttData', () => {
   const optionsStore = useOptionsStore()
 
   const data = ref<any[]>([])
-  const tasks = ref<GanttTask[]>([])
-  const links = ref<any[]>([])
-
-  const setData = (input: any[], inputLinks: any[]) => {
-    data.value = input
-    tasks.value = convert(input)
-    links.value = inputLinks
+  watch(data, (v) => {
+    const tasks = convertToGanttTask(v)
+    gantt.clearAll()
     gantt.parse({
-      tasks: tasks.value,
-      links: links.value,
+      tasks,
     })
-  }
+  })
   watch(() => planStore.plan, () => {
-    setData(planStore.plan.projectTaskList, [])
+    data.value = planStore.plan.projectTaskList
   })
 
   const findDatumInfoById = (id: string | number): DatumInfo | undefined => {
@@ -113,7 +113,7 @@ export const useDataStore = defineStore('ganttData', () => {
   const findDatumById = (id: string | number): Datum | undefined => findDatumInfoById(id)?.item
   const getDatumDisplayIndexById = (id: string) => findDatumInfoById(id)?.indexPath.map(i => i + 1).join('.')
 
-  const addTask = async (parentTaskId: string, datum?: any) => {
+  const addTask = async (parentTaskId: string, datum?: Datum) => {
     datum ??= {
       taskId: `${gantt.uid()}`,
       taskType: 1,
@@ -141,7 +141,7 @@ export const useDataStore = defineStore('ganttData', () => {
     parent.children ??= []
     parent.children.push(datum)
 
-    const task = _convertToTask(datum)
+    const task = _convertToGanttTask(datum)
     gantt.addTask(task)
     setTimeout(() => {
       gantt.selectTask(task.id)
@@ -149,15 +149,15 @@ export const useDataStore = defineStore('ganttData', () => {
     })
   }
 
-  const addChildTask = async (parentTaskId: string, datum?: any) => {
-    return addTask(parentTaskId, datum)
+  const addChildTask = async (parentTaskId: string) => {
+    return addTask(parentTaskId)
   }
 
-  const addSiblingTask = async (taskId: string, datum?: any) => {
-    return addTask(findDatumInfoById(taskId)?.parent?.taskId ?? '0', datum)
+  const addSiblingTask = async (taskId: string) => {
+    return addTask(findDatumInfoById(taskId)?.parent?.taskId ?? '0')
   }
 
-  const updateTask = (taskId: string, datum?: any) => {
+  const updateTask = (taskId: string, datum?: Datum) => {
     if (datum) {
       const task = gantt.getTask(taskId)
       task.start_date = DateUilts.toGantt(datum.startDate).date()
@@ -233,9 +233,6 @@ export const useDataStore = defineStore('ganttData', () => {
 
   return {
     data,
-    tasks,
-    links,
-    setData,
     findDatumById,
     findDatumInfoById,
     getDatumDisplayIndexById,

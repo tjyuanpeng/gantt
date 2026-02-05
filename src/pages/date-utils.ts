@@ -17,7 +17,7 @@ const toDatum = (date: string | Dayjs = dayjs(), format: string = ganttDateForma
   }
 }
 
-const toGantt = (date: string | Dayjs = dayjs(), format: string = datumDateFormat) => {
+const toGantt = (date: string | Dayjs, format: string = datumDateFormat) => {
   const d = dayjs(date, format)
   const edge = (dd: Dayjs) => ({
     string: () => dd.format(ganttDateFormat),
@@ -30,7 +30,6 @@ const toGantt = (date: string | Dayjs = dayjs(), format: string = datumDateForma
 }
 
 export const displayDatumDate = (date?: string) => date ? dayjs(date, datumDateFormat).format(datumDisplayDateFormat) : undefined
-
 export const isAfter = (d: Date, target: string) => dayjs(d).isAfter(dayjs(target, datumDateFormat))
 export const isBefore = (d: Date, target: string) => dayjs(d).isBefore(dayjs(target, datumDateFormat))
 

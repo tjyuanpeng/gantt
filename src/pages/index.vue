@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
 import type { Input as EMI, Output as EMO } from './edit-modal.vue'
-import { Bottom, Delete, Download, Edit, More, Plus, Rank, Top, Upload } from '@falconix/icons-vue'
+import { Bottom, CloseBold, Delete, Download, Edit, FullScreen, More, Plus, Rank, Select, Top, Upload } from '@falconix/icons-vue'
 import { gantt } from 'dhtmlx-gantt'
 import { definePortal } from 'promise-portal'
 import vAutoOperate from './autoOperate'
@@ -9,6 +9,7 @@ import DateUtils from './date-utils'
 import EditModal from './edit-modal.vue'
 import ProjectIcon from './icons/project.vue'
 import TaskIcon from './icons/task.vue'
+import ToTop from './icons/to-top.vue'
 import { useDataStore } from './use-data'
 import { useDragStore } from './use-drag'
 import { useGanttStore } from './use-gantt'
@@ -17,6 +18,8 @@ import { usePlanStore } from './use-plan'
 import { useTableStore } from './use-table'
 import { useZoomStore } from './use-zoom'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
+
+const [showEditModal] = definePortal<EMO, EMI>(EditModal, { appendTo: () => document.fullscreenElement ?? document.body as any })
 
 const planStore = usePlanStore()
 const ganttStore = useGanttStore()
@@ -27,9 +30,8 @@ const zoomStore = useZoomStore()
 const dragStore = useDragStore()
 
 const wrapperRef = ref<HTMLElement>()
-const [showEditModal] = definePortal<EMO, EMI>(EditModal, { appendTo: () => wrapperRef.value! })
 
-// const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrapperRef.value?.requestFullscreen()
+const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrapperRef.value?.requestFullscreen()
 const tableRef = ref<TableInstance | null>(null)
 const ganttRef = ref<HTMLElement | null>(null)
 
@@ -52,12 +54,17 @@ const editTableHasError = ref(false)
 const beforeEnterEdit = (scope: any) => {
   if (scope.column.property === 'taskName' && scope.row.taskSource !== 1) {
     return false
-  } else if (scope.column.property === 'taskType' && scope.row.taskSource !== 1) {
+  }
+  if (scope.column.property === 'taskType' && scope.row.taskSource !== 1) {
     return false
   }
   return edit.value && !editTableHasError.value
 }
 const beforeExitEdit = () => !editTableHasError.value
+const confirmDelete = async (row: any) => {
+  await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo: wrapperRef.value })
+  dataStore.removeTask(row.taskId)
+}
 </script>
 
 <template>
@@ -69,35 +76,30 @@ const beforeExitEdit = () => !editTableHasError.value
           style="width: 200px"
           :options="planStore.planListOptions"
           :disabled="edit"
+          :append-to="wrapperRef"
         />
-        <el-dropdown split-button :disabled="edit" @click="edit = !edit">
+        <el-button :disabled="edit" :icon="Plus" @click="edit = !edit">
           新增计划
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item>
-                导入计划
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+        </el-button>
       </div>
       <div class="middle">
         <el-segmented v-bind="zoomStore.props" />
-        <!-- <el-button class="fs-btn" @click="toggleFullscreen">
+        <el-button class="fs-btn" @click="toggleFullscreen">
           <el-icon><FullScreen /></el-icon>&nbsp;
           全屏模式
-        </el-button> -->
+        </el-button>
       </div>
       <div class="right">
         <template v-if="!edit">
-          <el-dropdown split-button @click="edit = !edit">
+          <el-dropdown split-button :append-to="wrapperRef" @click="edit = !edit">
+            <el-icon><Edit /></el-icon>&nbsp;
             编辑当前计划
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item>
+                <el-dropdown-item :icon="Upload">
                   导出当前计划
                 </el-dropdown-item>
-                <el-dropdown-item>
+                <el-dropdown-item :icon="Delete">
                   删除当前计划
                 </el-dropdown-item>
               </el-dropdown-menu>
@@ -107,10 +109,10 @@ const beforeExitEdit = () => !editTableHasError.value
         <template v-else>
           <span>计划名称:</span>
           <el-input placeholder="计划名称" style="width: 200px; " />
-          <el-button @click="edit = !edit">
+          <el-button :icon="CloseBold" @click="edit = !edit">
             退出编辑模式
           </el-button>
-          <el-button @click="edit = !edit">
+          <el-button :icon="Select" @click="edit = !edit">
             保存当前计划
           </el-button>
         </template>
@@ -155,7 +157,7 @@ const beforeExitEdit = () => !editTableHasError.value
               />
             </template>
           </el-table-column>
-          <el-table-column label="状态" width="200">
+          <el-table-column label="状态" width="140">
             <template #default="{ row }">
               {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
             </template>
@@ -163,7 +165,7 @@ const beforeExitEdit = () => !editTableHasError.value
               <el-select v-model="row.status" v-auto-operate placeholder="请选择状态" :options="optionsStore.statusOptions" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId)" />
             </template>
           </el-table-column>
-          <el-table-column label="开始时间" width="200">
+          <el-table-column label="开始时间" width="140">
             <template #default="{ row }">
               {{ DateUtils.displayDatumDate(row.startDate) || '-' }}
             </template>
@@ -173,7 +175,7 @@ const beforeExitEdit = () => !editTableHasError.value
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="结束时间" width="200">
+          <el-table-column label="结束时间" width="140">
             <template #default="{ row }">
               {{ DateUtils.displayDatumDate(row.endDate) || '-' }}
             </template>
@@ -183,7 +185,7 @@ const beforeExitEdit = () => !editTableHasError.value
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="任务类型" width="200">
+          <el-table-column label="任务类型" width="140">
             <template #default="{ row }">
               {{ optionsStore.stageOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
             </template>
@@ -191,7 +193,7 @@ const beforeExitEdit = () => !editTableHasError.value
               <el-select v-model="row.stageId" v-auto-operate placeholder="请选择任务类型" :options="optionsStore.stageOptions" :append-to="wrapperRef" />
             </template>
           </el-table-column>
-          <el-table-column label="优先级" width="200">
+          <el-table-column label="优先级" width="140">
             <template #default="{ row }">
               {{ optionsStore.priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
             </template>
@@ -241,13 +243,13 @@ const beforeExitEdit = () => !editTableHasError.value
                     <el-dropdown-item :icon="Bottom" @click="dataStore.moveTask(row.taskId, 'down')">
                       下移
                     </el-dropdown-item>
-                    <el-dropdown-item :icon="Upload" @click="dataStore.moveTask(row.taskId, 'top')">
+                    <el-dropdown-item :icon="ToTop" @click="dataStore.moveTask(row.taskId, 'top')">
                       上移到顶
                     </el-dropdown-item>
                     <el-dropdown-item :icon="Download" @click="dataStore.moveTask(row.taskId, 'bottom')">
                       下移到底
                     </el-dropdown-item>
-                    <el-dropdown-item divided :disabled="row.taskSource !== 1" :icon="Delete" @click="dataStore.removeTask(row.taskId)">
+                    <el-dropdown-item divided :disabled="row.taskSource !== 1" :icon="Delete" @click="confirmDelete(row)">
                       删除节点
                     </el-dropdown-item>
                   </el-dropdown-menu>

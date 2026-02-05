@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { zhCn } from '@falconix/fep/es/locale/index'
 import { ContextProvider } from 'promise-portal'
 </script>
 
 <template>
-  <ContextProvider>
-    <router-view />
-  </ContextProvider>
+  <el-config-provider :locale="zhCn">
+    <ContextProvider>
+      <router-view />
+    </ContextProvider>
+  </el-config-provider>
 </template>
 
 <style lang="scss">
