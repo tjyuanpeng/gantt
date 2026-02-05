@@ -25,12 +25,11 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
   ])
 
   const stageOptions = ref<any[]>([])
-  watch(() => planStore.planId, async () => {
+  watch(() => planStore.projectId, async () => {
     const { result } = await useAjax.post({
       url: `/ym-project/public/listByProjectId`,
       data: {
         projectId: planStore.projectId,
-        planId: planStore.planId,
       },
     })
     stageOptions.value = result.map((i: any) => ({ label: i.stageName, value: i.stageId }))

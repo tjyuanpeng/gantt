@@ -46,7 +46,7 @@ const _convertToGanttTask = (i: Datum): GanttTask => ({
   open: true,
 })
 
-const convertToGanttTask = (data: any[]): GanttTask[] => {
+const convertToGanttTask = (data: any[] = []): GanttTask[] => {
   const list: GanttTask[] = []
   for (const i of data) {
     delete i.businessTypeList
@@ -91,22 +91,25 @@ export const useDataStore = defineStore('ganttData', () => {
   const tableStore = useTableStore()
   const optionsStore = useOptionsStore()
 
-  const data = ref<any[]>([])
-  watch(data, (v) => {
-    const tasks = convertToGanttTask(v)
+  const edit = ref(false)
+  watch(edit, (v) => {
+    if (!v) {
+      planStore.planId ? planStore.getPlan() : planStore.getPlanList()
+    }
+  })
+
+  watch(() => planStore.plan, () => {
+    const ganttTasks = convertToGanttTask(planStore.plan.projectTaskList)
     gantt.clearAll()
     gantt.parse({
-      tasks,
+      tasks: ganttTasks,
     })
-  })
-  watch(() => planStore.plan, () => {
-    data.value = planStore.plan.projectTaskList
   })
 
   const findDatumInfoById = (id: string | number): DatumInfo | undefined => {
     const root = {
       taskId: '0',
-      children: data.value,
+      children: planStore.plan.projectTaskList,
     } as Datum
     return _findDatumInfoById(root, `${id}`)
   }
@@ -232,7 +235,7 @@ export const useDataStore = defineStore('ganttData', () => {
   }
 
   return {
-    data,
+    edit,
     findDatumById,
     findDatumInfoById,
     getDatumDisplayIndexById,

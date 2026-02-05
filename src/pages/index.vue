@@ -2,7 +2,6 @@
 import type { TableInstance } from '@falconix/fep'
 import type { Input as EMI, Output as EMO } from './edit-modal.vue'
 import { Bottom, CloseBold, Delete, Download, Edit, FullScreen, More, Plus, Rank, Select, Top, Upload } from '@falconix/icons-vue'
-import { gantt } from 'dhtmlx-gantt'
 import { definePortal } from 'promise-portal'
 import vAutoOperate from './autoOperate'
 import DateUtils from './date-utils'
@@ -45,11 +44,6 @@ onUnmounted(() => {
   tableStore.deinit()
 })
 
-const edit = ref(false)
-watch(edit, () => {
-  gantt.config.readonly = !edit.value
-  gantt.render()
-})
 const editTableHasError = ref(false)
 const beforeEnterEdit = (scope: any) => {
   if (scope.column.property === 'taskName' && scope.row.taskSource !== 1) {
@@ -58,12 +52,17 @@ const beforeEnterEdit = (scope: any) => {
   if (scope.column.property === 'taskType' && scope.row.taskSource !== 1) {
     return false
   }
-  return edit.value && !editTableHasError.value
+  return dataStore.edit && !editTableHasError.value
 }
 const beforeExitEdit = () => !editTableHasError.value
-const confirmDelete = async (row: any) => {
+const confirmDeleteNode = async (row: any) => {
   await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo: wrapperRef.value })
   dataStore.removeTask(row.taskId)
+}
+const confirmDeletePlan = async () => {
+  await ElMessageBox.confirm('确定要删除当前计划吗？', { title: '确定删除', type: 'warning', appendTo: wrapperRef.value })
+  await planStore.deletePlan()
+  await planStore.getPlanList()
 }
 </script>
 
@@ -75,10 +74,18 @@ const confirmDelete = async (row: any) => {
           v-model="planStore.planId"
           style="width: 200px"
           :options="planStore.planListOptions"
-          :disabled="edit"
+          :disabled="dataStore.edit"
           :append-to="wrapperRef"
+          placeholder=""
         />
-        <el-button :disabled="edit" :icon="Plus" @click="edit = !edit">
+        <el-button
+          :disabled="dataStore.edit"
+          :icon="Plus"
+          @click="() => {
+            planStore.addPlan()
+            dataStore.edit = true
+          }"
+        >
           新增计划
         </el-button>
       </div>
@@ -90,16 +97,16 @@ const confirmDelete = async (row: any) => {
         </el-button>
       </div>
       <div class="right">
-        <template v-if="!edit">
-          <el-dropdown split-button :append-to="wrapperRef" @click="edit = !edit">
+        <template v-if="!dataStore.edit">
+          <el-dropdown split-button :append-to="wrapperRef" @click="dataStore.edit = !dataStore.edit">
             <el-icon><Edit /></el-icon>&nbsp;
             编辑当前计划
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item :icon="Upload">
+                <el-dropdown-item :icon="Upload" @click="planStore.exportPlan">
                   导出当前计划
                 </el-dropdown-item>
-                <el-dropdown-item :icon="Delete">
+                <el-dropdown-item divided :icon="Delete" @click="confirmDeletePlan">
                   删除当前计划
                 </el-dropdown-item>
               </el-dropdown-menu>
@@ -107,20 +114,25 @@ const confirmDelete = async (row: any) => {
           </el-dropdown>
         </template>
         <template v-else>
-          <span>计划名称:</span>
-          <el-input placeholder="计划名称" style="width: 200px; " />
-          <el-button :icon="CloseBold" @click="edit = !edit">
+          <el-input v-model="planStore.plan.planName" placeholder="计划名称" style="width: 200px" />
+          <el-button :icon="CloseBold" @click="dataStore.edit = !dataStore.edit">
             退出编辑模式
           </el-button>
-          <el-button :icon="Select" @click="edit = !edit">
+          <el-button
+            :icon="Select"
+            @click="async () => {
+              await planStore.savePlan()
+              dataStore.edit = false
+            }"
+          >
             保存当前计划
           </el-button>
         </template>
       </div>
     </div>
-    <el-splitter class="splitter">
+    <el-splitter v-loading="planStore.loading" class="splitter">
       <el-splitter-panel>
-        <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="dataStore.data" edit-trigger="click" :before-enter-edit="beforeEnterEdit" :before-exit-edit="beforeExitEdit">
+        <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="planStore.plan.projectTaskList" edit-trigger="click" :before-enter-edit="beforeEnterEdit" :before-exit-edit="beforeExitEdit">
           <el-table-column fixed label="序号" width="130">
             <template #default="{ row }">
               <el-icon :data-task-id="row.taskId" :title="row.taskId">
@@ -209,7 +221,7 @@ const confirmDelete = async (row: any) => {
               <el-input v-model.lazy="row.remark" v-auto-operate placeholder="请输入备注" maxlength="50" />
             </template>
           </el-table-column>
-          <el-table-column v-if="edit" label="操作" fixed="right" width="120">
+          <el-table-column v-if="dataStore.edit" label="操作" fixed="right" width="120">
             <template #default="{ row }">
               <el-button
                 :icon="Rank" circle style="margin-right: 12px; cursor: move;"
@@ -249,7 +261,7 @@ const confirmDelete = async (row: any) => {
                     <el-dropdown-item :icon="Download" @click="dataStore.moveTask(row.taskId, 'bottom')">
                       下移到底
                     </el-dropdown-item>
-                    <el-dropdown-item divided :disabled="row.taskSource !== 1" :icon="Delete" @click="confirmDelete(row)">
+                    <el-dropdown-item divided :disabled="row.taskSource !== 1" :icon="Delete" @click="confirmDeleteNode(row)">
                       删除节点
                     </el-dropdown-item>
                   </el-dropdown-menu>
@@ -264,20 +276,6 @@ const confirmDelete = async (row: any) => {
       </el-splitter-panel>
     </el-splitter>
   </div>
-  <!-- <div style="padding: 0 40px 0; display: flex; align-items: stretch;">
-    <div style="flex: 1;">
-      <h3>data:</h3>
-      <pre>{{ JSON.stringify(dataStore.data, null, 2) }}</pre>
-    </div>
-    <div style="flex: 1;">
-      <h3>tasks:</h3>
-      <pre>{{ JSON.stringify(dataStore.tasks, null, 2) }}</pre>
-    </div>
-    <div style="flex: 1;">
-      <h3>links:</h3>
-      <pre>{{ JSON.stringify(dataStore.links, null, 2) }}</pre>
-    </div>
-  </div> -->
 </template>
 
 <style lang="scss" scoped>
@@ -368,7 +366,7 @@ const confirmDelete = async (row: any) => {
       inset 1px 0 0 0 var(--el-color-primary);
   }
   :deep(.el-table__row td:first-child .cell) {
-    padding: 0;
+    padding: 0 0 0 4px;
   }
   :deep(.cell.cell-editing) {
     padding: 0;

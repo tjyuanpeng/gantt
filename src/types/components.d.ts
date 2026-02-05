@@ -44,6 +44,9 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }
+  export interface GlobalDirectives {
+    vLoading: typeof import('@falconix/fep/es')['ElLoadingDirective']
+  }
 }
 
 // For TSX support

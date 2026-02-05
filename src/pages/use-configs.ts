@@ -30,6 +30,7 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
       gantt.config.drag_links = false
       gantt.attachEvent('onTaskDblClick', () => false)
       gantt.plugins({ tooltip: true })
+      watch(() => dataStore.edit, v => gantt.config.readonly = !v)
       const oldShow = gantt.ext.tooltips.tooltip.show
       gantt.ext.tooltips.tooltip.show = function (this: Tooltip & { _gantt: typeof gantt }, left, top) {
         const result = oldShow.call(this, left, top)
