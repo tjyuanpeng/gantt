@@ -9,8 +9,9 @@ export const useTableStore = defineStore('ganttTable', () => {
   const dataStore = useDataStore()
 
   const props = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
+    'indent': 20,
+    'border': true,
     'rowKey': 'taskId',
-    'indent': 10,
     'defaultExpandAll': true,
     'highlightCurrentRow': true,
     'showOverflowTooltip': true,

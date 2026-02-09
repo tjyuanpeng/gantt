@@ -28,6 +28,8 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
       gantt.config.drag_progress = false
       gantt.config.fit_tasks = true
       gantt.config.drag_links = false
+      gantt.config.round_dnd_dates = false
+      gantt.config.time_step = 1440
       gantt.attachEvent('onTaskDblClick', () => false)
       gantt.plugins({ tooltip: true })
       watch(() => dataStore.edit, v => gantt.config.readonly = !v, { immediate: true })

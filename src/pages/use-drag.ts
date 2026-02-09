@@ -1,18 +1,35 @@
 import { defineStore } from 'pinia'
 
+interface DragResult {
+  source: string
+  target: string
+  position: string
+}
+
 export const useDragStore = defineStore('ganttDrag', () => {
   let timer: number | undefined
   const startDrag = (e: any) => {
-    return new Promise<{ source: string, target: string, head: boolean }>((resolve) => {
+    return new Promise<DragResult>((resolve) => {
       const current = e.target.closest('tr')
       current.draggable = true
-      const trs = [...(e.target as HTMLElement)?.closest('tbody')?.querySelectorAll('tr') ?? []].filter(tr => tr !== current)
-      let preview: HTMLTableRowElement | null = null
 
+      const disableds: any[] = []
+      const droppables: any[] = []
+      const tid = current.querySelector('[data-task-id]')?.dataset.taskId
+      for (const tr of [...e.target?.closest('tbody')?.querySelectorAll('tr') ?? []]) {
+        if (tr === current || tid === tr.querySelector('[data-task-id]')?.dataset.parentId) {
+          disableds.push(tr)
+        } else {
+          droppables.push(tr)
+        }
+      }
+
+      let preview: HTMLTableRowElement | null = null
       const dragstart = (e: any) => {
         clearTimeout(timer)
         e.dataTransfer.effectAllowed = 'move'
-        current.classList.add('dragging')
+        disableds.forEach((tr: Element) => tr.classList.add('drag-disabled'))
+
         preview = document.createElement('tr')
         preview.style.width = `${240}px`
         preview.style.height = `${current.getBoundingClientRect().height}px`
@@ -20,7 +37,7 @@ export const useDragStore = defineStore('ganttDrag', () => {
         preview.appendChild(current.children[0].cloneNode(true))
         preview.appendChild(current.children[1].cloneNode(true))
         e.target.closest('.el-table').appendChild(preview)
-        e.dataTransfer.setDragImage(preview, preview.offsetWidth / 2, preview.offsetHeight / 2)
+        e.dataTransfer.setDragImage(preview, 50, preview.offsetHeight / 2)
       }
       const drag = (e: any) => {
         const rect = e.target.closest('.el-scrollbar')?.getBoundingClientRect() ?? {}
@@ -34,41 +51,56 @@ export const useDragStore = defineStore('ganttDrag', () => {
       const dragover = (e: any) => {
         e.preventDefault()
         const tr = e.target.closest('tr')
+        tr.classList.remove('dragover-head', 'dragover-tail', 'dragover-body')
+
         const rect = tr.getBoundingClientRect()
-        const head = (e.clientY - rect.top) < rect.height / 2
-        tr.classList.add(head ? 'dragover-head' : 'dragover-tail')
+        const y = e.clientY - rect.top
+        if (y < 15) {
+          tr.classList.add('dragover-head')
+        } else if (y >= 15 && y <= 35) {
+          tr.classList.add('dragover-body')
+        } else if (y > 35) {
+          tr.classList.add('dragover-tail')
+        }
       }
       const dragleave = (e: any) => {
         e.preventDefault()
         const tr = e.target.closest('tr')
-        tr.classList.remove('dragover-head', 'dragover-tail')
+        tr.classList.remove('dragover-head', 'dragover-tail', 'dragover-body')
       }
       const drop = (e: any) => {
         const tr = e.target.closest('tr')
-        tr.classList.remove('dragover-head', 'dragover-tail')
+        tr.classList.remove('dragover-head', 'dragover-tail', 'dragover-body')
         const source = current.querySelector('[data-task-id]')?.dataset.taskId
         const target = tr.querySelector('[data-task-id]')?.dataset.taskId
         const rect = tr.getBoundingClientRect()
-        const head = (e.clientY - rect.top) < rect.height / 2
-        resolve({ source, target, head })
+        const y = e.clientY - rect.top
+        let position = 'body'
+        if (y < 15) {
+          position = 'head'
+        } else if (y > 35) {
+          position = 'tail'
+        }
+        resolve({ source, target, position })
       }
       const dragend = () => {
-        current.classList.remove('dragging')
+        disableds.forEach((tr: Element) => tr.classList.remove('drag-disabled'))
         current.draggable = false
         current.removeEventListener('dragstart', dragstart)
         current.removeEventListener('drag', drag)
         current.removeEventListener('dragend', dragend)
-        trs.forEach((tr: any) => {
+        droppables.forEach((tr: Element) => {
           tr.removeEventListener('dragover', dragover)
           tr.removeEventListener('dragleave', dragleave)
           tr.removeEventListener('drop', drop)
+          tr.classList.remove('dragover-head', 'dragover-tail', 'dragover-body')
         })
         preview?.remove()
       }
       current.addEventListener('dragstart', dragstart)
       current.addEventListener('drag', drag)
       current.addEventListener('dragend', dragend)
-      trs.forEach((tr: any) => {
+      droppables.forEach((tr: Element) => {
         tr.addEventListener('dragover', dragover)
         tr.addEventListener('dragleave', dragleave)
         tr.addEventListener('drop', drop)

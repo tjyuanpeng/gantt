@@ -91,7 +91,7 @@ export const useDataStore = defineStore('ganttData', () => {
   const tableStore = useTableStore()
   const optionsStore = useOptionsStore()
 
-  const edit = ref(false)
+  const edit = ref(true)
   watch(edit, (v) => {
     if (!v) {
       planStore.planId ? planStore.getPlan() : planStore.getPlanList()
@@ -212,19 +212,31 @@ export const useDataStore = defineStore('ganttData', () => {
     }
   }
 
-  const moveTaskTo = (sourceTaskId: string, targetTaskId: string, head: boolean) => {
+  const moveTaskTo = (sourceTaskId: string, targetTaskId: string, position: string) => {
     const source = findDatumInfoById(sourceTaskId)
     const target = findDatumInfoById(targetTaskId)
     if (!source || !target) {
       return
     }
     const si = source.parent.children?.indexOf(source.item) ?? -1
-    if (si > -1) {
-      source.parent.children!.splice(si, 1)
+    if (si < 0) {
+      return
     }
+    source.parent.children!.splice(si, 1)
     const ti = target.parent.children?.indexOf(target.item) ?? -1
-    if (ti > -1) {
-      const i = head ? ti : ti + 1
+    if (ti < 0) {
+      return
+    }
+    if (position === 'body') {
+      target.item.children ??= []
+      target.item.children.push(source.item)
+      setTimeout(() => {
+        gantt.moveTask(sourceTaskId, target.item.children!.length - 1, target.item.taskId)
+        const row = findDatumById(sourceTaskId)
+        row && tableStore.tableRef?.setCurrentRow(row)
+      })
+    } else {
+      const i = position === 'head' ? ti : ti + 1
       target.parent.children!.splice(i, 0, source.item)
       setTimeout(() => {
         gantt.moveTask(sourceTaskId, i, target.parent.taskId)

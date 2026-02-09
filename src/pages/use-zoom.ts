@@ -5,8 +5,7 @@ import { defineStore } from 'pinia'
 const levels: ZoomLevel[] = [
   {
     name: 'day',
-    scale_height: 50,
-    min_column_width: 80,
+    min_column_width: 50,
     scales: [
       {
         unit: 'month',
@@ -20,7 +19,6 @@ const levels: ZoomLevel[] = [
   },
   {
     name: 'week',
-    scale_height: 50,
     min_column_width: 120,
     scales: [
       {
@@ -34,16 +32,14 @@ const levels: ZoomLevel[] = [
         unit: 'week',
         step: 1,
         format(date: Date) {
-          const endDate = gantt.date.add(date, 6, 'day')
-          return `${gantt.date.date_to_str('%m-%d')(date)} ~ ${gantt.date.date_to_str('%m-%d')(endDate)}`
+          return `${gantt.date.date_to_str('%m-%d')(date)} ~ ${gantt.date.date_to_str('%m-%d')(gantt.date.add(date, 6, 'day'))}`
         },
       },
     ],
   },
   {
     name: 'month',
-    scale_height: 50,
-    min_column_width: 150,
+    min_column_width: 120,
     scales: [
       { unit: 'year', step: 1, format: '%Y年' },
       {

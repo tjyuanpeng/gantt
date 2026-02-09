@@ -56,7 +56,6 @@ const beforeEnterEdit = (scope: any) => {
   }
   return dataStore.edit && !editTableHasError.value
 }
-const beforeExitEdit = () => !editTableHasError.value
 const confirmDeleteNode = async (row: any) => {
   await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo: wrapperRef.value })
   dataStore.removeTask(row.taskId)
@@ -74,7 +73,7 @@ const confirmDeletePlan = async () => {
       <div class="left">
         <el-select
           v-model="planStore.planId"
-          style="width: 200px"
+          style="width: 180px"
           :options="planStore.planListOptions"
           :disabled="dataStore.edit"
           :append-to="wrapperRef"
@@ -124,7 +123,7 @@ const confirmDeletePlan = async () => {
           </el-dropdown>
         </template>
         <template v-else>
-          <el-input v-model="planStore.plan.planName" placeholder="计划名称" style="width: 200px" />
+          <el-input v-model="planStore.plan.planName" placeholder="计划名称" style="width: 180px" maxlength="30" />
           <el-button :icon="CloseBold" @click="dataStore.edit = !dataStore.edit">
             退出编辑模式
           </el-button>
@@ -143,17 +142,17 @@ const confirmDeletePlan = async () => {
     </div>
     <el-splitter v-loading="planStore.loading" class="splitter" :layout="zoomStore.layout as any">
       <el-splitter-panel>
-        <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="planStore.plan.projectTaskList" edit-trigger="click" :before-enter-edit="beforeEnterEdit" :before-exit-edit="beforeExitEdit">
-          <el-table-column fixed label="序号" min-width="130">
+        <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="planStore.plan.projectTaskList" edit-trigger="click" :before-enter-edit="beforeEnterEdit">
+          <el-table-column fixed label="序号" width="140" min-width="140">
             <template #default="{ row }">
-              <el-icon :data-task-id="row.taskId" :title="row.taskId">
+              <el-icon :data-task-id="row.taskId" :title="row.taskId" :data-parent-id="row.parentId">
                 <ProjectIcon v-if="row.taskType === 0" />
                 <TaskIcon v-else />
               </el-icon>
               {{ dataStore.getDatumDisplayIndexById(row.taskId) || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="名称" prop="taskName" min-width="200">
+          <el-table-column label="名称" prop="taskName" width="200" min-width="100">
             <template #default="{ row }">
               {{ row.taskName || '-' }}
             </template>
@@ -161,7 +160,7 @@ const confirmDeletePlan = async () => {
               <el-input v-model="row.taskName" v-auto-operate placeholder="请输入名称" maxlength="30" @change="() => dataStore.updateTask(row.taskId)" />
             </template>
           </el-table-column>
-          <el-table-column label="负责人" width="200">
+          <el-table-column label="负责人" width="200" min-width="100">
             <template #default="{ row }">
               {{ optionsStore.getMemberNamesByDatum(row) || '-' }}
             </template>
@@ -180,7 +179,7 @@ const confirmDeletePlan = async () => {
               />
             </template>
           </el-table-column>
-          <el-table-column label="状态" width="200">
+          <el-table-column label="状态" width="200" min-width="100">
             <template #default="{ row }">
               {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
             </template>
@@ -188,7 +187,7 @@ const confirmDeletePlan = async () => {
               <el-select v-model="row.status" v-auto-operate placeholder="请选择状态" :options="optionsStore.statusOptions" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId)" />
             </template>
           </el-table-column>
-          <el-table-column label="开始时间" width="200">
+          <el-table-column label="开始时间" width="200" min-width="100">
             <template #default="{ row }">
               {{ DateUtils.displayDatumDate(row.startDate) || '-' }}
             </template>
@@ -198,7 +197,7 @@ const confirmDeletePlan = async () => {
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="结束时间" width="200">
+          <el-table-column label="结束时间" width="200" min-width="100">
             <template #default="{ row }">
               {{ DateUtils.displayDatumDate(row.endDate) || '-' }}
             </template>
@@ -208,7 +207,7 @@ const confirmDeletePlan = async () => {
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="任务类型" width="200">
+          <el-table-column label="任务类型" width="200" min-width="100">
             <template #default="{ row }">
               {{ optionsStore.stageOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
             </template>
@@ -216,7 +215,7 @@ const confirmDeletePlan = async () => {
               <el-select v-model="row.stageId" v-auto-operate placeholder="请选择任务类型" :options="optionsStore.stageOptions" :append-to="wrapperRef" />
             </template>
           </el-table-column>
-          <el-table-column label="优先级" width="200">
+          <el-table-column label="优先级" width="200" min-width="100">
             <template #default="{ row }">
               {{ optionsStore.priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
             </template>
@@ -224,7 +223,7 @@ const confirmDeletePlan = async () => {
               <el-select v-model="row.priority" v-auto-operate placeholder="请选择优先级" :options="optionsStore.priorityOptions" :append-to="wrapperRef" />
             </template>
           </el-table-column>
-          <el-table-column label="备注" width="200">
+          <el-table-column label="备注" width="200" min-width="100">
             <template #default="{ row }">
               {{ row.remark || '-' }}
             </template>
@@ -232,13 +231,13 @@ const confirmDeletePlan = async () => {
               <el-input v-model.lazy="row.remark" v-auto-operate placeholder="请输入备注" maxlength="50" />
             </template>
           </el-table-column>
-          <el-table-column v-if="dataStore.edit" label="操作" fixed="right" width="120">
+          <el-table-column v-if="dataStore.edit" label="操作" fixed="right" width="120" min-width="120">
             <template #default="{ row }">
               <el-button
                 :icon="Rank" circle style="margin-right: 12px; cursor: move;"
                 @mousedown="async (e: MouseEvent) => {
-                  const { source, target, head } = await dragStore.startDrag(e)
-                  dataStore.moveTaskTo(source, target, head)
+                  const { source, target, position } = await dragStore.startDrag(e)
+                  dataStore.moveTaskTo(source, target, position)
                 }"
               />
               <el-dropdown trigger="click" :persistent="false" :append-to="wrapperRef">
@@ -374,7 +373,7 @@ const confirmDeletePlan = async () => {
     box-shadow:
       inset 0 1px 0 0 var(--el-color-primary),
       inset 0 -1px 0 0 var(--el-color-primary),
-      inset 1px 0 0 0 var(--el-color-primary);
+      inset 2px 0 0 0 var(--el-color-primary);
   }
   :deep(.el-table__row td:first-child .cell) {
     padding: 0 0 0 4px;
@@ -395,16 +394,25 @@ const confirmDeletePlan = async () => {
     display: none;
   }
 
-  :deep(.el-table__row.dragging) {
-    opacity: 0.5;
+  :deep(.el-table__row.drag-disabled) {
+    opacity: 0.3;
+  }
+  :deep(.el-table__row td.el-table__cell) {
+    transition: none;
   }
   :deep(.el-table__row.dragover-head td.el-table__cell) {
+    transition: none;
+    background: linear-gradient(to top, #fff, #bae0ff);
     box-shadow: inset 0 3px 0 0 var(--el-color-primary);
-    background-color: #bae0ff;
+  }
+  :deep(.el-table__row.dragover-body td.el-table__cell) {
+    transition: none;
+    background: #bae0ff;
   }
   :deep(.el-table__row.dragover-tail td.el-table__cell) {
+    transition: none;
+    background: linear-gradient(to bottom, #fff, #bae0ff);
     box-shadow: inset 0 -3px 0 0 var(--el-color-primary);
-    background-color: #bae0ff;
   }
 }
 .gantt {
