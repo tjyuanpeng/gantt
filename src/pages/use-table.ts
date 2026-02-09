@@ -15,10 +15,6 @@ export const useTableStore = defineStore('ganttTable', () => {
     'defaultExpandAll': true,
     'highlightCurrentRow': true,
     'showOverflowTooltip': true,
-    onScroll({ scrollTop }: any) {
-      gantt.scrollTo(null, scrollTop)
-      return true
-    },
     'onCurrent-change': (row: any) => {
       if (!row) {
         return
@@ -36,12 +32,28 @@ export const useTableStore = defineStore('ganttTable', () => {
 
   const init = (table: Ref<TableInstance | null>) => {
     tableRef.value = table.value
-    gantt.attachEvent('onGanttScroll', (_left, top) => {
-      tableRef.value?.setScrollTop(top)
-    })
     gantt.attachEvent('onTaskSelected', (id) => {
       const found = dataStore.findDatumById(id)
       found && tableRef.value?.setCurrentRow(found)
+    })
+
+    gantt.attachEvent('onGanttReady', () => {
+      const tScrollbar = tableRef.value?.scrollBarRef.wrapRef
+      const gScrollbar = gantt._getVerticalScrollbar().$view
+      tScrollbar.addEventListener('scroll', () => {
+        const tRect = tScrollbar.getBoundingClientRect()
+        const percent = tScrollbar.scrollTop / (tScrollbar.scrollHeight - tRect.height)
+        const gRect = gScrollbar.getBoundingClientRect()
+        const scrollTop = (gScrollbar.scrollHeight - gRect.height) * percent
+        gScrollbar.scrollTop = scrollTop
+      })
+      gScrollbar.addEventListener('scroll', () => {
+        const gRect = gScrollbar.getBoundingClientRect()
+        const percent = gScrollbar.scrollTop / (gScrollbar.scrollHeight - gRect.height)
+        const tRect = tScrollbar.getBoundingClientRect()
+        const scrollTop = (tScrollbar.scrollHeight - tRect.height) * percent
+        tScrollbar.scrollTop = scrollTop
+      })
     })
   }
   const deinit = () => {

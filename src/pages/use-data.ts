@@ -120,7 +120,7 @@ export const useDataStore = defineStore('ganttData', () => {
     datum ??= {
       taskId: `${gantt.uid()}`,
       taskType: 1,
-      taskName: '<新建任务>',
+      taskName: '<未命名>',
       stageId: optionsStore.stageOptions[0].value,
       status: 0,
       priority: 2,

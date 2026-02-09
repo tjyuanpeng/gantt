@@ -40,8 +40,8 @@ export const useDragStore = defineStore('ganttDrag', () => {
         e.dataTransfer.setDragImage(preview, 50, preview.offsetHeight / 2)
       }
       const drag = (e: any) => {
-        const rect = e.target.closest('.el-scrollbar')?.getBoundingClientRect() ?? {}
-        const wrap = e.target.closest('.el-scrollbar__wrap') ?? {}
+        const wrap = e.target.closest('.el-scrollbar__wrap')
+        const rect = wrap.getBoundingClientRect() ?? {}
         if (e.clientY - rect.top < 25) {
           wrap.scrollTop -= 2
         } else if (rect.bottom - e.clientY < 25) {
