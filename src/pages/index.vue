@@ -71,17 +71,9 @@ const confirmDeletePlan = async () => {
   <div ref="wrapperRef" class="wrapper">
     <div class="toolbar">
       <div class="left">
-        <el-select
-          v-model="planStore.planId"
-          style="width: 180px"
-          :options="planStore.planListOptions"
-          :disabled="dataStore.edit"
-          :append-to="wrapperRef"
-          placeholder=""
-        />
+        <el-select v-model="planStore.planId" style="width: 180px" :options="planStore.planListOptions" :disabled="dataStore.edit" :append-to="wrapperRef" placeholder="" />
         <el-button
-          :disabled="dataStore.edit"
-          :icon="Plus"
+          :disabled="dataStore.edit" :icon="Plus"
           @click="() => {
             planStore.addPlan()
             dataStore.edit = true
@@ -108,8 +100,7 @@ const confirmDeletePlan = async () => {
       <div class="right">
         <template v-if="!dataStore.edit">
           <el-dropdown split-button :append-to="wrapperRef" @click="dataStore.edit = !dataStore.edit">
-            <el-icon><Edit /></el-icon>&nbsp;
-            编辑当前计划
+            <el-icon><Edit /></el-icon>&nbsp;编辑当前计划
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item :icon="Upload" @click="planStore.exportPlan">
@@ -128,8 +119,7 @@ const confirmDeletePlan = async () => {
             退出编辑模式
           </el-button>
           <el-button
-            :icon="Select"
-            type="primary"
+            :icon="Select" type="primary"
             @click="async () => {
               await planStore.savePlan()
               dataStore.edit = false
@@ -165,18 +155,7 @@ const confirmDeletePlan = async () => {
               {{ optionsStore.getMemberNamesByDatum(row) || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select
-                v-auto-operate
-                :model-value="row.directors?.map((i: any) => i.userId)"
-                :options="optionsStore.memberOptions"
-                multiple
-                filterable
-                collapse-tags
-                collapse-tags-tooltip
-                placeholder="请选择负责人"
-                :append-to="wrapperRef"
-                @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))"
-              />
+              <el-select v-auto-operate :model-value="row.directors?.map((i: any) => i.userId)" :options="optionsStore.memberOptions" multiple filterable collapse-tags collapse-tags-tooltip placeholder="请选择负责人" :append-to="wrapperRef" @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))" />
             </template>
           </el-table-column>
           <el-table-column label="状态" width="200" min-width="100">
