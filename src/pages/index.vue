@@ -31,13 +31,13 @@ const zoomStore = useZoomStore()
 const dragStore = useDragStore()
 
 const wrapperRef = ref<HTMLElement>()
-const tableRef = ref<TableInstance | null>(null)
-const ganttRef = ref<HTMLElement | null>(null)
+const tableRef = ref<TableInstance>()
+const ganttRef = ref<HTMLElement>()
 const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrapperRef.value?.requestFullscreen()
 
 onMounted(() => {
-  tableStore.init(tableRef)
-  ganttStore.init(ganttRef)
+  tableStore.init(tableRef.value!)
+  ganttStore.init(ganttRef.value!)
   planStore.projectId = '41'
 })
 onUnmounted(() => {
@@ -57,7 +57,6 @@ const beforeEnterEdit = (scope: any) => {
 const confirmDeleteNode = async (row: any) => {
   await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo: wrapperRef.value })
   await dataStore.removeTask(row.taskId)
-  tableRef.value?.setCurrentRow(row)
 }
 const confirmDeletePlan = async () => {
   await ElMessageBox.confirm('确定要删除当前计划吗？', { title: '确定删除', type: 'warning', appendTo: wrapperRef.value })
@@ -70,7 +69,8 @@ const confirmDeletePlan = async () => {
   <div ref="wrapperRef" class="wrapper">
     <div class="toolbar">
       <div class="left">
-        <el-select v-model="planStore.planId" style="width: 180px" :options="planStore.planListOptions" :disabled="dataStore.edit" :append-to="wrapperRef" placeholder="" />
+        <el-select v-if="!dataStore.edit" v-model="planStore.planId" style="width: 180px" :options="planStore.planListOptions" :append-to="wrapperRef" placeholder=" " />
+        <el-input v-else v-model="planStore.plan.planName" placeholder="请输入计划名称" style="width: 180px" maxlength="30" />
       </div>
       <div class="middle">
         <el-segmented v-bind="zoomStore.props" />
@@ -88,25 +88,32 @@ const confirmDeletePlan = async () => {
       </div>
       <div class="right">
         <template v-if="!dataStore.edit">
-          <el-dropdown split-button :append-to="wrapperRef" @click="dataStore.edit = !dataStore.edit">
+          <el-dropdown split-button :disabled="planStore.canDoNothing" :reference-element-props="{ disabled: !planStore.canEdit }" :append-to="wrapperRef" @click="dataStore.edit = !dataStore.edit">
             <el-icon><Edit /></el-icon>&nbsp;编辑当前计划
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item
-                  :icon="DocumentAdd" @click="async () => {
+                  :disabled="!planStore.canNew" :icon="DocumentAdd"
+                  @click="async () => {
                     await planStore.addPlan()
                     dataStore.edit = true
                   }"
                 >
                   新增计划
                 </el-dropdown-item>
-                <el-dropdown-item :icon="DocumentCopy">
+                <el-dropdown-item
+                  :disabled="!planStore.canClone" :icon="DocumentCopy"
+                  @click="async () => {
+                    await planStore.clonePlan()
+                    dataStore.edit = true
+                  }"
+                >
                   克隆当前计划
                 </el-dropdown-item>
-                <el-dropdown-item divided :icon="Upload" @click="planStore.exportPlan">
+                <el-dropdown-item divided :icon="Upload" :disabled="!planStore.canExport" @click="planStore.exportPlan">
                   导出当前计划
                 </el-dropdown-item>
-                <el-dropdown-item divided :icon="Delete" @click="confirmDeletePlan">
+                <el-dropdown-item divided :icon="Delete" :disabled="!planStore.canDelete" @click="confirmDeletePlan">
                   删除当前计划
                 </el-dropdown-item>
               </el-dropdown-menu>
@@ -114,7 +121,6 @@ const confirmDeletePlan = async () => {
           </el-dropdown>
         </template>
         <template v-else>
-          <el-input v-model="planStore.plan.planName" placeholder="计划名称" style="width: 180px" maxlength="30" />
           <el-button :icon="CloseBold" @click="dataStore.edit = !dataStore.edit">
             退出编辑模式
           </el-button>
@@ -130,7 +136,7 @@ const confirmDeletePlan = async () => {
         </template>
       </div>
     </div>
-    <el-splitter v-loading="planStore.loading" class="splitter" :layout="zoomStore.layout as any">
+    <el-splitter v-loading="planStore.loading" lazy class="splitter" :layout="zoomStore.layout as any">
       <el-splitter-panel>
         <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="planStore.plan.projectTaskList" edit-trigger="click" :before-enter-edit="beforeEnterEdit">
           <el-table-column fixed label="序号" width="140" min-width="140">
@@ -356,6 +362,10 @@ const confirmDeletePlan = async () => {
 .splitter {
   flex: 1;
   height: 1px;
+
+  :deep(.el-splitter-panel) {
+    overflow: hidden;
+  }
 }
 .table {
   height: calc(100% - 18px);

@@ -1,4 +1,3 @@
-import type { Ref } from 'vue'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import DateUilts from './date-utils'
@@ -12,10 +11,10 @@ export const useGanttStore = defineStore('gantt', () => {
   const dataStore = useDataStore()
 
   const ganttRef = ref<HTMLElement | null>(null)
-  const init = (container: Ref<HTMLElement | null>) => {
+  const init = (container: HTMLElement) => {
     configsStore.init()
     zoomStore.init()
-    ganttRef.value = container.value
+    ganttRef.value = container
     gantt.init(ganttRef.value!)
     gantt.createDataProcessor({
       task: {

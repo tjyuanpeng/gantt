@@ -1,5 +1,4 @@
 import type { TableInstance, TableProps } from '@falconix/fep'
-import type { Ref } from 'vue'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import { useDataStore } from './use-data'
@@ -30,8 +29,8 @@ export const useTableStore = defineStore('ganttTable', () => {
     'onExpand-change': (row: any, expanded: any[]) => expanded ? gantt.open(row.taskId) : gantt.close(row.taskId),
   })
 
-  const init = (table: Ref<TableInstance | null>) => {
-    tableRef.value = table.value
+  const init = (table: TableInstance) => {
+    tableRef.value = table
     gantt.attachEvent('onTaskSelected', (id) => {
       const found = dataStore.findDatumById(id)
       found && tableRef.value?.setCurrentRow(found)

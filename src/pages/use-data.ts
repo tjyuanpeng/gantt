@@ -89,7 +89,7 @@ export const useDataStore = defineStore('ganttData', () => {
   const planStore = usePlanStore()
   const optionsStore = useOptionsStore()
 
-  const edit = ref(true)
+  const edit = ref(false)
   watch(edit, (v) => {
     if (!v) {
       planStore.planId ? planStore.getPlan() : planStore.getPlanList()

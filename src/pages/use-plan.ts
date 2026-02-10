@@ -8,6 +8,23 @@ export const usePlanStore = defineStore('ganttPlan', () => {
   const planId = ref()
   const plan = ref<any>({})
 
+  const functionCodes = ref<any[]>([])
+  const getProjectDetail = async () => {
+    try {
+      loading.value = true
+      const { result } = await useAjax({
+        url: `/ym-project/project/viewProject`,
+        params: {
+          projectId: projectId.value,
+        },
+      })
+      functionCodes.value = result.functionCodes || []
+    } finally {
+      loading.value = false
+    }
+  }
+  watch(projectId, getProjectDetail)
+
   const planListOptions = ref<any[]>([])
   const getPlanList = async () => {
     try {
@@ -18,7 +35,12 @@ export const usePlanStore = defineStore('ganttPlan', () => {
           projectId: projectId.value,
         },
       })
-      planListOptions.value = result.map((i: any) => ({ label: i.planName, value: i.planId }))
+      planListOptions.value = result.map((i: any) => ({
+        label: i.planName,
+        value: i.planId,
+        isHistory: i.isHistory,
+        isEnableDel: i.isEnableDel,
+      }))
       if (planListOptions.value[0]) {
         planId.value = planListOptions.value[0].value
       }
@@ -27,6 +49,19 @@ export const usePlanStore = defineStore('ganttPlan', () => {
     }
   }
   watch(projectId, getPlanList)
+
+  const canNew = computed(() => functionCodes.value.includes('project_details_plan_edit'))
+  const canEdit = computed(() => {
+    const found = planListOptions.value.find((i: any) => i.value === planId.value)
+    return functionCodes.value.includes('project_details_plan_edit') && found?.isHistory === 0
+  })
+  const canDelete = computed(() => {
+    const found = planListOptions.value.find((i: any) => i.value === planId.value)
+    return canEdit.value && functionCodes.value.includes('project_details_plan_delete') && found?.isEnableDel === 1
+  })
+  const canExport = computed(() => functionCodes.value.includes('export_project_details_plan'))
+  const canClone = computed(() => functionCodes.value.includes('project_details_plan_history'))
+  const canDoNothing = computed(() => !canNew.value && !canEdit.value && !canDelete.value && !canExport.value && !canClone.value)
 
   const getPlan = async () => {
     if (!planId.value || !projectId.value) {
@@ -65,6 +100,11 @@ export const usePlanStore = defineStore('ganttPlan', () => {
     } finally {
       loading.value = false
     }
+  }
+
+  const clonePlan = async () => {
+    planId.value = undefined
+    plan.value.planName = undefined
   }
 
   const savePlan = async () => {
@@ -132,13 +172,21 @@ export const usePlanStore = defineStore('ganttPlan', () => {
   return {
     loading,
     projectId,
+    functionCodes,
     planListOptions,
     planId,
     plan,
+    canNew,
+    canEdit,
+    canDelete,
+    canExport,
+    canClone,
+    canDoNothing,
     getPlanList,
     getPlan,
     exportPlan,
     addPlan,
+    clonePlan,
     savePlan,
     deletePlan,
   }
