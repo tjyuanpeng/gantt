@@ -89,15 +89,6 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
         }
         return 'task-noStart'
       }
-      // gantt.templates.drag_link = function (from, from_start, to, to_start) {
-      //   const source = dataStore.findDatumById(from)
-      //   let text = `From:<b> ${source?.taskName}</b> ${(from_start ? 'Start' : 'End')}<br/>`
-      //   if (to) {
-      //     const target = dataStore.findDatumById(to)
-      //     text += `To:<b> ${target?.taskName}</b> ${(to_start ? 'Start' : 'End')}<br/>`
-      //   }
-      //   return text
-      // }
     },
   }
 })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
 import type { Input as EMI, Output as EMO } from './edit-modal.vue'
-import { Back, Bottom, CloseBold, Delete, Download, Edit, FullScreen, More, Plus, Rank, Right, Select, Top, Upload } from '@falconix/icons-vue'
+import { Back, Bottom, CloseBold, Delete, DocumentAdd, DocumentCopy, Download, Edit, FullScreen, More, Plus, Rank, Right, Select, Top, Upload } from '@falconix/icons-vue'
 import { definePortal } from 'promise-portal'
 import vAutoOperate from './autoOperate'
 import DateUtils from './date-utils'
@@ -31,12 +31,11 @@ const zoomStore = useZoomStore()
 const dragStore = useDragStore()
 
 const wrapperRef = ref<HTMLElement>()
-
-const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrapperRef.value?.requestFullscreen()
 const tableRef = ref<TableInstance | null>(null)
 const ganttRef = ref<HTMLElement | null>(null)
+const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrapperRef.value?.requestFullscreen()
 
-onMounted(async () => {
+onMounted(() => {
   tableStore.init(tableRef)
   ganttStore.init(ganttRef)
   planStore.projectId = '41'
@@ -72,15 +71,6 @@ const confirmDeletePlan = async () => {
     <div class="toolbar">
       <div class="left">
         <el-select v-model="planStore.planId" style="width: 180px" :options="planStore.planListOptions" :disabled="dataStore.edit" :append-to="wrapperRef" placeholder="" />
-        <el-button
-          :disabled="dataStore.edit" :icon="Plus"
-          @click="async () => {
-            await planStore.addPlan()
-            dataStore.edit = true
-          }"
-        >
-          新增计划
-        </el-button>
       </div>
       <div class="middle">
         <el-segmented v-bind="zoomStore.props" />
@@ -102,7 +92,18 @@ const confirmDeletePlan = async () => {
             <el-icon><Edit /></el-icon>&nbsp;编辑当前计划
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item :icon="Upload" @click="planStore.exportPlan">
+                <el-dropdown-item
+                  :icon="DocumentAdd" @click="async () => {
+                    await planStore.addPlan()
+                    dataStore.edit = true
+                  }"
+                >
+                  新增计划
+                </el-dropdown-item>
+                <el-dropdown-item :icon="DocumentCopy">
+                  克隆当前计划
+                </el-dropdown-item>
+                <el-dropdown-item divided :icon="Upload" @click="planStore.exportPlan">
                   导出当前计划
                 </el-dropdown-item>
                 <el-dropdown-item divided :icon="Delete" @click="confirmDeletePlan">
