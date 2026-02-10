@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
 import type { Input as EMI, Output as EMO } from './edit-modal.vue'
-import { Bottom, CloseBold, Delete, Download, Edit, FullScreen, More, Plus, Rank, Select, Top, Upload } from '@falconix/icons-vue'
+import { Back, Bottom, CloseBold, Delete, Download, Edit, FullScreen, More, Plus, Rank, Right, Select, Top, Upload } from '@falconix/icons-vue'
 import { definePortal } from 'promise-portal'
 import vAutoOperate from './autoOperate'
 import DateUtils from './date-utils'
@@ -46,7 +46,6 @@ onUnmounted(() => {
   tableStore.deinit()
 })
 
-const editTableHasError = ref(false)
 const beforeEnterEdit = (scope: any) => {
   if (scope.column.property === 'taskName' && scope.row.taskSource !== 1) {
     return false
@@ -54,11 +53,12 @@ const beforeEnterEdit = (scope: any) => {
   if (scope.column.property === 'taskType' && scope.row.taskSource !== 1) {
     return false
   }
-  return dataStore.edit && !editTableHasError.value
+  return dataStore.edit
 }
 const confirmDeleteNode = async (row: any) => {
   await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo: wrapperRef.value })
-  dataStore.removeTask(row.taskId)
+  await dataStore.removeTask(row.taskId)
+  tableRef.value?.setCurrentRow(row)
 }
 const confirmDeletePlan = async () => {
   await ElMessageBox.confirm('确定要删除当前计划吗？', { title: '确定删除', type: 'warning', appendTo: wrapperRef.value })
@@ -74,8 +74,8 @@ const confirmDeletePlan = async () => {
         <el-select v-model="planStore.planId" style="width: 180px" :options="planStore.planListOptions" :disabled="dataStore.edit" :append-to="wrapperRef" placeholder="" />
         <el-button
           :disabled="dataStore.edit" :icon="Plus"
-          @click="() => {
-            planStore.addPlan()
+          @click="async () => {
+            await planStore.addPlan()
             dataStore.edit = true
           }"
         >
@@ -93,8 +93,7 @@ const confirmDeletePlan = async () => {
           </template>
         </el-segmented>
         <el-button class="fs-btn" @click="toggleFullscreen">
-          <el-icon><FullScreen /></el-icon>&nbsp;
-          全屏模式
+          <el-icon><FullScreen /></el-icon>&nbsp;全屏模式
         </el-button>
       </div>
       <div class="right">
@@ -163,7 +162,7 @@ const confirmDeletePlan = async () => {
               {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.status" v-auto-operate placeholder="请选择状态" :options="optionsStore.statusOptions" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId)" />
+              <el-select v-model="row.status" v-auto-operate :options="optionsStore.statusOptions" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId)" />
             </template>
           </el-table-column>
           <el-table-column label="开始时间" width="200" min-width="100">
@@ -172,7 +171,7 @@ const confirmDeletePlan = async () => {
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-model="row.startDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择开始时间" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId, row)" />
+                <el-date-picker v-model="row.startDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :value-format="DateUtils.datumDateFormat" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId, row)" />
               </div>
             </template>
           </el-table-column>
@@ -182,7 +181,7 @@ const confirmDeletePlan = async () => {
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-model="row.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId, row)" />
+                <el-date-picker v-model="row.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :value-format="DateUtils.datumDateFormat" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId, row)" />
               </div>
             </template>
           </el-table-column>
@@ -199,7 +198,7 @@ const confirmDeletePlan = async () => {
               {{ optionsStore.priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.priority" v-auto-operate placeholder="请选择优先级" :options="optionsStore.priorityOptions" :append-to="wrapperRef" />
+              <el-select v-model="row.priority" v-auto-operate :options="optionsStore.priorityOptions" :append-to="wrapperRef" />
             </template>
           </el-table-column>
           <el-table-column label="备注" width="200" min-width="100">
@@ -216,7 +215,8 @@ const confirmDeletePlan = async () => {
                 :icon="Rank" circle style="margin-right: 12px; cursor: move;"
                 @mousedown="async (e: MouseEvent) => {
                   const { source, target, position } = await dragStore.startDrag(e)
-                  dataStore.moveTaskTo(source, target, position)
+                  await dataStore.moveTaskTo(source, target, position)
+                  tableRef?.setCurrentRow(row)
                 }"
               />
               <el-dropdown trigger="click" :persistent="false" :append-to="wrapperRef">
@@ -232,25 +232,51 @@ const confirmDeletePlan = async () => {
                     >
                       编辑节点
                     </el-dropdown-item>
-                    <el-dropdown-item divided :icon="Plus" @click="dataStore.addChildTask(row.taskId)">
+                    <el-dropdown-item divided :icon="Plus" @click="() => dataStore.addChildTask(row.taskId)">
                       添加下级节点
                     </el-dropdown-item>
-                    <el-dropdown-item :icon="Plus" @click="dataStore.addSiblingTask(row.taskId)">
+                    <el-dropdown-item :icon="Plus" @click="() => dataStore.addSiblingTask(row.taskId)">
                       添加同级节点
                     </el-dropdown-item>
-                    <el-dropdown-item divided :icon="Top" @click="dataStore.moveTask(row.taskId, 'up')">
+                    <el-dropdown-item divided :icon="Right" @click="dataStore.indentTask(row.taskId)">
+                      降级
+                    </el-dropdown-item>
+                    <el-dropdown-item :icon="Back" @click="dataStore.outdentTask(row.taskId)">
+                      升级
+                    </el-dropdown-item>
+                    <el-dropdown-item
+                      divided :icon="Top" @click="async () => {
+                        await dataStore.moveTask(row.taskId, 'up')
+                        tableRef?.setCurrentRow(row)
+                      }"
+                    >
                       上移
                     </el-dropdown-item>
-                    <el-dropdown-item :icon="Bottom" @click="dataStore.moveTask(row.taskId, 'down')">
+                    <el-dropdown-item
+                      :icon="Bottom" @click="async () => {
+                        await dataStore.moveTask(row.taskId, 'down')
+                        tableRef?.setCurrentRow(row)
+                      }"
+                    >
                       下移
                     </el-dropdown-item>
-                    <el-dropdown-item :icon="ToTop" @click="dataStore.moveTask(row.taskId, 'top')">
+                    <el-dropdown-item
+                      :icon="ToTop" @click="async () => {
+                        await dataStore.moveTask(row.taskId, 'top')
+                        tableRef?.setCurrentRow(row)
+                      }"
+                    >
                       上移到顶
                     </el-dropdown-item>
-                    <el-dropdown-item :icon="Download" @click="dataStore.moveTask(row.taskId, 'bottom')">
+                    <el-dropdown-item
+                      :icon="Download" @click="async () => {
+                        await dataStore.moveTask(row.taskId, 'bottom')
+                        tableRef?.setCurrentRow(row)
+                      }"
+                    >
                       下移到底
                     </el-dropdown-item>
-                    <el-dropdown-item divided :disabled="row.taskSource !== 1" :icon="Delete" @click="confirmDeleteNode(row)">
+                    <el-dropdown-item divided :disabled="row.taskSource !== 1" :icon="Delete" @click="() => confirmDeleteNode(row)">
                       删除节点
                     </el-dropdown-item>
                   </el-dropdown-menu>

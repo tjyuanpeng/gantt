@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 interface DragResult {
   source: string
   target: string
-  position: string
+  position: 'head' | 'body' | 'tail'
 }
 
 export const useDragStore = defineStore('ganttDrag', () => {
@@ -75,7 +75,7 @@ export const useDragStore = defineStore('ganttDrag', () => {
         const target = tr.querySelector('[data-task-id]')?.dataset.taskId
         const rect = tr.getBoundingClientRect()
         const y = e.clientY - rect.top
-        let position = 'body'
+        let position: 'head' | 'body' | 'tail' = 'body'
         if (y < 15) {
           position = 'head'
         } else if (y > 35) {

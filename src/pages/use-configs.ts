@@ -23,6 +23,10 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
           { view: 'scrollbar', id: 'scrollHor' },
         ],
       }
+      gantt.attachEvent('onError', (errorMessage) => {
+        console.error(errorMessage)
+        return false
+      })
       gantt.config.scale_height = 50
       gantt.config.row_height = 50
       gantt.config.drag_progress = false

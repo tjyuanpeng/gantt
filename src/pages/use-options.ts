@@ -47,7 +47,7 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
     memberOptions.value = [...managers, ...members].map((i: any) => ({ label: i.nickName, value: i.userId }))
   })
 
-  const getMemberNamesByDatum = (row: any) => row.directors
+  const getMemberNamesByDatum = (row: any) => row?.directors
     ?.map((d: any) => memberOptions.value.find((m: any) => m.value === d.userId)?.label)
     .join(', ')
 

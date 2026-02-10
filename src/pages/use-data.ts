@@ -4,7 +4,6 @@ import { defineStore } from 'pinia'
 import DateUilts from './date-utils'
 import { useOptionsStore } from './use-options'
 import { usePlanStore } from './use-plan'
-import { useTableStore } from './use-table'
 
 export interface Datum {
   taskId: string
@@ -88,7 +87,6 @@ const _findDatumInfoById = (root: Datum, id: string, indexPath: number[] = []): 
 
 export const useDataStore = defineStore('ganttData', () => {
   const planStore = usePlanStore()
-  const tableStore = useTableStore()
   const optionsStore = useOptionsStore()
 
   const edit = ref(true)
@@ -143,20 +141,18 @@ export const useDataStore = defineStore('ganttData', () => {
     }
     parent.children ??= []
     parent.children.push(datum)
-
+    await new Promise(resolve => setTimeout(resolve))
     const task = _convertToGanttTask(datum)
     gantt.addTask(task)
-    setTimeout(() => {
-      gantt.selectTask(task.id)
-      gantt.showTask(task.id)
-    })
+    gantt.selectTask(task.id)
+    gantt.showTask(task.id)
   }
 
-  const addChildTask = async (parentTaskId: string) => {
+  const addChildTask = (parentTaskId: string) => {
     return addTask(parentTaskId)
   }
 
-  const addSiblingTask = async (taskId: string) => {
+  const addSiblingTask = (taskId: string) => {
     return addTask(findDatumInfoById(taskId)?.parent?.taskId ?? '0')
   }
 
@@ -169,50 +165,17 @@ export const useDataStore = defineStore('ganttData', () => {
     gantt.refreshTask(taskId)
   }
 
-  const removeTask = (taskId: string) => {
+  const removeTask = async (taskId: string) => {
     const found = findDatumInfoById(taskId)
     if (!found) {
       return
     }
     const { parent, item } = found
-    parent.children && parent.children.splice(parent.children.indexOf(item), 1)
-    setTimeout(() => gantt.deleteTask(item.taskId))
+    parent.children?.splice(parent.children.indexOf(item), 1)
+    gantt.deleteTask(item.taskId)
   }
 
-  const moveTask = (taskId: string, position: 'up' | 'down' | 'top' | 'bottom') => {
-    const found = findDatumInfoById(taskId)
-    if (!found) {
-      return
-    }
-    const { parent, item } = found
-    const index = parent.children?.indexOf(item) ?? -1
-    if (index > -1) {
-      const e = parent.children!.splice(index, 1)[0]
-      let i
-      switch (position) {
-        case 'up':
-          i = index - 1
-          break
-        case 'down':
-          i = index + 1
-          break
-        case 'top':
-          i = 0
-          break
-        case 'bottom':
-          i = parent.children!.length
-          break
-      }
-      parent.children!.splice(i, 0, e!)
-      setTimeout(() => {
-        gantt.moveTask(item.taskId, i, parent.taskId)
-        const row = findDatumById(item.taskId)
-        row && tableStore.tableRef?.setCurrentRow(row)
-      })
-    }
-  }
-
-  const moveTaskTo = (sourceTaskId: string, targetTaskId: string, position: string) => {
+  const moveTaskTo = async (sourceTaskId: string, targetTaskId: string, position: 'head' | 'body' | 'tail') => {
     const source = findDatumInfoById(sourceTaskId)
     const target = findDatumInfoById(targetTaskId)
     if (!source || !target) {
@@ -230,20 +193,82 @@ export const useDataStore = defineStore('ganttData', () => {
     if (position === 'body') {
       target.item.children ??= []
       target.item.children.push(source.item)
-      setTimeout(() => {
-        gantt.moveTask(sourceTaskId, target.item.children!.length - 1, target.item.taskId)
-        const row = findDatumById(sourceTaskId)
-        row && tableStore.tableRef?.setCurrentRow(row)
-      })
+      gantt.moveTask(sourceTaskId, target.item.children!.length - 1, target.item.taskId)
     } else {
       const i = position === 'head' ? ti : ti + 1
       target.parent.children!.splice(i, 0, source.item)
-      setTimeout(() => {
-        gantt.moveTask(sourceTaskId, i, target.parent.taskId)
-        const row = findDatumById(sourceTaskId)
-        row && tableStore.tableRef?.setCurrentRow(row)
-      })
+      gantt.moveTask(sourceTaskId, i, target.parent.taskId)
     }
+  }
+
+  const moveTask = async (taskId: string, position: 'up' | 'down' | 'top' | 'bottom') => {
+    const found = findDatumInfoById(taskId)
+    if (!found) {
+      return
+    }
+    const { parent, item } = found
+    const index = parent.children?.indexOf(item) ?? -1
+    if (index < 0 || !parent.children?.length) {
+      return
+    }
+    let target
+    let pos: 'head' | 'tail' = 'head'
+    switch (position) {
+      case 'up':
+        target = parent.children[index - 1]
+        break
+      case 'down':
+        target = parent.children[index + 1]
+        pos = 'tail'
+        break
+      case 'top':
+        target = parent.children[0]
+        break
+      case 'bottom':
+        target = parent.children[parent.children.length - 1]
+        pos = 'tail'
+        break
+    }
+    target && await moveTaskTo(taskId, target.taskId, pos)
+  }
+
+  const indentTask = async (taskId: string) => {
+    const found = findDatumInfoById(taskId)
+    if (!found) {
+      return
+    }
+    const { parent, item } = found
+    const index = parent.children?.indexOf(item) ?? -1
+    if (index <= 0) {
+      return
+    }
+    const targetParent = parent.children?.[index - 1]
+    if (!targetParent) {
+      return
+    }
+    targetParent.children ??= []
+    await moveTaskTo(taskId, targetParent.taskId, 'body')
+  }
+
+  const outdentTask = async (taskId: string) => {
+    const found = findDatumInfoById(taskId)
+    if (!found) {
+      return
+    }
+    const { parent, item } = found
+    const index = parent.children?.indexOf(item) ?? -1
+    if (index < 0) {
+      return
+    }
+    const items = parent.children!.splice(index + 1, parent.children!.length - index - 1)
+    item.children ??= []
+    gantt.batchUpdate(() => {
+      items.forEach((i) => {
+        item.children!.push(i)
+        gantt.moveTask(i.taskId, item.children!.length - 1, item.taskId)
+      })
+    })
+    await moveTaskTo(taskId, parent.taskId, 'tail')
   }
 
   return {
@@ -255,7 +280,9 @@ export const useDataStore = defineStore('ganttData', () => {
     addSiblingTask,
     updateTask,
     removeTask,
-    moveTask,
     moveTaskTo,
+    moveTask,
+    indentTask,
+    outdentTask,
   }
 })
