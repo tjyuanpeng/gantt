@@ -8,15 +8,15 @@ import { usePlanStore } from './use-plan'
 export interface Datum {
   taskId: string
   taskType: 0 | 1
-  taskName: string
-  stageId: number
-  status: number
-  priority: number
+  taskSource: 0 | 1 | 2
   startDate: string
   endDate: string
+  taskName?: string
+  stageId?: number
+  status?: number
+  priority?: number
   directors?: any[]
   remark?: string
-  taskSource: 0 | 1 | 2
   parentId?: string
   children?: Datum[]
   preNodes?: string[]
@@ -24,9 +24,10 @@ export interface Datum {
 }
 
 export interface DatumInfo {
-  item: Datum
-  parent: Datum
-  indexPath: number[]
+  item?: Datum
+  parent?: Datum
+  index: number
+  indexPath?: number[]
 }
 
 export interface GanttTask {
@@ -59,11 +60,12 @@ const toGanttTaskList = (data: any[] = []): GanttTask[] => {
   return list
 }
 
-const _findDatumInfoById = (root: Datum, id: string, indexPath: number[] = []): DatumInfo | undefined => {
+const _findDatumInfoById = (root: Datum, id: string, indexPath: number[] = []): DatumInfo => {
   if (root.taskId === id) {
     return {
       item: root,
-      parent: root,
+      parent: undefined,
+      index: -1,
       indexPath: [0],
     }
   }
@@ -72,17 +74,20 @@ const _findDatumInfoById = (root: Datum, id: string, indexPath: number[] = []): 
       return {
         item,
         parent: root,
+        index,
         indexPath: [...indexPath, index],
       }
     }
     if (item.children) {
       const found = _findDatumInfoById(item, id, [...indexPath, index])
-      if (found) {
+      if (found.item) {
         return found
       }
     }
   }
-  return undefined
+  return {
+    index: -1,
+  }
 }
 
 export const useDataStore = defineStore('ganttData', () => {
@@ -104,15 +109,15 @@ export const useDataStore = defineStore('ganttData', () => {
     })
   })
 
-  const findDatumInfoById = (id: string | number): DatumInfo | undefined => {
+  const findDatumInfo = (id: string | number): DatumInfo => {
     const root = {
       taskId: '0',
       children: planStore.plan.projectTaskList,
     } as Datum
     return _findDatumInfoById(root, `${id}`)
   }
-  const findDatumById = (id: string | number): Datum | undefined => findDatumInfoById(id)?.item
-  const getDatumDisplayIndexById = (id: string) => findDatumInfoById(id)?.indexPath.map(i => i + 1).join('.')
+  const findDatum = (id: string | number): Datum | undefined => findDatumInfo(id).item
+  const getDatumDisplayIndexById = (id: string) => findDatumInfo(id).indexPath?.map(i => i + 1).join('.')
 
   const updateTask = (taskId: string, datum?: Datum) => {
     if (datum) {
@@ -124,22 +129,22 @@ export const useDataStore = defineStore('ganttData', () => {
   }
 
   const addTask = async (parentTaskId: string, datum?: Datum) => {
+    const parent = findDatum(parentTaskId)
+    if (!parent) {
+      return
+    }
+
     datum ??= {
       taskId: `${gantt.uid()}`,
       taskType: 1,
+      taskSource: 1,
       taskName: '<未命名>',
-      stageId: optionsStore.stageOptions[0].value,
+      stageId: optionsStore.stageOptions[0]?.value,
       status: 0,
       priority: 2,
       startDate: DateUilts.toDatum().string(),
       endDate: DateUilts.toDatum().end().string(),
-      taskSource: 1,
       parentId: parentTaskId,
-    }
-
-    const parent = findDatumById(parentTaskId)
-    if (!parent) {
-      throw new Error(`parent task not found: ${parentTaskId}`)
     }
 
     if (parentTaskId !== '0') {
@@ -148,6 +153,7 @@ export const useDataStore = defineStore('ganttData', () => {
       datum.endDate = parent.endDate
       datum.priority = parent.priority
     }
+
     parent.children ??= []
     parent.children.push(datum)
     await new Promise(resolve => setTimeout(resolve))
@@ -162,70 +168,60 @@ export const useDataStore = defineStore('ganttData', () => {
   }
 
   const addSiblingTask = (taskId: string) => {
-    return addTask(findDatumInfoById(taskId)?.parent?.taskId ?? '0')
+    return addTask(findDatumInfo(taskId)?.parent?.taskId ?? '0')
   }
 
   const removeTask = async (taskId: string) => {
-    const found = findDatumInfoById(taskId)
-    if (!found) {
-      return
+    const { parent, item, index } = findDatumInfo(taskId)
+    if (parent && item) {
+      parent.children?.splice(index, 1)
+      gantt.deleteTask(item.taskId)
     }
-    const { parent, item } = found
-    parent.children?.splice(parent.children.indexOf(item), 1)
-    gantt.deleteTask(item.taskId)
   }
 
   const moveTaskTo = async (sourceTaskId: string, targetTaskId: string, position: 'head' | 'body' | 'tail') => {
-    const source = findDatumInfoById(sourceTaskId)
-    const target = findDatumInfoById(targetTaskId)
-    if (!source || !target) {
+    const { item: sItem, parent: sParent, index: sIndex } = findDatumInfo(sourceTaskId)
+    if (!sItem || !sParent || sIndex < 0) {
       return
     }
-    const si = source.parent.children?.indexOf(source.item) ?? -1
-    if (si < 0) {
-      return
-    }
-    source.parent.children!.splice(si, 1)
-    const ti = target.parent.children?.indexOf(target.item) ?? -1
-    if (ti < 0) {
+    sParent.children!.splice(sIndex, 1)
+    const { item: tItem, parent: tParent, index: tIndex } = findDatumInfo(targetTaskId)
+    if (!tItem) {
       return
     }
     if (position === 'body') {
-      target.item.children ??= []
-      target.item.children.push(source.item)
-      gantt.moveTask(sourceTaskId, target.item.children!.length - 1, target.item.taskId)
-    } else {
-      const i = position === 'head' ? ti : ti + 1
-      target.parent.children!.splice(i, 0, source.item)
-      gantt.moveTask(sourceTaskId, i, target.parent.taskId)
+      tItem.children ??= []
+      tItem.children.push(sItem)
+      gantt.moveTask(sourceTaskId, tItem.children.length - 1, tItem.taskId)
+    } else if (tParent) {
+      const i = position === 'head' ? tIndex : tIndex + 1
+      tParent.children!.splice(i, 0, sItem)
+      gantt.moveTask(sourceTaskId, i, tParent.taskId)
     }
   }
 
   const moveTask = async (taskId: string, position: 'up' | 'down' | 'top' | 'bottom') => {
-    const found = findDatumInfoById(taskId)
-    if (!found) {
-      return
-    }
-    const { parent, item } = found
-    const index = parent.children?.indexOf(item) ?? -1
-    if (index < 0 || !parent.children?.length) {
+    const { parent, index } = findDatumInfo(taskId)
+    if (index < 0 || !parent) {
       return
     }
     let target
-    let pos: 'head' | 'tail' = 'head'
+    let pos: 'head' | 'tail'
     switch (position) {
       case 'up':
-        target = parent.children[index - 1]
+        target = parent.children![index - 1]
+        pos = 'head'
         break
       case 'down':
-        target = parent.children[index + 1]
+        target = parent.children![index + 1]
         pos = 'tail'
         break
       case 'top':
-        target = parent.children[0]
+        target = parent.children![0]
+        pos = 'head'
         break
       case 'bottom':
-        target = parent.children[parent.children.length - 1]
+        target = parent.children![parent.children!.length - 1]
         pos = 'tail'
         break
     }
@@ -233,48 +229,33 @@ export const useDataStore = defineStore('ganttData', () => {
   }
 
   const indentTask = async (taskId: string) => {
-    const found = findDatumInfoById(taskId)
-    if (!found) {
-      return
-    }
-    const { parent, item } = found
-    const index = parent.children?.indexOf(item) ?? -1
+    const { parent, index } = findDatumInfo(taskId)
     if (index <= 0) {
       return
     }
-    const targetParent = parent.children?.[index - 1]
-    if (!targetParent) {
-      return
-    }
-    targetParent.children ??= []
-    await moveTaskTo(taskId, targetParent.taskId, 'body')
+    await moveTaskTo(taskId, parent!.children![index - 1]!.taskId, 'body')
   }
 
   const outdentTask = async (taskId: string) => {
-    const found = findDatumInfoById(taskId)
-    if (!found) {
+    const { parent, item, index } = findDatumInfo(taskId)
+    if (!item || !parent || parent!.taskId === '0') {
       return
     }
-    const { parent, item } = found
-    const index = parent.children?.indexOf(item) ?? -1
-    if (index < 0 || parent.taskId === '0') {
-      return
-    }
-    const items = parent.children!.splice(index + 1, parent.children!.length - index - 1)
-    item.children ??= []
+    const nextItems = parent.children!.splice(index + 1, parent.children!.length - index - 1)
     gantt.batchUpdate(() => {
-      items.forEach((i) => {
-        item.children!.push(i)
-        gantt.moveTask(i.taskId, item.children!.length - 1, item.taskId)
+      nextItems.forEach((i) => {
+        item.children ??= []
+        item.children.push(i)
+        gantt.moveTask(i.taskId, item.children.length - 1, item.taskId)
       })
     })
-    await moveTaskTo(taskId, parent.taskId, 'tail')
+    await moveTaskTo(taskId, parent!.taskId, 'tail')
   }
 
   return {
     edit,
-    findDatumById,
-    findDatumInfoById,
+    findDatum,
+    findDatumInfo,
     getDatumDisplayIndexById,
     updateTask,
     addChildTask,

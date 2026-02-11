@@ -32,7 +32,7 @@ export const useTableStore = defineStore('ganttTable', () => {
   const init = (table: TableInstance) => {
     tableRef.value = table
     gantt.attachEvent('onTaskSelected', (id) => {
-      const found = dataStore.findDatumById(id)
+      const found = dataStore.findDatum(id)
       found && tableRef.value?.setCurrentRow(found)
     })
 

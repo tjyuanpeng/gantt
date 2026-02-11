@@ -48,7 +48,7 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
         return result
       }
       gantt.templates.tooltip_text = (_start, _end, task) => {
-        const item = dataStore.findDatumById(task.id)
+        const item = dataStore.findDatum(task.id)
         const map = {
           名称: item?.taskName,
           负责人: optionsStore.getMemberNamesByDatum(item),
@@ -74,10 +74,10 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
         return date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : ''
       }
       gantt.templates.task_text = function (_start, _end, task) {
-        return dataStore.findDatumById(task.id)?.taskName || '-'
+        return dataStore.findDatum(task.id)?.taskName || '-'
       }
       gantt.templates.task_class = (_start, end, task) => {
-        const item = dataStore.findDatumById(task.id)
+        const item = dataStore.findDatum(task.id)
         if (item?.status === 1) {
           if (new Date() <= end) {
             return 'task-in-progress'
