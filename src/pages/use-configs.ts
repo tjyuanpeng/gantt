@@ -36,7 +36,10 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
       gantt.config.time_step = 1440
       gantt.attachEvent('onTaskDblClick', () => false)
       gantt.plugins({ tooltip: true })
-      watch(() => dataStore.edit, v => gantt.config.readonly = !v, { immediate: true })
+      watch(() => dataStore.edit, (v) => {
+        gantt.config.readonly = !v
+        gantt.refreshData()
+      }, { immediate: true })
       const oldShow = gantt.ext.tooltips.tooltip.show
       gantt.ext.tooltips.tooltip.show = function (this: Tooltip & { _gantt: typeof gantt }, left, top) {
         const result = oldShow.call(this, left, top)
