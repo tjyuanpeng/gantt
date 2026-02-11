@@ -26,6 +26,7 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
 
   const stageOptions = ref<any[]>([])
   watch(() => planStore.projectId, async () => {
+    stageOptions.value = []
     const { result } = await useAjax.post({
       url: `/ym-project/public/listByProjectId`,
       data: {
@@ -37,6 +38,7 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
 
   const memberOptions = ref<any[]>([])
   watch(() => planStore.projectId, async () => {
+    memberOptions.value = []
     const { result } = await useAjax({
       url: `/ym-project/projectUser/getProjectUserInfo`,
       params: {

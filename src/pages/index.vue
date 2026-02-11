@@ -139,7 +139,7 @@ const confirmDeletePlan = async () => {
     <el-splitter v-loading="planStore.loading" lazy class="splitter" :layout="zoomStore.layout as any">
       <el-splitter-panel>
         <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="planStore.plan.projectTaskList" edit-trigger="click" :before-enter-edit="beforeEnterEdit">
-          <el-table-column fixed label="序号" width="140" min-width="140">
+          <el-table-column fixed label="序号" width="140" min-width="100">
             <template #default="{ row }">
               <el-icon :data-task-id="row.taskId" :title="row.taskId" :data-parent-id="row.parentId">
                 <ProjectIcon v-if="row.taskType === 0" />
