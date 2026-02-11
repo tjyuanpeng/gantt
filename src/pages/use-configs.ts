@@ -1,10 +1,61 @@
-import type { Tooltip } from 'dhtmlx-gantt'
+import type { Tooltip, ZoomLevel } from 'dhtmlx-gantt'
 import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import DateUtils from './date-utils'
 import { useDataStore } from './use-data'
 import { useOptionsStore } from './use-options'
+
+const levels: ZoomLevel[] = [
+  {
+    name: 'day',
+    min_column_width: 50,
+    scales: [
+      {
+        unit: 'month',
+        step: 1,
+        format(date: Date) {
+          return `${date.getFullYear()}年${date.getMonth() + 1}月`
+        },
+      },
+      { unit: 'day', step: 1, format: '%j' },
+    ],
+  },
+  {
+    name: 'week',
+    min_column_width: 120,
+    scales: [
+      {
+        unit: 'month',
+        step: 1,
+        format(date: Date) {
+          return `${date.getFullYear()}年${date.getMonth() + 1}月`
+        },
+      },
+      {
+        unit: 'week',
+        step: 1,
+        format(date: Date) {
+          return `${gantt.date.date_to_str('%m-%d')(date)} ~ ${gantt.date.date_to_str('%m-%d')(gantt.date.add(date, 6, 'day'))}`
+        },
+      },
+    ],
+  },
+  {
+    name: 'month',
+    min_column_width: 120,
+    scales: [
+      { unit: 'year', step: 1, format: '%Y年' },
+      {
+        unit: 'month',
+        step: 1,
+        format(date: Date) {
+          return `${date.getMonth() + 1}月`
+        },
+      },
+    ],
+  },
+]
 
 export const useConfigsStore = defineStore('ganttConfigs', () => {
   const dataStore = useDataStore()
@@ -27,6 +78,7 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
         console.error(errorMessage)
         return false
       })
+      gantt.ext.zoom.init({ levels })
       gantt.config.scale_height = 50
       gantt.config.row_height = 50
       gantt.config.drag_progress = false

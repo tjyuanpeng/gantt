@@ -59,7 +59,6 @@ export const useTableStore = defineStore('ganttTable', () => {
     tableRef.value = null
   }
   return {
-    tableRef,
     init,
     deinit,
     props,

@@ -3,17 +3,14 @@ import { defineStore } from 'pinia'
 import DateUilts from './date-utils'
 import { useConfigsStore } from './use-configs'
 import { useDataStore } from './use-data'
-import { useZoomStore } from './use-zoom'
 
 export const useGanttStore = defineStore('gantt', () => {
-  const zoomStore = useZoomStore()
   const configsStore = useConfigsStore()
   const dataStore = useDataStore()
 
   const ganttRef = ref<HTMLElement | null>(null)
   const init = (container: HTMLElement) => {
     configsStore.init()
-    zoomStore.init()
     ganttRef.value = container
     gantt.init(ganttRef.value!)
     gantt.createDataProcessor({
@@ -38,7 +35,6 @@ export const useGanttStore = defineStore('gantt', () => {
     }
   }
   return {
-    ganttRef,
     init,
     deinit,
   }

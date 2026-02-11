@@ -16,8 +16,8 @@ import { useDragStore } from './use-drag'
 import { useGanttStore } from './use-gantt'
 import { useOptionsStore } from './use-options'
 import { usePlanStore } from './use-plan'
+import { usePropsStore } from './use-props'
 import { useTableStore } from './use-table'
-import { useZoomStore } from './use-zoom'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
 const [showEditModal] = definePortal<EMO, EMI>(EditModal, { appendTo: () => document.fullscreenElement ?? document.body as any })
@@ -27,7 +27,7 @@ const ganttStore = useGanttStore()
 const tableStore = useTableStore()
 const optionsStore = useOptionsStore()
 const dataStore = useDataStore()
-const zoomStore = useZoomStore()
+const propsStore = usePropsStore()
 const dragStore = useDragStore()
 
 const wrapperRef = ref<HTMLElement>()
@@ -73,8 +73,8 @@ const confirmDeletePlan = async () => {
         <el-input v-else v-model="planStore.plan.planName" placeholder="请输入计划名称" style="width: 180px" maxlength="30" />
       </div>
       <div class="middle">
-        <el-segmented v-bind="zoomStore.props" />
-        <el-segmented v-bind="zoomStore.layoutProps">
+        <el-segmented v-bind="propsStore.zoomProps" />
+        <el-segmented v-bind="propsStore.layoutProps">
           <template #default="{ item }">
             <el-icon style="font-size: 20px; vertical-align: middle">
               <Horizontal v-if="item.value === 'horizontal'" />
@@ -136,7 +136,7 @@ const confirmDeletePlan = async () => {
         </template>
       </div>
     </div>
-    <el-splitter v-loading="planStore.loading" class="splitter" :layout="zoomStore.layout as any">
+    <el-splitter v-loading="planStore.loading" class="splitter" :layout="propsStore.layout as any">
       <el-splitter-panel>
         <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="planStore.plan.projectTaskList" edit-trigger="click" :before-enter-edit="beforeEnterEdit">
           <el-table-column fixed label="序号" width="140" min-width="100">
