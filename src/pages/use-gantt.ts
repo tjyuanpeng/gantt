@@ -21,7 +21,7 @@ export const useGanttStore = defineStore('gantt', () => {
           const found = dataStore.findDatum(id)
           if (found) {
             found.startDate = DateUilts.toDatum(data.start_date).string()
-            found.endDate = DateUilts.toDatum(data.end_date).end().string()
+            found.endDate = DateUilts.toDatum(data.end_date).end(true).string()
           }
         },
       },

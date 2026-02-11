@@ -1,4 +1,3 @@
-import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import DateUilts from './date-utils'
@@ -50,8 +49,8 @@ const toGanttTaskList = (data: any[] = []): GanttTask[] => {
   const list: GanttTask[] = []
   for (const i of data) {
     delete i.businessTypeList
-    i.startDate ??= DateUilts.toDatum(dayjs()).string()
-    i.endDate ??= DateUilts.toDatum(dayjs()).end().string()
+    i.startDate ??= DateUilts.toDatum().string()
+    i.endDate ??= DateUilts.toDatum().end().string()
     list.push(toGanttTask(i))
     if (i.children) {
       list.push(...toGanttTaskList(i.children))

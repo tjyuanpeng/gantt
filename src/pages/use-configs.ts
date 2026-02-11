@@ -79,6 +79,7 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
         return false
       })
       gantt.ext.zoom.init({ levels })
+      gantt.config.date_format = '%Y-%m-%d %H:%i:%s'
       gantt.config.scale_height = 50
       gantt.config.row_height = 50
       gantt.config.drag_progress = false

@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 
 const datumDateFormat = 'YYYY-MM-DD HH:mm:ss'
 const datumDisplayDateFormat = 'YYYY-MM-DD'
-const ganttDateFormat = 'DD-MM-YYYY HH:mm'
+const ganttDateFormat = datumDateFormat
 
 const toDatum = (date: string | Dayjs = dayjs(), format: string = ganttDateFormat) => {
   const d = dayjs(date, format)
@@ -13,7 +13,7 @@ const toDatum = (date: string | Dayjs = dayjs(), format: string = ganttDateForma
   })
   return {
     ...edge(d.startOf('day')),
-    end: () => edge(d.endOf('day')),
+    end: (fix?: boolean) => edge(fix ? d.startOf('day').subtract(1, 'millisecond') : d.endOf('day')),
   }
 }
 
