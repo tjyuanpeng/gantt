@@ -142,7 +142,7 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
         } else if (item?.status === 2) {
           return 'task-completed'
         }
-        return 'task-noStart'
+        return 'task-not-start'
       }
     },
   }

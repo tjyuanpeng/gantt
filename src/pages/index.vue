@@ -459,7 +459,7 @@ const confirmDeletePlan = async () => {
   :deep(.gantt_task_cell.weekend) {
     background-color: #f8f9fa;
   }
-  :deep(.task-noStart) {
+  :deep(.task-not-start) {
     background-color: #999999;
   }
   :deep(.task-in-progress) {
