@@ -1,6 +1,7 @@
 import { useAjax } from '@falconix/use-ajax'
 import dayjs from 'dayjs'
 import { defineStore } from 'pinia'
+import { proxyDataTree } from './proxy'
 
 export const usePlanStore = defineStore('ganttPlan', () => {
   const loading = ref(false)
@@ -62,6 +63,7 @@ export const usePlanStore = defineStore('ganttPlan', () => {
           planId: planId.value,
         },
       })
+      result.projectTaskList = proxyDataTree(result.projectTaskList)
       plan.value = result
     } finally {
       loading.value = false

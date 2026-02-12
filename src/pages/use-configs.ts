@@ -63,22 +63,7 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
 
   return {
     init: () => {
-      gantt.config.layout = {
-        rows: [
-          {
-            cols: [
-              { view: 'timeline', scrollX: 'scrollHor', scrollY: 'scrollVer' },
-              { view: 'scrollbar', id: 'scrollVer' },
-            ],
-          },
-          { view: 'scrollbar', id: 'scrollHor' },
-        ],
-      }
-      gantt.attachEvent('onError', (errorMessage) => {
-        console.error(errorMessage)
-        return false
-      })
-      gantt.ext.zoom.init({ levels })
+      gantt.config.layout = { rows: [{ cols: [{ view: 'timeline', scrollX: 'scrollHor', scrollY: 'scrollVer' }, { view: 'scrollbar', id: 'scrollVer' }] }, { view: 'scrollbar', id: 'scrollHor' }] }
       gantt.config.date_format = '%Y-%m-%d %H:%i:%s'
       gantt.config.scale_height = 50
       gantt.config.row_height = 50
@@ -87,12 +72,17 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
       gantt.config.drag_links = false
       gantt.config.round_dnd_dates = false
       gantt.config.time_step = 1440
-      gantt.attachEvent('onTaskDblClick', () => false)
-      gantt.plugins({ tooltip: true })
+      gantt.ext.zoom.init({ levels })
       watch(() => dataStore.edit, (v) => {
         gantt.config.readonly = !v
         gantt.refreshData()
       }, { immediate: true })
+      gantt.attachEvent('onTaskDblClick', () => false)
+      gantt.attachEvent('onError', (errorMessage) => {
+        console.error(errorMessage)
+        return false
+      })
+      gantt.plugins({ tooltip: true })
       const oldShow = gantt.ext.tooltips.tooltip.show
       gantt.ext.tooltips.tooltip.show = function (this: Tooltip & { _gantt: typeof gantt }, left, top) {
         const result = oldShow.call(this, left, top)
@@ -110,10 +100,14 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
           负责人: optionsStore.getMemberNamesByDatum(item),
           状态: optionsStore.statusOptions.find((i: any) => i.value === item?.status)?.label,
           开始时间: DateUtils.displayDatumDate(item?.startDate),
-          结束时间: item?.endDate && dayjs(item.endDate).format('YYYY-MM-DD'),
+          结束时间: DateUtils.displayDatumDate(item?.endDate),
           任务类型: optionsStore.stageOptions.find((i: any) => i.value === item?.stageId)?.label,
           优先级: optionsStore.priorityOptions.find((i: any) => i.value === item?.priority)?.label,
           备注: item?.remark,
+          startDate: item?.startDate,
+          endDate: item?.endDate,
+          start_date: dayjs(task.start_date).format('YYYY-MM-DD HH:mm:ss'),
+          end_date: dayjs(task.end_date).format('YYYY-MM-DD HH:mm:ss'),
         }
         const arr = []
         arr.push(`<div class="gantt_tooltip_content" >`)

@@ -1,6 +1,7 @@
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import DateUilts from './date-utils'
+import { proxyDatumTask, proxyGanttTask } from './proxy'
 import { useOptionsStore } from './use-options'
 import { usePlanStore } from './use-plan'
 
@@ -37,7 +38,7 @@ export interface GanttTask {
   open?: boolean
 }
 
-const toGanttTask = (i: Datum): GanttTask => ({
+const toGanttTask = (i: Datum): GanttTask => proxyGanttTask({
   id: i.taskId,
   start_date: DateUilts.toGantt(i.startDate).date(),
   end_date: DateUilts.toGantt(i.endDate).end().date(),
@@ -93,7 +94,7 @@ export const useDataStore = defineStore('ganttData', () => {
   const planStore = usePlanStore()
   const optionsStore = useOptionsStore()
 
-  const edit = ref(false)
+  const edit = ref(true)
   watch(edit, (v) => {
     if (!v) {
       planStore.planId ? planStore.getPlan() : planStore.getPlanList()
@@ -118,22 +119,13 @@ export const useDataStore = defineStore('ganttData', () => {
   const findDatum = (id: string | number): Datum | undefined => findDatumInfo(id).item
   const getDatumDisplayIndexById = (id: string) => findDatumInfo(id).indexPath?.map(i => i + 1).join('.')
 
-  const updateTask = (taskId: string, datum?: Datum) => {
-    if (datum) {
-      const task = gantt.getTask(taskId)
-      task.start_date = DateUilts.toGantt(datum.startDate).date()
-      task.end_date = DateUilts.toGantt(datum.endDate).end().date()
-    }
-    gantt.refreshTask(taskId)
-  }
-
-  const addTask = async (parentTaskId: string, datum?: Datum) => {
+  const addTask = async (parentTaskId: string) => {
     const parent = findDatum(parentTaskId)
     if (!parent) {
       return
     }
 
-    datum ??= {
+    const datum: Datum = proxyDatumTask({
       taskId: `${gantt.uid()}`,
       taskType: 1,
       taskSource: 1,
@@ -144,7 +136,7 @@ export const useDataStore = defineStore('ganttData', () => {
       startDate: DateUilts.toDatum().string(),
       endDate: DateUilts.toDatum().end().string(),
       parentId: parentTaskId,
-    }
+    })
 
     if (parentTaskId !== '0') {
       datum.stageId = parent.stageId
@@ -256,7 +248,6 @@ export const useDataStore = defineStore('ganttData', () => {
     findDatum,
     findDatumInfo,
     getDatumDisplayIndexById,
-    updateTask,
     addChildTask,
     addSiblingTask,
     removeTask,

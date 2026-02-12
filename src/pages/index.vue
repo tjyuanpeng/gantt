@@ -153,7 +153,7 @@ const confirmDeletePlan = async () => {
               {{ row.taskName || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-input v-model="row.taskName" v-auto-operate placeholder="请输入名称" maxlength="30" @change="() => dataStore.updateTask(row.taskId)" />
+              <el-input v-model="row.taskName" v-auto-operate placeholder="请输入名称" maxlength="30" />
             </template>
           </el-table-column>
           <el-table-column label="负责人" width="200" min-width="100">
@@ -169,7 +169,7 @@ const confirmDeletePlan = async () => {
               {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.status" v-auto-operate :options="optionsStore.statusOptions" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId)" />
+              <el-select v-model="row.status" v-auto-operate :options="optionsStore.statusOptions" :append-to="wrapperRef" />
             </template>
           </el-table-column>
           <el-table-column label="开始时间" width="200" min-width="100">
@@ -178,7 +178,7 @@ const confirmDeletePlan = async () => {
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-model="row.startDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :value-format="DateUtils.datumDateFormat" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId, row)" />
+                <el-date-picker v-model="row.startDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :value-format="DateUtils.datumDateFormat" :append-to="wrapperRef" />
               </div>
             </template>
           </el-table-column>
@@ -188,7 +188,7 @@ const confirmDeletePlan = async () => {
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-model="row.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :value-format="DateUtils.datumDateFormat" :append-to="wrapperRef" @change="() => dataStore.updateTask(row.taskId, row)" />
+                <el-date-picker v-model="row.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :value-format="DateUtils.datumDateFormat" :append-to="wrapperRef" />
               </div>
             </template>
           </el-table-column>
@@ -234,7 +234,7 @@ const confirmDeletePlan = async () => {
                       :icon="Edit"
                       @click="async () => {
                         const { confirm, payload } = await showEditModal({ type: 'update', row })
-                        confirm && dataStore.updateTask(row.taskId, Object.assign(row, payload))
+                        confirm && Object.assign(row, payload)
                       }"
                     >
                       编辑节点

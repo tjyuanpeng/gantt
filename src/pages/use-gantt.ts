@@ -1,31 +1,15 @@
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
-import DateUilts from './date-utils'
 import { useConfigsStore } from './use-configs'
-import { useDataStore } from './use-data'
 
 export const useGanttStore = defineStore('gantt', () => {
   const configsStore = useConfigsStore()
-  const dataStore = useDataStore()
 
   const ganttRef = ref<HTMLElement | null>(null)
   const init = (container: HTMLElement) => {
     configsStore.init()
     ganttRef.value = container
     gantt.init(ganttRef.value!)
-    gantt.createDataProcessor({
-      task: {
-        async create(_data) {},
-        async delete(_id) {},
-        async update(data, id) {
-          const found = dataStore.findDatum(id)
-          if (found) {
-            found.startDate = DateUilts.toDatum(data.start_date).string()
-            found.endDate = DateUilts.toDatum(data.end_date).end(true).string()
-          }
-        },
-      },
-    })
   }
   const deinit = () => {
     gantt.destructor()
