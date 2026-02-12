@@ -61,14 +61,20 @@ const proxyGanttTask = (task: any) => {
           const dataStore = useDataStore()
           const datum = dataStore.findDatum(target.id)
           if (datum) {
-            datum.startDate = dayjs(value).format(DateUilts.datumDateFormat)
+            const v = dayjs(value).format(DateUilts.datumDateFormat)
+            if (datum.startDate !== v) {
+              datum.startDate = v
+            }
             return true
           }
         } else if (prop === 'end_date') {
           const dataStore = useDataStore()
           const datum = dataStore.findDatum(target.id)
           if (datum) {
-            datum.endDate = dayjs(value).subtract(1, 'millisecond').format(DateUilts.datumDateFormat)
+            const v = dayjs(value).format(DateUilts.datumDateFormat)
+            if (datum.endDate !== v) {
+              datum.endDate = v
+            }
             return true
           }
         }

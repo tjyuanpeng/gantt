@@ -68,7 +68,6 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
       gantt.config.scale_height = 50
       gantt.config.row_height = 50
       gantt.config.drag_progress = false
-      gantt.config.fit_tasks = true
       gantt.config.drag_links = false
       gantt.config.round_dnd_dates = false
       gantt.config.time_step = 1440

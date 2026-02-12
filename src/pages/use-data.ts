@@ -40,8 +40,8 @@ export interface GanttTask {
 
 const toGanttTask = (i: Datum): GanttTask => proxyGanttTask({
   id: i.taskId,
-  start_date: DateUilts.toGantt(i.startDate).date(),
-  end_date: DateUilts.toGantt(i.endDate).end().date(),
+  start_date: undefined,
+  end_date: undefined,
   parent: i.parentId,
   open: true,
 })

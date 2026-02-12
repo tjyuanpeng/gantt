@@ -156,7 +156,7 @@ const confirmDeletePlan = async () => {
               <el-input v-model="row.taskName" v-auto-operate placeholder="请输入名称" maxlength="30" />
             </template>
           </el-table-column>
-          <el-table-column label="负责人" width="200" min-width="100">
+          <el-table-column label="负责人" width="200" min-width="120">
             <template #default="{ row }">
               {{ optionsStore.getMemberNamesByDatum(row) || '-' }}
             </template>
@@ -188,7 +188,7 @@ const confirmDeletePlan = async () => {
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-model="row.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :value-format="DateUtils.datumDateFormat" :append-to="wrapperRef" />
+                <el-date-picker :model-value="row.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :value-format="DateUtils.datumDateFormat" :append-to="wrapperRef" @update:model-value="(d: string) => row.endDate = DateUtils.toDatum(d).end().string()" />
               </div>
             </template>
           </el-table-column>
@@ -219,7 +219,7 @@ const confirmDeletePlan = async () => {
           <el-table-column v-if="dataStore.edit" label="操作" fixed="right" width="120" min-width="120">
             <template #default="{ row }">
               <el-button
-                :icon="Rank" circle style="margin-right: 12px; cursor: move;"
+                :icon="Rank" circle class="drag-handler" :disabled="row.taskSource !== 1"
                 @mousedown="async (e: MouseEvent) => {
                   const { source, target, position } = await dragStore.startDrag(e)
                   await dataStore.moveTaskTo(source, target, position)
@@ -245,14 +245,14 @@ const confirmDeletePlan = async () => {
                     <el-dropdown-item :icon="Plus" @click="() => dataStore.addSiblingTask(row.taskId)">
                       添加同级节点
                     </el-dropdown-item>
-                    <el-dropdown-item divided :icon="Right" @click="dataStore.indentTask(row.taskId)">
+                    <el-dropdown-item divided :icon="Right" :disabled="row.taskSource !== 1" @click="dataStore.indentTask(row.taskId)">
                       降级
                     </el-dropdown-item>
-                    <el-dropdown-item :icon="Back" @click="dataStore.outdentTask(row.taskId)">
+                    <el-dropdown-item :icon="Back" :disabled="row.taskSource !== 1" @click="dataStore.outdentTask(row.taskId)">
                       升级
                     </el-dropdown-item>
                     <el-dropdown-item
-                      divided :icon="Top" @click="async () => {
+                      divided :icon="Top" :disabled="row.taskSource !== 1" @click="async () => {
                         await dataStore.moveTask(row.taskId, 'up')
                         tableRef?.setCurrentRow(row)
                       }"
@@ -260,7 +260,7 @@ const confirmDeletePlan = async () => {
                       上移
                     </el-dropdown-item>
                     <el-dropdown-item
-                      :icon="Bottom" @click="async () => {
+                      :icon="Bottom" :disabled="row.taskSource !== 1" @click="async () => {
                         await dataStore.moveTask(row.taskId, 'down')
                         tableRef?.setCurrentRow(row)
                       }"
@@ -268,7 +268,7 @@ const confirmDeletePlan = async () => {
                       下移
                     </el-dropdown-item>
                     <el-dropdown-item
-                      :icon="ToTop" @click="async () => {
+                      :icon="ToTop" :disabled="row.taskSource !== 1" @click="async () => {
                         await dataStore.moveTask(row.taskId, 'top')
                         tableRef?.setCurrentRow(row)
                       }"
@@ -276,7 +276,7 @@ const confirmDeletePlan = async () => {
                       上移到顶
                     </el-dropdown-item>
                     <el-dropdown-item
-                      :icon="Download" @click="async () => {
+                      :icon="Download" :disabled="row.taskSource !== 1" @click="async () => {
                         await dataStore.moveTask(row.taskId, 'bottom')
                         tableRef?.setCurrentRow(row)
                       }"
@@ -429,6 +429,14 @@ const confirmDeletePlan = async () => {
     transition: none;
     background: linear-gradient(to bottom, #fff, #bae0ff);
     box-shadow: inset 0 -3px 0 0 var(--el-color-primary);
+  }
+}
+.drag-handler {
+  margin-right: 12px;
+  cursor: move;
+
+  &.is-disabled {
+    cursor: not-allowed;
   }
 }
 .gantt {
