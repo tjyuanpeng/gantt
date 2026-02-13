@@ -252,7 +252,15 @@ const confirmDeletePlan = async () => {
                       升级
                     </el-dropdown-item>
                     <el-dropdown-item
-                      divided :icon="Top" :disabled="row.taskSource !== 1" @click="async () => {
+                      divided :icon="ToTop" :disabled="row.taskSource !== 1" @click="async () => {
+                        await dataStore.moveTask(row.taskId, 'top')
+                        tableRef?.setCurrentRow(row)
+                      }"
+                    >
+                      上移到顶
+                    </el-dropdown-item>
+                    <el-dropdown-item
+                      :icon="Top" :disabled="row.taskSource !== 1" @click="async () => {
                         await dataStore.moveTask(row.taskId, 'up')
                         tableRef?.setCurrentRow(row)
                       }"
@@ -266,14 +274,6 @@ const confirmDeletePlan = async () => {
                       }"
                     >
                       下移
-                    </el-dropdown-item>
-                    <el-dropdown-item
-                      :icon="ToTop" :disabled="row.taskSource !== 1" @click="async () => {
-                        await dataStore.moveTask(row.taskId, 'top')
-                        tableRef?.setCurrentRow(row)
-                      }"
-                    >
-                      上移到顶
                     </el-dropdown-item>
                     <el-dropdown-item
                       :icon="Download" :disabled="row.taskSource !== 1" @click="async () => {

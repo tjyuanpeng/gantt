@@ -7,15 +7,16 @@ const needRefreshProps = ['taskName', 'startDate', 'endDate', 'status']
 const proxyDatumTask = (datum: any) => {
   let timer: any = null
   return new Proxy(datum, {
-    get(target: any, prop, receiver) {
-      return Reflect.get(target, prop, receiver)
-    },
     set(target: any, prop, value, receiver) {
       if (typeof prop === 'string' && needRefreshProps.includes(prop)) {
         clearTimeout(timer)
         timer = setTimeout(() => {
+          if (prop === 'startDate' || prop === 'endDate') {
+            const task: any = gantt.getTask(target.taskId)
+            task.duration = gantt.calculateDuration(task)
+          }
           gantt.refreshTask(target.taskId)
-        }, 100)
+        })
       }
       return Reflect.set(target, prop, value, receiver)
     },
@@ -49,7 +50,7 @@ const proxyGanttTask = (task: any) => {
           const datum = dataStore.findDatum(target.id)
           if (datum) {
             const value = datum.endDate
-            return dayjs(value, DateUilts.datumDateFormat).add(1, 'millisecond').toDate()
+            return dayjs(value, DateUilts.datumDateFormat).add(1, 'second').toDate()
           }
         }
       }
@@ -65,18 +66,18 @@ const proxyGanttTask = (task: any) => {
             if (datum.startDate !== v) {
               datum.startDate = v
             }
-            return true
           }
+          return true
         } else if (prop === 'end_date') {
           const dataStore = useDataStore()
           const datum = dataStore.findDatum(target.id)
           if (datum) {
-            const v = dayjs(value).format(DateUilts.datumDateFormat)
+            const v = dayjs(value).subtract(1, 'second').format(DateUilts.datumDateFormat)
             if (datum.endDate !== v) {
               datum.endDate = v
             }
-            return true
           }
+          return true
         }
       }
       return Reflect.set(target, prop, value, receiver)

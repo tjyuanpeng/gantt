@@ -36,6 +36,21 @@ export const useTableStore = defineStore('ganttTable', () => {
       found && tableRef.value?.setCurrentRow(found)
     })
 
+    const adjustRange = () => {
+      const range = gantt.getSubtaskDates()
+      const unit = gantt.getState().scale_unit
+      const step = unit === 'day' ? 7 : 1
+      if (range.start_date && range.end_date) {
+        gantt.config.start_date = gantt.calculateEndDate(range.start_date, -step, unit)
+        gantt.config.end_date = gantt.calculateEndDate(range.end_date, step, unit)
+      }
+    }
+    gantt.attachEvent('onBeforeGanttRender', () => adjustRange())
+    gantt.attachEvent('onAfterTaskDrag', () => {
+      adjustRange()
+      gantt.render()
+    })
+
     gantt.attachEvent('onGanttReady', () => {
       const tScrollbar = tableRef.value?.scrollBarRef.wrapRef
       const gScrollbar = gantt._getVerticalScrollbar().$view

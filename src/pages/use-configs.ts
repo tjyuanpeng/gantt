@@ -107,6 +107,7 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
           endDate: item?.endDate,
           start_date: dayjs(task.start_date).format('YYYY-MM-DD HH:mm:ss'),
           end_date: dayjs(task.end_date).format('YYYY-MM-DD HH:mm:ss'),
+          duration: task.duration,
         }
         const arr = []
         arr.push(`<div class="gantt_tooltip_content" >`)

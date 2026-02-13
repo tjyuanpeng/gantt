@@ -8,7 +8,10 @@ export const usePropsStore = defineStore('ganttProps', () => {
     'modelValue': zoom,
     'onUpdate:modelValue': (value: string) => zoom.value = value,
     'options': zoomOptions.value,
-    'onChange': (value: string) => gantt.ext.zoom.setLevel(value),
+    'onChange': (value: string) => {
+      gantt.ext.zoom.setLevel(value)
+      gantt.render()
+    },
   })
 
   const layout = ref('horizontal')

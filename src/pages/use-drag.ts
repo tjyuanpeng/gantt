@@ -51,15 +51,16 @@ export const useDragStore = defineStore('ganttDrag', () => {
       const dragover = (e: any) => {
         e.preventDefault()
         const tr = e.target.closest('tr')
-        tr.classList.remove('dragover-head', 'dragover-tail', 'dragover-body')
-
         const rect = tr.getBoundingClientRect()
         const y = e.clientY - rect.top
         if (y < 15) {
+          tr.classList.remove('dragover-tail', 'dragover-body')
           tr.classList.add('dragover-head')
         } else if (y >= 15 && y <= 35) {
+          tr.classList.remove('dragover-head', 'dragover-tail')
           tr.classList.add('dragover-body')
         } else if (y > 35) {
+          tr.classList.remove('dragover-head', 'dragover-body')
           tr.classList.add('dragover-tail')
         }
       }
