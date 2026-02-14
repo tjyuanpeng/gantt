@@ -48,6 +48,21 @@ export const useOptionsStore = defineStore('ganttOptions', () => {
     const { managers = [], members = [] } = result
     memberOptions.value = [...managers, ...members].map((i: any) => ({ label: i.nickName, value: i.userId }))
   })
+  const walkTree = (nodes: any[], list: any[]) => {
+    for (const node of nodes ?? []) {
+      for (const d of node.directors ?? []) {
+        if (!list.find((i: any) => i.value === d.userId)) {
+          list.push({ label: d.userName, value: d.userId, disabled: true })
+        }
+      }
+      if (node.children && node.children.length) {
+        walkTree(node.children, list)
+      }
+    }
+  }
+  watch([memberOptions, () => planStore.plan], () => {
+    walkTree(planStore.plan.projectTaskList, memberOptions.value)
+  })
 
   const getMemberNamesByDatum = (row: any) => row?.directors
     ?.map((d: any) => memberOptions.value.find((m: any) => m.value === d.userId)?.label)
