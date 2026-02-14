@@ -150,6 +150,7 @@ export const useDataStore = defineStore('ganttData', () => {
     await new Promise(resolve => setTimeout(resolve))
     const task = toGanttTask(datum)
     gantt.addTask(task)
+    gantt.render()
     gantt.selectTask(task.id)
     gantt.showTask(task.id)
   }
