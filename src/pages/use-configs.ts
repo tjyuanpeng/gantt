@@ -1,10 +1,9 @@
 import type { Tooltip, ZoomLevel } from 'dhtmlx-gantt'
-import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
-import DateUtils from './date-utils'
 import { useDataStore } from './use-data'
 import { useOptionsStore } from './use-options'
+import DateUtils from './utils/date'
 
 const levels: ZoomLevel[] = [
   {
@@ -103,10 +102,10 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
           任务类型: optionsStore.stageOptions.find((i: any) => i.value === item?.stageId)?.label,
           优先级: optionsStore.priorityOptions.find((i: any) => i.value === item?.priority)?.label,
           备注: item?.remark,
-          startDate: item?.startDate,
-          endDate: item?.endDate,
-          start_date: dayjs(task.start_date).format('YYYY-MM-DD HH:mm:ss'),
-          end_date: dayjs(task.end_date).format('YYYY-MM-DD HH:mm:ss'),
+          // startDate: item?.startDate,
+          // endDate: item?.endDate,
+          // start_date: dayjs(task.start_date).format('YYYY-MM-DD HH:mm:ss'),
+          // end_date: dayjs(task.end_date).format('YYYY-MM-DD HH:mm:ss'),
           duration: task.duration,
         }
         const arr = []

@@ -1,144 +1,45 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
-import type { Input as EMI, Output as EMO } from './edit-modal.vue'
-import { Back, Bottom, CloseBold, Delete, DocumentAdd, DocumentCopy, Download, Edit, FullScreen, More, Plus, Rank, Right, Select, Top, Upload } from '@falconix/icons-vue'
-import { definePortal } from 'promise-portal'
-import vAutoOperate from './autoOperate'
-import DateUtils from './date-utils'
-import EditModal from './edit-modal.vue'
-import Horizontal from './icons/horizontal.vue'
+import { More, Rank } from '@falconix/icons-vue'
+import vAutoOperate from './components/autoOperate'
+import NodeMenu from './components/node-menu.vue'
+import Toolbar from './components/toolbar.vue'
 import ProjectIcon from './icons/project.vue'
 import TaskIcon from './icons/task.vue'
-import ToTop from './icons/to-top.vue'
-import Vertical from './icons/vertical.vue'
 import { useDataStore } from './use-data'
-import { useDragStore } from './use-drag'
 import { useGanttStore } from './use-gantt'
 import { useOptionsStore } from './use-options'
 import { usePlanStore } from './use-plan'
 import { usePropsStore } from './use-props'
-import { useTableStore } from './use-table'
+import DateUtils from './utils/date'
+import { startDrag } from './utils/drag'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
-
-const [showEditModal] = definePortal<EMO, EMI>(EditModal, { appendTo: () => document.fullscreenElement ?? document.body as any })
 
 const planStore = usePlanStore()
 const ganttStore = useGanttStore()
-const tableStore = useTableStore()
 const optionsStore = useOptionsStore()
 const dataStore = useDataStore()
 const propsStore = usePropsStore()
-const dragStore = useDragStore()
 
 const wrapperRef = ref<HTMLElement>()
 const tableRef = ref<TableInstance>()
 const ganttRef = ref<HTMLElement>()
-const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrapperRef.value?.requestFullscreen()
 
 onMounted(() => {
-  tableStore.init(tableRef.value!)
-  ganttStore.init(ganttRef.value!)
+  ganttStore.init(ganttRef.value!, tableRef.value!)
   planStore.projectId = '41'
 })
 onUnmounted(() => {
   ganttStore.deinit()
-  tableStore.deinit()
 })
-
-const beforeEnterEdit = (scope: any) => {
-  if (scope.column.property === 'taskName' && scope.row.taskSource !== 1) {
-    return false
-  }
-  if (scope.column.property === 'taskType' && scope.row.taskSource !== 1) {
-    return false
-  }
-  return dataStore.edit
-}
-const confirmDeleteNode = async (row: any) => {
-  await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo: wrapperRef.value })
-  await dataStore.removeTask(row.taskId)
-}
-const confirmDeletePlan = async () => {
-  await ElMessageBox.confirm('确定要删除当前计划吗？', { title: '确定删除', type: 'warning', appendTo: wrapperRef.value })
-  await planStore.deletePlan()
-  await planStore.getPlanList()
-}
 </script>
 
 <template>
   <div ref="wrapperRef" class="wrapper">
-    <div class="toolbar">
-      <div class="left">
-        <el-select v-if="!dataStore.edit" v-model="planStore.planId" style="width: 180px" :options="planStore.planListOptions" :append-to="wrapperRef" placeholder=" " />
-        <el-input v-else v-model="planStore.plan.planName" placeholder="请输入计划名称" style="width: 180px" maxlength="30" />
-      </div>
-      <div class="middle">
-        <el-segmented v-bind="propsStore.zoomProps" />
-        <el-segmented v-bind="propsStore.layoutProps">
-          <template #default="{ item }">
-            <el-icon style="font-size: 20px; vertical-align: middle">
-              <Horizontal v-if="item.value === 'horizontal'" />
-              <Vertical v-if="item.value === 'vertical'" />
-            </el-icon>
-          </template>
-        </el-segmented>
-        <el-button class="fs-btn" @click="toggleFullscreen">
-          <el-icon><FullScreen /></el-icon>&nbsp;全屏模式
-        </el-button>
-      </div>
-      <div class="right">
-        <template v-if="!dataStore.edit">
-          <el-dropdown split-button :disabled="planStore.canDoNothing" :reference-element-props="{ disabled: !planStore.canEdit }" :append-to="wrapperRef" @click="dataStore.edit = !dataStore.edit">
-            <el-icon><Edit /></el-icon>&nbsp;编辑当前计划
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
-                  :disabled="!planStore.canNew" :icon="DocumentAdd"
-                  @click="async () => {
-                    await planStore.addPlan()
-                    dataStore.edit = true
-                  }"
-                >
-                  新增计划
-                </el-dropdown-item>
-                <el-dropdown-item
-                  :disabled="!planStore.canClone" :icon="DocumentCopy"
-                  @click="async () => {
-                    await planStore.clonePlan()
-                    dataStore.edit = true
-                  }"
-                >
-                  克隆当前计划
-                </el-dropdown-item>
-                <el-dropdown-item divided :icon="Upload" :disabled="!planStore.canExport" @click="planStore.exportPlan">
-                  导出当前计划
-                </el-dropdown-item>
-                <el-dropdown-item divided :icon="Delete" :disabled="!planStore.canDelete" @click="confirmDeletePlan">
-                  删除当前计划
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-        </template>
-        <template v-else>
-          <el-button :icon="CloseBold" @click="dataStore.edit = !dataStore.edit">
-            退出编辑模式
-          </el-button>
-          <el-button
-            :icon="Select" type="primary"
-            @click="async () => {
-              await planStore.savePlan()
-              dataStore.edit = false
-            }"
-          >
-            保存当前计划
-          </el-button>
-        </template>
-      </div>
-    </div>
+    <Toolbar :wrapper-ref="wrapperRef" />
     <el-splitter v-loading="planStore.loading" class="splitter" :layout="propsStore.layout as any">
       <el-splitter-panel>
-        <el-table ref="tableRef" class="table" v-bind="tableStore.props" :data="planStore.plan.projectTaskList" edit-trigger="click" :before-enter-edit="beforeEnterEdit">
+        <el-table ref="tableRef" class="table" v-bind="propsStore.tableProps" :data="planStore.plan.projectTaskList">
           <el-table-column fixed label="序号" width="140" min-width="100">
             <template #default="{ row }">
               <el-icon :data-task-id="row.taskId" :title="row.taskId" :data-parent-id="row.parentId">
@@ -221,7 +122,7 @@ const confirmDeletePlan = async () => {
               <el-button
                 :icon="Rank" circle class="drag-handler" :disabled="row.taskSource !== 1"
                 @mousedown="async (e: MouseEvent) => {
-                  const { source, target, position } = await dragStore.startDrag(e)
+                  const { source, target, position } = await startDrag(e)
                   await dataStore.moveTaskTo(source, target, position)
                   tableRef?.setCurrentRow(row)
                 }"
@@ -229,64 +130,7 @@ const confirmDeletePlan = async () => {
               <el-dropdown trigger="click" :persistent="false" :append-to="wrapperRef">
                 <el-button :icon="More" circle />
                 <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item
-                      :icon="Edit"
-                      @click="async () => {
-                        const { confirm, payload } = await showEditModal({ type: 'update', row })
-                        confirm && Object.assign(row, payload)
-                      }"
-                    >
-                      编辑节点
-                    </el-dropdown-item>
-                    <el-dropdown-item divided :icon="Plus" @click="() => dataStore.addChildTask(row.taskId)">
-                      添加下级节点
-                    </el-dropdown-item>
-                    <el-dropdown-item :icon="Plus" @click="() => dataStore.addSiblingTask(row.taskId)">
-                      添加同级节点
-                    </el-dropdown-item>
-                    <el-dropdown-item divided :icon="Right" :disabled="row.taskSource !== 1" @click="dataStore.indentTask(row.taskId)">
-                      降级
-                    </el-dropdown-item>
-                    <el-dropdown-item :icon="Back" :disabled="row.taskSource !== 1" @click="dataStore.outdentTask(row.taskId)">
-                      升级
-                    </el-dropdown-item>
-                    <el-dropdown-item
-                      divided :icon="ToTop" :disabled="row.taskSource !== 1" @click="async () => {
-                        await dataStore.moveTask(row.taskId, 'top')
-                        tableRef?.setCurrentRow(row)
-                      }"
-                    >
-                      上移到顶
-                    </el-dropdown-item>
-                    <el-dropdown-item
-                      :icon="Top" :disabled="row.taskSource !== 1" @click="async () => {
-                        await dataStore.moveTask(row.taskId, 'up')
-                        tableRef?.setCurrentRow(row)
-                      }"
-                    >
-                      上移
-                    </el-dropdown-item>
-                    <el-dropdown-item
-                      :icon="Bottom" :disabled="row.taskSource !== 1" @click="async () => {
-                        await dataStore.moveTask(row.taskId, 'down')
-                        tableRef?.setCurrentRow(row)
-                      }"
-                    >
-                      下移
-                    </el-dropdown-item>
-                    <el-dropdown-item
-                      :icon="Download" :disabled="row.taskSource !== 1" @click="async () => {
-                        await dataStore.moveTask(row.taskId, 'bottom')
-                        tableRef?.setCurrentRow(row)
-                      }"
-                    >
-                      下移到底
-                    </el-dropdown-item>
-                    <el-dropdown-item divided :disabled="row.taskSource !== 1" :icon="Delete" @click="() => confirmDeleteNode(row)">
-                      删除节点
-                    </el-dropdown-item>
-                  </el-dropdown-menu>
+                  <NodeMenu :row="row" :table-ref="tableRef" :wrapper-ref="wrapperRef" />
                 </template>
               </el-dropdown>
             </template>
@@ -437,6 +281,7 @@ const confirmDeletePlan = async () => {
 
   &.is-disabled {
     cursor: not-allowed;
+    pointer-events: none;
   }
 }
 .gantt {

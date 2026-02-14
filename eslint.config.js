@@ -11,7 +11,6 @@ export default antfu({
     markdown: true,
   },
   ignores: [
-    './src/pages/dhtmlx-gantt',
   ],
 }, {
   rules: {

@@ -1,9 +1,9 @@
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
-import DateUilts from './date-utils'
-import { proxyDatumTask, proxyGanttTask } from './proxy'
 import { useOptionsStore } from './use-options'
 import { usePlanStore } from './use-plan'
+import DateUilts from './utils/date'
+import { proxyDatumTask, proxyGanttTask } from './utils/proxy'
 
 export interface Datum {
   taskId: string

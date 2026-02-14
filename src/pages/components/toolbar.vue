@@ -1,0 +1,125 @@
+<script setup lang="ts">
+import { CloseBold, Delete, DocumentAdd, DocumentCopy, Edit, FullScreen, Select, Upload } from '@falconix/icons-vue'
+import Horizontal from '../icons/horizontal.vue'
+import Vertical from '../icons/vertical.vue'
+import { useDataStore } from '../use-data'
+import { usePlanStore } from '../use-plan'
+import { usePropsStore } from '../use-props'
+
+interface Props {
+  wrapperRef?: HTMLElement
+}
+const props = defineProps<Props>()
+const propsStore = usePropsStore()
+const dataStore = useDataStore()
+const planStore = usePlanStore()
+
+const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : props.wrapperRef?.requestFullscreen()
+const confirmDeletePlan = async () => {
+  await ElMessageBox.confirm('确定要删除当前计划吗？', { title: '确定删除', type: 'warning', appendTo: props.wrapperRef })
+  await planStore.deletePlan()
+  await planStore.getPlanList()
+}
+</script>
+
+<template>
+  <div class="toolbar">
+    <div class="left">
+      <el-select v-if="!dataStore.edit" v-model="planStore.planId" :options="planStore.planListOptions" :append-to="wrapperRef" :disabled="!planStore.planListOptions.length" placeholder=" " style="width: 180px" />
+      <el-input v-else v-model="planStore.plan.planName" placeholder="请输入计划名称" style="width: 180px" maxlength="30" />
+    </div>
+    <div class="middle">
+      <el-segmented v-bind="propsStore.zoomProps" />
+      <el-segmented v-bind="propsStore.layoutProps">
+        <template #default="{ item }">
+          <el-icon style="font-size: 20px; vertical-align: middle">
+            <Horizontal v-if="item.value === 'horizontal'" />
+            <Vertical v-if="item.value === 'vertical'" />
+          </el-icon>
+        </template>
+      </el-segmented>
+      <el-button class="fs-btn" @click="toggleFullscreen">
+        <el-icon><FullScreen /></el-icon>&nbsp;全屏模式
+      </el-button>
+    </div>
+    <div class="right">
+      <template v-if="!dataStore.edit">
+        <el-dropdown split-button :disabled="planStore.canDoNothing" :reference-element-props="{ disabled: !planStore.canEdit }" :append-to="wrapperRef" @click="dataStore.edit = !dataStore.edit">
+          <el-icon><Edit /></el-icon>&nbsp;编辑当前计划
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item
+                :disabled="!planStore.canNew" :icon="DocumentAdd"
+                @click="async () => {
+                  await planStore.addPlan()
+                  dataStore.edit = true
+                }"
+              >
+                新增计划
+              </el-dropdown-item>
+              <el-dropdown-item
+                :disabled="!planStore.canClone" :icon="DocumentCopy"
+                @click="async () => {
+                  await planStore.clonePlan()
+                  dataStore.edit = true
+                }"
+              >
+                克隆当前计划
+              </el-dropdown-item>
+              <el-dropdown-item divided :icon="Upload" :disabled="!planStore.canExport" @click="planStore.exportPlan">
+                导出当前计划
+              </el-dropdown-item>
+              <el-dropdown-item divided :icon="Delete" :disabled="!planStore.canDelete" @click="confirmDeletePlan">
+                删除当前计划
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </template>
+      <template v-else>
+        <el-button :icon="CloseBold" @click="dataStore.edit = !dataStore.edit">
+          退出编辑模式
+        </el-button>
+        <el-button
+          :icon="Select" type="primary"
+          @click="async () => {
+            await planStore.savePlan()
+            dataStore.edit = false
+          }"
+        >
+          保存当前计划
+        </el-button>
+      </template>
+    </div>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+
+  .left {
+    display: flex;
+    justify-content: start;
+    gap: 12px;
+  }
+  .middle {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  .right {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 12px;
+  }
+}
+</style>

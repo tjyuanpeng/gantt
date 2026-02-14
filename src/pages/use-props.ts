@@ -1,7 +1,11 @@
+import type { TableInstance, TableProps } from '@falconix/fep'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import { useDataStore } from './use-data'
 
 export const usePropsStore = defineStore('ganttProps', () => {
+  const dataStore = useDataStore()
+
   const zoom = ref('day')
   const zoomOptions = ref([{ label: '日', value: 'day' }, { label: '周', value: 'week' }, { label: '月', value: 'month' }])
   const zoomProps = reactive<Partial<typeof ElSegmented>>({
@@ -22,10 +26,43 @@ export const usePropsStore = defineStore('ganttProps', () => {
     'options': layoutOptions.value,
   })
 
+  const tableProps = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
+    'indent': 20,
+    'border': true,
+    'rowKey': 'taskId',
+    'editTrigger': 'click',
+    'defaultExpandAll': true,
+    'highlightCurrentRow': true,
+    'showOverflowTooltip': true,
+    'beforeEnterEdit': (scope: any) => {
+      if (scope.column.property === 'taskName' && scope.row.taskSource !== 1) {
+        return false
+      }
+      if (scope.column.property === 'taskType' && scope.row.taskSource !== 1) {
+        return false
+      }
+      return dataStore.edit
+    },
+    'onCurrent-change': (row: any) => {
+      if (!row) {
+        return
+      }
+      const task = gantt.getTask(row.taskId)
+      if (!task) {
+        return
+      }
+      gantt.selectTask(row.taskId)
+      const pos = gantt.getTaskPosition(task)
+      gantt.scrollTo(pos.left - 60, null)
+    },
+    'onExpand-change': (row: any, expanded: any[]) => expanded ? gantt.open(row.taskId) : gantt.close(row.taskId),
+  })
+
   return {
     zoom,
     zoomProps,
     layout,
     layoutProps,
+    tableProps,
   }
 })
