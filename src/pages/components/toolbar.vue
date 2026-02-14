@@ -121,5 +121,23 @@ const confirmDeletePlan = async () => {
     align-items: center;
     gap: 12px;
   }
+
+  .fs-btn {
+    font-weight: normal;
+    color: var(--el-text-color-primary);
+    background-color: var(--el-fill-color-light);
+    border-color: var(--el-fill-color-light);
+
+    &:hover {
+      color: var(--el-text-color-primary);
+      background-color: var(--el-fill-color-dark);
+    }
+
+    :fullscreen & {
+      color: #fff;
+      background-color: var(--el-color-primary);
+      border-color: var(--el-color-primary);
+    }
+  }
 }
 </style>

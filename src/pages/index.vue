@@ -168,12 +168,6 @@ onUnmounted(() => {
 
   &:fullscreen {
     background-color: #fff;
-
-    .fs-btn {
-      color: #fff;
-      background-color: var(--el-color-primary);
-      border-color: var(--el-color-primary);
-    }
   }
 }
 .toolbar {
