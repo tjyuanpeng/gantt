@@ -119,7 +119,7 @@ export const useDataStore = defineStore('ganttData', () => {
   const findDatum = (id: string | number): Datum | undefined => findDatumInfo(id).item
   const getDatumDisplayIndexById = (id: string) => findDatumInfo(id).indexPath?.map(i => i + 1).join('.')
 
-  const addTask = async (parentTaskId: string) => {
+  const addTask = async (parentTaskId: string, index?: number) => {
     const parent = findDatum(parentTaskId)
     if (!parent) {
       return
@@ -146,10 +146,11 @@ export const useDataStore = defineStore('ganttData', () => {
     }
 
     parent.children ??= []
-    parent.children.push(datum)
+    index ??= parent.children.length - 1
+    parent.children.splice(index + 1, 0, datum)
     await new Promise(resolve => setTimeout(resolve))
     const task = toGanttTask(datum)
-    gantt.addTask(task)
+    gantt.addTask(task, parentTaskId, index)
     gantt.render()
     gantt.selectTask(task.id)
     gantt.showTask(task.id)
@@ -160,7 +161,8 @@ export const useDataStore = defineStore('ganttData', () => {
   }
 
   const addSiblingTask = (taskId: string) => {
-    return addTask(findDatumInfo(taskId)?.parent?.taskId ?? '0')
+    const { parent, index } = findDatumInfo(taskId)
+    return addTask(parent?.taskId ?? '0', index)
   }
 
   const removeTask = async (taskId: string) => {
