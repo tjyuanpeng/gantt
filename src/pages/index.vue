@@ -38,7 +38,7 @@ onUnmounted(() => {
   <div ref="wrapperRef" class="wrapper">
     <Toolbar :wrapper-ref="wrapperRef" />
     <el-splitter v-loading="planStore.loading" class="splitter" :layout="propsStore.layout as any">
-      <el-splitter-panel>
+      <el-splitter-panel collapsible>
         <el-table ref="tableRef" class="table" :class="{ edit: dataStore.edit }" v-bind="propsStore.tableProps" :data="planStore.plan.projectTaskList">
           <el-table-column fixed label="序号" width="140" min-width="100">
             <template #default="{ row }">
@@ -147,7 +147,7 @@ onUnmounted(() => {
           </template>
         </el-table>
       </el-splitter-panel>
-      <el-splitter-panel>
+      <el-splitter-panel collapsible>
         <div ref="ganttRef" class="gantt" :class="{ edit: dataStore.edit }" />
       </el-splitter-panel>
     </el-splitter>
