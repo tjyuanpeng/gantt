@@ -6,7 +6,7 @@ export const adjustDateRange = () => {
     return
   }
   const unit = gantt.getState().scale_unit
-  const step = unit === 'day' ? 2 : 1
+  const step = unit === 'day' ? 7 : 1
   const start = gantt.calculateEndDate(range.start_date, -step, unit)
   const end = gantt.calculateEndDate(range.end_date, step, unit)
   const configStart = gantt.config.start_date?.getTime()

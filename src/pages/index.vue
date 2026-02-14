@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
-import { More, Rank } from '@falconix/icons-vue'
+import { More, Plus, Rank } from '@falconix/icons-vue'
 import vAutoOperate from './components/autoOperate'
 import NodeMenu from './components/node-menu.vue'
 import Toolbar from './components/toolbar.vue'
@@ -39,7 +39,7 @@ onUnmounted(() => {
     <Toolbar :wrapper-ref="wrapperRef" />
     <el-splitter v-loading="planStore.loading" class="splitter" :layout="propsStore.layout as any">
       <el-splitter-panel>
-        <el-table ref="tableRef" class="table" v-bind="propsStore.tableProps" :data="planStore.plan.projectTaskList">
+        <el-table ref="tableRef" class="table" :class="{ edit: dataStore.edit }" v-bind="propsStore.tableProps" :data="planStore.plan.projectTaskList">
           <el-table-column fixed label="序号" width="140" min-width="100">
             <template #default="{ row }">
               <el-icon :data-task-id="row.taskId" :title="row.taskId" :data-parent-id="row.parentId">
@@ -135,10 +135,20 @@ onUnmounted(() => {
               </el-dropdown>
             </template>
           </el-table-column>
+          <template #empty>
+            <div v-if="dataStore.edit">
+              <el-button :icon="Plus" @click="dataStore.addChildTask('0')">
+                添加节点
+              </el-button>
+            </div>
+            <div v-else>
+              暂无数据
+            </div>
+          </template>
         </el-table>
       </el-splitter-panel>
       <el-splitter-panel>
-        <div ref="ganttRef" class="gantt" />
+        <div ref="ganttRef" class="gantt" :class="{ edit: dataStore.edit }" />
       </el-splitter-panel>
     </el-splitter>
   </div>
@@ -154,47 +164,8 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 12px;
 
-  .fs-btn {
-    font-weight: normal;
-    color: var(--el-text-color-primary);
-    background-color: var(--el-fill-color-light);
-    border-color: var(--el-fill-color-light);
-
-    &:hover {
-      color: var(--el-text-color-primary);
-      background-color: var(--el-fill-color-dark);
-    }
-  }
-
   &:fullscreen {
     background-color: #fff;
-  }
-}
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-
-  :deep(.el-button + .el-button) {
-    margin-left: 0;
-  }
-
-  .left {
-    display: flex;
-    justify-content: start;
-    gap: 12px;
-  }
-  .middle {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-  }
-  .right {
-    display: flex;
-    justify-content: end;
-    align-items: center;
-    gap: 12px;
   }
 }
 .splitter {
@@ -208,6 +179,12 @@ onUnmounted(() => {
 .table {
   height: calc(100% - 18px);
   border-radius: unset;
+
+  &.edit {
+    :deep(th.el-table__cell) {
+      background-color: #e6f4ff;
+    }
+  }
 
   :deep(.el-table__inner-wrapper::before) {
     background-color: transparent;
@@ -282,6 +259,12 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   border: none;
+
+  &.edit {
+    :deep(.gantt_task_scale) {
+      background-color: #e6f4ff;
+    }
+  }
 
   :deep(.gantt_layout_root) {
     border: none;

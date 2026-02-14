@@ -55,7 +55,7 @@ const confirmDeletePlan = async () => {
                   dataStore.edit = true
                 }"
               >
-                新增计划
+                添加计划
               </el-dropdown-item>
               <el-dropdown-item
                 :disabled="!planStore.canClone" :icon="DocumentCopy"
