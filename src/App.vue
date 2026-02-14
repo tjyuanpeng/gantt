@@ -29,4 +29,9 @@ body {
   display: table;
   height: 0;
 }
+
+// html,
+// body {
+//   overscroll-behavior-x: none;
+// }
 </style>

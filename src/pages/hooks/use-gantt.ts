@@ -3,7 +3,6 @@ import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import { useConfigsStore } from '../hooks/use-configs'
 import { useDataStore } from '../hooks/use-data'
-import { adjustDateRange } from '../utils/date-range'
 
 export const useGanttStore = defineStore('gantt', () => {
   const configsStore = useConfigsStore()
@@ -15,10 +14,6 @@ export const useGanttStore = defineStore('gantt', () => {
     ganttRef.value = container
     tableRef.value = table
     configsStore.init()
-
-    gantt.attachEvent('onBeforeGanttRender', () => {
-      adjustDateRange()
-    })
 
     gantt.attachEvent('onTaskSelected', (id) => {
       const found = dataStore.findDatum(id)

@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { useDataStore } from '../hooks/use-data'
 import DateUilts from './date'
-import { adjustDateRangeThrottle } from './date-range'
+import { adjustDateRange, adjustScroll } from './date-range'
 
 const needRefreshProps = ['taskName', 'startDate', 'endDate', 'status']
 const proxyDatumTask = (datum: any) => {
@@ -15,12 +15,10 @@ const proxyDatumTask = (datum: any) => {
           if (prop === 'startDate' || prop === 'endDate') {
             const task: any = gantt.getTask(target.taskId)
             task.duration = gantt.calculateDuration(task)
-            setTimeout(() => {
-              adjustDateRangeThrottle()
-            })
+            adjustDateRange() && adjustScroll()
           }
           gantt.refreshTask(target.taskId)
-        })
+        }, 100)
       }
       return Reflect.set(target, prop, value, receiver)
     },
