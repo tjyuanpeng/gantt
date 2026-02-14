@@ -14,7 +14,7 @@ interface Props {
   wrapperRef?: HTMLElement
 }
 const props = defineProps<Props>()
-const [showEditModal] = definePortal<EMO, EMI>(EditModal, { appendTo: () => document.fullscreenElement ?? document.body as any })
+const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
 const dataStore = useDataStore()
 
 const confirmDeleteNode = async (row: any) => {

@@ -1,10 +1,14 @@
 import type { TableInstance } from '@falconix/fep'
+import type { Input as EMI, Output as EMO } from '../components/edit-modal.vue'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import { definePortal } from 'promise-portal'
+import EditModal from '../components/edit-modal.vue'
 import { useConfigsStore } from '../hooks/use-configs'
 import { useDataStore } from '../hooks/use-data'
 
 export const useGanttStore = defineStore('gantt', () => {
+  const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
   const configsStore = useConfigsStore()
   const dataStore = useDataStore()
   const tableRef = ref<TableInstance | null>(null)
@@ -18,6 +22,21 @@ export const useGanttStore = defineStore('gantt', () => {
     gantt.attachEvent('onTaskSelected', (id) => {
       const found = dataStore.findDatum(id)
       found && tableRef.value?.setCurrentRow(found)
+    })
+
+    gantt.attachEvent('onTaskDblClick', (id) => {
+      setTimeout(async () => {
+        if (!dataStore.edit) {
+          return
+        }
+        const found = dataStore.findDatum(id)
+        if (!found) {
+          return
+        }
+        const { confirm, payload } = await showEditModal({ type: 'update', row: found })
+        confirm && Object.assign(found, payload)
+      })
+      return false
     })
 
     gantt.attachEvent('onGanttReady', () => {

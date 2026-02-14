@@ -81,7 +81,6 @@ export const useConfigsStore = defineStore('ganttConfigs', () => {
         console.error(errorMessage)
         return false
       })
-      gantt.attachEvent('onTaskDblClick', () => false)
       gantt.attachEvent('onBeforeGanttRender', () => adjustDateRange())
       gantt.plugins({ tooltip: true })
       const oldShow = gantt.ext.tooltips.tooltip.show
