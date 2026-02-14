@@ -53,7 +53,10 @@ export const usePropsStore = defineStore('ganttProps', () => {
       }
       gantt.selectTask(row.taskId)
       const pos = gantt.getTaskPosition(task)
-      gantt.scrollTo(pos.left - 60, null)
+      const p: any = gantt.getScrollState()
+      if (pos.left < p.x + 60 || pos.left > p.x + p.inner_width - 60) {
+        gantt.scrollTo(pos.left - 60, null)
+      }
     },
     'onExpand-change': (row: any, expanded: any[]) => expanded ? gantt.open(row.taskId) : gantt.close(row.taskId),
   })
