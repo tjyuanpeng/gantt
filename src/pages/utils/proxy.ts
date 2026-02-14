@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
-import { useDataStore } from '../use-data'
+import { useDataStore } from '../hooks/use-data'
 import DateUilts from './date'
 import { adjustDateRangeThrottle } from './date-range'
 

@@ -3,8 +3,8 @@ import type { TableInstance } from '@falconix/fep'
 import type { Input as EMI, Output as EMO } from './edit-modal.vue'
 import { Back, Bottom, Delete, Download, Edit, Plus, Right, Top } from '@falconix/icons-vue'
 import { definePortal } from 'promise-portal'
+import { useDataStore } from '../hooks/use-data'
 import ToTop from '../icons/to-top.vue'
-import { useDataStore } from '../use-data'
 import EditModal from './edit-modal.vue'
 
 interface Props {

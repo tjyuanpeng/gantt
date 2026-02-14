@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { CloseBold, Delete, DocumentAdd, DocumentCopy, Edit, FullScreen, Select, Upload } from '@falconix/icons-vue'
+import { useDataStore } from '../hooks/use-data'
+import { usePlanStore } from '../hooks/use-plan'
+import { usePropsStore } from '../hooks/use-props'
 import Horizontal from '../icons/horizontal.vue'
 import Vertical from '../icons/vertical.vue'
-import { useDataStore } from '../use-data'
-import { usePlanStore } from '../use-plan'
-import { usePropsStore } from '../use-props'
 
 interface Props {
   wrapperRef?: HTMLElement

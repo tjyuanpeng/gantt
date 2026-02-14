@@ -1,9 +1,9 @@
 import type { Tooltip, ZoomLevel } from 'dhtmlx-gantt'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import DateUtils from '../utils/date'
 import { useDataStore } from './use-data'
 import { useOptionsStore } from './use-options'
-import DateUtils from './utils/date'
 
 const levels: ZoomLevel[] = [
   {

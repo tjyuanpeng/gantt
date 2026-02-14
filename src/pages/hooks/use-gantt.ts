@@ -1,9 +1,9 @@
 import type { TableInstance } from '@falconix/fep'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
-import { useConfigsStore } from './use-configs'
-import { useDataStore } from './use-data'
-import { adjustDateRange } from './utils/date-range'
+import { useConfigsStore } from '../hooks/use-configs'
+import { useDataStore } from '../hooks/use-data'
+import { adjustDateRange } from '../utils/date-range'
 
 export const useGanttStore = defineStore('gantt', () => {
   const configsStore = useConfigsStore()
