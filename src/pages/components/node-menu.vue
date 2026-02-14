@@ -4,6 +4,7 @@ import type { Input as EMI, Output as EMO } from './edit-modal.vue'
 import { Back, Bottom, Delete, Download, Edit, Plus, Right, Top } from '@falconix/icons-vue'
 import { definePortal } from 'promise-portal'
 import { useDataStore } from '../hooks/use-data'
+import AddSubNode from '../icons/add-sub-node.vue'
 import ToTop from '../icons/to-top.vue'
 import EditModal from './edit-modal.vue'
 
@@ -34,7 +35,7 @@ const confirmDeleteNode = async (row: any) => {
     >
       编辑节点
     </el-dropdown-item>
-    <el-dropdown-item divided :icon="Plus" @click="() => dataStore.addChildTask(row.taskId)">
+    <el-dropdown-item divided :icon="AddSubNode" @click="() => dataStore.addChildTask(row.taskId)">
       添加下级节点
     </el-dropdown-item>
     <el-dropdown-item :icon="Plus" @click="() => dataStore.addSiblingTask(row.taskId)">
