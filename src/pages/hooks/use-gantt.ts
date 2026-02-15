@@ -4,8 +4,8 @@ import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import { definePortal } from 'promise-portal'
 import EditModal from '../components/edit-modal.vue'
-import { useConfigsStore } from '../hooks/use-configs'
 import { useDataStore } from '../hooks/use-data'
+import { useConfigsStore } from './use-configs'
 
 export const useGanttStore = defineStore('gantt', () => {
   const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
@@ -18,12 +18,10 @@ export const useGanttStore = defineStore('gantt', () => {
     ganttRef.value = container
     tableRef.value = table
     configsStore.init()
-
     gantt.attachEvent('onTaskSelected', (id) => {
       const found = dataStore.findDatum(id)
       found && tableRef.value?.setCurrentRow(found)
     })
-
     gantt.attachEvent('onTaskDblClick', (id) => {
       setTimeout(async () => {
         if (!dataStore.edit) {
@@ -38,7 +36,6 @@ export const useGanttStore = defineStore('gantt', () => {
       })
       return false
     })
-
     gantt.attachEvent('onGanttReady', () => {
       const tScrollbar = tableRef.value?.scrollBarRef.wrapRef
       const gScrollbar = gantt._getVerticalScrollbar().$view

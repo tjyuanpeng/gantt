@@ -119,35 +119,27 @@ export const useDataStore = defineStore('ganttData', () => {
   const findDatum = (id: string | number): Datum | undefined => findDatumInfo(id).item
   const getDatumDisplayIndexById = (id: string) => findDatumInfo(id).indexPath?.map(i => i + 1).join('.')
 
-  const addTask = async (parentTaskId: string, index?: number) => {
+  const addTask = async (parentTaskId: string, index?: number, reference?: Partial<Datum>) => {
     const parent = findDatum(parentTaskId)
     if (!parent) {
       return
     }
-
+    parent.children ??= []
+    index ??= parent.children.length
+    reference ??= parent
     const datum: Datum = proxyDatumTask({
       taskId: `${gantt.uid()}`,
       taskType: 1,
       taskSource: 1,
       taskName: '<未命名>',
-      stageId: optionsStore.stageOptions[0]?.value,
+      stageId: reference.stageId ?? optionsStore.stageOptions[0]?.value,
       status: 0,
-      priority: 2,
-      startDate: DateUilts.toDatum().string(),
-      endDate: DateUilts.toDatum().end().string(),
+      priority: reference.priority ?? 2,
+      startDate: reference.startDate ?? DateUilts.toDatum().string(),
+      endDate: reference.endDate ?? DateUilts.toDatum().end().string(),
       parentId: parentTaskId,
     })
-
-    if (parentTaskId !== '0') {
-      datum.stageId = parent.stageId
-      datum.startDate = parent.startDate
-      datum.endDate = parent.endDate
-      datum.priority = parent.priority
-    }
-
-    parent.children ??= []
-    index ??= parent.children.length - 1
-    parent.children.splice(index + 1, 0, datum)
+    parent.children.splice(index, 0, datum)
     await new Promise(resolve => setTimeout(resolve))
     const task = toGanttTask(datum)
     gantt.addTask(task, parentTaskId, index)
@@ -161,8 +153,8 @@ export const useDataStore = defineStore('ganttData', () => {
   }
 
   const addSiblingTask = (taskId: string) => {
-    const { parent, index } = findDatumInfo(taskId)
-    return addTask(parent?.taskId ?? '0', index)
+    const { parent, item, index } = findDatumInfo(taskId)
+    return addTask(parent?.taskId ?? '0', index + 1, item)
   }
 
   const removeTask = async (taskId: string) => {
