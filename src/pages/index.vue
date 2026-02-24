@@ -130,7 +130,7 @@ onUnmounted(() => {
               <el-dropdown trigger="click" :persistent="false" :append-to="wrapperRef">
                 <el-button :icon="More" circle />
                 <template #dropdown>
-                  <NodeMenu :row="row" :table-ref="tableRef" :wrapper-ref="wrapperRef" />
+                  <NodeMenu :row="row" />
                 </template>
               </el-dropdown>
             </template>

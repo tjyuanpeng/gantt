@@ -15,6 +15,7 @@ declare module 'vue' {
     ElButton: typeof import('@falconix/fep/es')['ElButton']
     ElConfigProvider: typeof import('@falconix/fep/es')['ElConfigProvider']
     ElDatePicker: typeof import('@falconix/fep/es')['ElDatePicker']
+    ElDatePickerPanel: typeof import('@falconix/fep/es')['ElDatePickerPanel']
     ElDialog: typeof import('@falconix/fep/es')['ElDialog']
     ElDropdown: typeof import('@falconix/fep/es')['ElDropdown']
     ElDropdownItem: typeof import('@falconix/fep/es')['ElDropdownItem']
@@ -29,6 +30,7 @@ declare module 'vue' {
     ElSplitterPanel: typeof import('@falconix/fep/es')['ElSplitterPanel']
     ElTable: typeof import('@falconix/fep/es')['ElTable']
     ElTableColumn: typeof import('@falconix/fep/es')['ElTableColumn']
+    ElTooltip: typeof import('@falconix/fep/es')['ElTooltip']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }
@@ -42,6 +44,7 @@ declare global {
   const ElButton: typeof import('@falconix/fep/es')['ElButton']
   const ElConfigProvider: typeof import('@falconix/fep/es')['ElConfigProvider']
   const ElDatePicker: typeof import('@falconix/fep/es')['ElDatePicker']
+  const ElDatePickerPanel: typeof import('@falconix/fep/es')['ElDatePickerPanel']
   const ElDialog: typeof import('@falconix/fep/es')['ElDialog']
   const ElDropdown: typeof import('@falconix/fep/es')['ElDropdown']
   const ElDropdownItem: typeof import('@falconix/fep/es')['ElDropdownItem']
@@ -56,6 +59,7 @@ declare global {
   const ElSplitterPanel: typeof import('@falconix/fep/es')['ElSplitterPanel']
   const ElTable: typeof import('@falconix/fep/es')['ElTable']
   const ElTableColumn: typeof import('@falconix/fep/es')['ElTableColumn']
+  const ElTooltip: typeof import('@falconix/fep/es')['ElTooltip']
   const RouterLink: typeof import('vue-router')['RouterLink']
   const RouterView: typeof import('vue-router')['RouterView']
 }

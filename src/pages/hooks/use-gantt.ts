@@ -6,11 +6,13 @@ import { definePortal } from 'promise-portal'
 import EditModal from '../components/edit-modal.vue'
 import { useDataStore } from '../hooks/use-data'
 import { useConfigsStore } from './use-configs'
+import { useContextMenuStore } from './use-context-menu'
 
 export const useGanttStore = defineStore('gantt', () => {
   const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
   const configsStore = useConfigsStore()
   const dataStore = useDataStore()
+  const contextMenuStore = useContextMenuStore()
   const tableRef = ref<TableInstance | null>(null)
   const ganttRef = ref<HTMLElement | null>(null)
 
@@ -21,6 +23,22 @@ export const useGanttStore = defineStore('gantt', () => {
     gantt.attachEvent('onTaskSelected', (id) => {
       const found = dataStore.findDatum(id)
       found && tableRef.value?.setCurrentRow(found)
+    })
+    gantt.attachEvent('onContextMenu', (taskId, _linkId, e: MouseEvent) => {
+      contextMenuStore.hide()
+      if (!taskId) {
+        return true
+      }
+      if (!dataStore.edit) {
+        return true
+      }
+      const found = dataStore.findDatum(taskId)
+      if (!found) {
+        return true
+      }
+      tableRef.value?.setCurrentRow(found)
+      contextMenuStore.show(e, found)
+      return false
     })
     gantt.attachEvent('onTaskDblClick', (id) => {
       setTimeout(async () => {
@@ -65,6 +83,7 @@ export const useGanttStore = defineStore('gantt', () => {
     }
   }
   return {
+    tableRef,
     init,
     deinit,
   }
