@@ -1,16 +1,24 @@
 <script setup lang="ts">
 import type { DropdownInstance } from '@falconix/fep'
-import { usePortalContext } from 'promise-portal'
-import NodeMenu from './node-menu.vue'
+import type { Input as EMI, Output as EMO } from './edit-modal.vue'
+import { Back, Bottom, Delete, Download, Edit, Plus, Right, Top } from '@falconix/icons-vue'
+import { definePortal, usePortalContext } from 'promise-portal'
+import { useContextMenuStore } from '../hooks/use-context-menu'
+import { useDataStore } from '../hooks/use-data'
+import AddSubNode from '../icons/add-sub-node.vue'
+import ToTop from '../icons/to-top.vue'
+import EditModal from './edit-modal.vue'
 
 export interface Input {
   x: number
   y: number
   row: any
-  dropdownRef: Ref<DropdownInstance>
 }
 const props = defineProps<Input>()
 const { resolve } = usePortalContext<void>()
+const dataStore = useDataStore()
+const contextMenuStore = useContextMenuStore()
+const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
 const appendTo = (document.fullscreenElement ?? document.body) as HTMLElement
 
 const triggerRef = ref({
@@ -21,10 +29,14 @@ const triggerRef = ref({
 })
 const dropdownRef = ref<DropdownInstance>()
 onMounted(() => {
-  const d = props.dropdownRef
-  dropdownRef.value && (d.value = dropdownRef.value)
+  dropdownRef.value && (contextMenuStore.dropdownRef = dropdownRef.value)
   dropdownRef.value?.handleOpen()
 })
+
+const confirmDeleteNode = async (row: any) => {
+  await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo })
+  await dataStore.removeTask(row.taskId)
+}
 </script>
 
 <template>
@@ -42,7 +54,65 @@ onMounted(() => {
     @visible-change="(visible) => !visible && resolve()"
   >
     <template #dropdown>
-      <NodeMenu :row="row" />
+      <el-dropdown-menu>
+        <el-dropdown-item
+          :icon="Edit"
+          @click="async () => {
+            const { confirm, payload } = await showEditModal({ type: 'update', row })
+            // eslint-disable-next-line vue/no-mutating-props
+            confirm && Object.assign(row, payload)
+          }"
+        >
+          编辑节点
+        </el-dropdown-item>
+        <el-dropdown-item divided :icon="AddSubNode" @click="() => dataStore.addChildTask(row.taskId)">
+          添加下级节点
+        </el-dropdown-item>
+        <el-dropdown-item :icon="Plus" @click="() => dataStore.addSiblingTask(row.taskId)">
+          添加同级节点
+        </el-dropdown-item>
+        <el-dropdown-item divided :icon="Right" :disabled="row.taskSource !== 1" @click="dataStore.indentTask(row.taskId)">
+          降级
+        </el-dropdown-item>
+        <el-dropdown-item :icon="Back" :disabled="row.taskSource !== 1" @click="dataStore.outdentTask(row.taskId)">
+          升级
+        </el-dropdown-item>
+        <el-dropdown-item
+          divided :icon="ToTop" :disabled="row.taskSource !== 1" @click="async () => {
+            await dataStore.moveTask(row.taskId, 'top')
+            contextMenuStore.tableRef?.setCurrentRow(row)
+          }"
+        >
+          上移到顶
+        </el-dropdown-item>
+        <el-dropdown-item
+          :icon="Top" :disabled="row.taskSource !== 1" @click="async () => {
+            await dataStore.moveTask(row.taskId, 'up')
+            contextMenuStore.tableRef?.setCurrentRow(row)
+          }"
+        >
+          上移
+        </el-dropdown-item>
+        <el-dropdown-item
+          :icon="Bottom" :disabled="row.taskSource !== 1" @click="async () => {
+            await dataStore.moveTask(row.taskId, 'down')
+            contextMenuStore.tableRef?.setCurrentRow(row)
+          }"
+        >
+          下移
+        </el-dropdown-item>
+        <el-dropdown-item
+          :icon="Download" :disabled="row.taskSource !== 1" @click="async () => {
+            await dataStore.moveTask(row.taskId, 'bottom')
+            contextMenuStore.tableRef?.setCurrentRow(row)
+          }"
+        >
+          下移到底
+        </el-dropdown-item>
+        <el-dropdown-item divided :disabled="row.taskSource !== 1" :icon="Delete" @click="() => confirmDeleteNode(row)">
+          删除节点
+        </el-dropdown-item>
+      </el-dropdown-menu>
     </template>
   </el-dropdown>
 </template>

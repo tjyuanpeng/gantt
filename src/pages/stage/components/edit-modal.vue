@@ -19,23 +19,18 @@ const { resolve, show, el } = usePortalContext<Output>()
 const formRef = ref<FormInstance>()
 const form = reactive<any>({
   taskType: 1,
+  taskSource: 1,
   taskName: undefined,
-  stageId: undefined,
-  status: undefined,
-  priority: undefined,
   directors: undefined,
+  status: undefined,
   startDate: undefined,
   endDate: undefined,
-  remark: undefined,
-  taskSource: 1,
 })
 Object.assign(form, props.row)
 const rules = reactive<any>({
   taskType: [{ required: true, message: '请选择类型', trigger: 'change' }],
   taskName: [{ required: true, message: '请输入名称', trigger: 'change' }],
-  stageId: [{ required: true, message: '请选择任务类型', trigger: 'change' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
-  priority: [{ required: true, message: '请选择优先级', trigger: 'change' }],
   startDate: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
   endDate: [{ required: true, message: '请选择结束时间', trigger: 'change' }],
 })
@@ -49,7 +44,7 @@ const submit = async () => {
   <el-dialog v-model="show" :title="type === 'add' ? '添加节点' : '编辑节点'" width="740" @close="() => resolve({ confirm: false })">
     <el-form ref="formRef" :model="form" :rules="rules" label-width="140">
       <el-form-item label="类型" prop="taskType">
-        <el-segmented v-model="form.taskType" :options="optionsStore.taskTypeOptions" :disabled="form.taskSource !== 1" />
+        <el-segmented v-model="form.taskType" :options="optionsStore.taskTypeOptions" disabled />
       </el-form-item>
       <el-form-item label="名称" prop="taskName">
         <el-input v-model="form.taskName" placeholder="请输入名称" maxlength="30" :disabled="form.taskSource !== 1" />
@@ -65,15 +60,6 @@ const submit = async () => {
       </el-form-item>
       <el-form-item label="结束时间" prop="endDate">
         <el-date-picker v-model="form.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, form.startDate)" :append-to="el" :value-format="DateUtils.datumDateFormat" placeholder="请选择结束时间" style="width: 100%;" />
-      </el-form-item>
-      <el-form-item label="任务类型" prop="stageId">
-        <el-select v-model="form.stageId" placeholder="请选择任务类型" :options="optionsStore.stageOptions" :append-to="el" />
-      </el-form-item>
-      <el-form-item label="优先级" prop="priority">
-        <el-select v-model="form.priority" :options="optionsStore.priorityOptions" placeholder="请选择优先级" :append-to="el" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="form.remark" placeholder="请输入备注" maxlength="50" />
       </el-form-item>
     </el-form>
     <template #footer>

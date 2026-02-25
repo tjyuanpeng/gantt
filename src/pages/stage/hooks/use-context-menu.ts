@@ -1,19 +1,25 @@
-import type { DropdownInstance } from '@falconix/fep'
+import type { DropdownInstance, TableInstance } from '@falconix/fep'
 import { defineStore } from 'pinia'
 import { definePortal } from 'promise-portal'
 import ContextMenu from '../components/context-menu.vue'
 
-export const useContextMenuStore = defineStore('ganttContextMenu', () => {
+export const useContextMenuStore = defineStore('stageContextMenu', () => {
   const [showContextMenu] = definePortal<any>(ContextMenu, { unmountDelay: 200 })
   const dropdownRef = ref<DropdownInstance>()
-
+  const tableRef = ref<TableInstance | null>(null)
+  const init = (table: TableInstance) => {
+    tableRef.value = table
+  }
   const show = (e: MouseEvent, row: any) => {
-    showContextMenu({ x: e.clientX, y: e.clientY, row, dropdownRef })
+    showContextMenu({ x: e.clientX, y: e.clientY, row })
   }
   const hide = () => {
     dropdownRef.value?.handleClose()
   }
   return {
+    tableRef,
+    dropdownRef,
+    init,
     show,
     hide,
   }

@@ -2,8 +2,8 @@
 import type { TableInstance } from '@falconix/fep'
 import { More, Plus, Rank } from '@falconix/icons-vue'
 import vAutoOperate from './components/autoOperate'
-import NodeMenu from './components/node-menu.vue'
 import Toolbar from './components/toolbar.vue'
+import { useContextMenuStore } from './hooks/use-context-menu'
 import { useDataStore } from './hooks/use-data'
 import { useGanttStore } from './hooks/use-gantt'
 import { useOptionsStore } from './hooks/use-options'
@@ -20,7 +20,7 @@ const ganttStore = useGanttStore()
 const optionsStore = useOptionsStore()
 const dataStore = useDataStore()
 const propsStore = usePropsStore()
-
+const contextMenuStore = useContextMenuStore()
 const wrapperRef = ref<HTMLElement>()
 const tableRef = ref<TableInstance>()
 const ganttRef = ref<HTMLElement>()
@@ -32,6 +32,11 @@ onMounted(() => {
 onUnmounted(() => {
   ganttStore.deinit()
 })
+const handleMenu = async (e: MouseEvent, row: any) => {
+  await new Promise(resolve => setTimeout(resolve, 100))
+  contextMenuStore.hide()
+  contextMenuStore.show(e, row)
+}
 </script>
 
 <template>
@@ -127,12 +132,15 @@ onUnmounted(() => {
                   tableRef?.setCurrentRow(row)
                 }"
               />
-              <el-dropdown trigger="click" :persistent="false" :append-to="wrapperRef">
-                <el-button :icon="More" circle />
-                <template #dropdown>
-                  <NodeMenu :row="row" />
-                </template>
-              </el-dropdown>
+              <el-button
+                :icon="More"
+                circle
+                @click="
+                  (e: MouseEvent) => {
+                    handleMenu(e, row);
+                  }
+                "
+              />
             </template>
           </el-table-column>
           <template #empty>
@@ -247,7 +255,6 @@ onUnmounted(() => {
   }
 }
 .drag-handler {
-  margin-right: 12px;
   cursor: move;
 
   &.is-disabled {

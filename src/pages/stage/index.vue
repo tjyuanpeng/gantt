@@ -4,31 +4,28 @@ import { More, Plus, Rank, Upload } from '@falconix/icons-vue'
 import vAutoOperate from './components/autoOperate'
 import { useContextMenuStore } from './hooks/use-context-menu'
 import { useDataStore } from './hooks/use-data'
-import { useGanttStore } from './hooks/use-gantt'
 import { useOptionsStore } from './hooks/use-options'
-import { usePlanStore } from './hooks/use-plan'
 import { usePropsStore } from './hooks/use-props'
+import { useStageStore } from './hooks/use-stage'
 import ProjectIcon from './icons/project.vue'
 import TaskIcon from './icons/task.vue'
 import DateUtils from './utils/date'
 import { startDrag } from './utils/drag'
 
-const planStore = usePlanStore()
-const ganttStore = useGanttStore()
+const stageStore = useStageStore()
 const optionsStore = useOptionsStore()
 const dataStore = useDataStore()
 const propsStore = usePropsStore()
 const contextMenuStore = useContextMenuStore()
+
 const wrapperRef = ref<HTMLElement>()
 const tableRef = ref<TableInstance>()
 
 onMounted(() => {
-  ganttStore.init(tableRef.value!)
-  planStore.projectId = '41'
+  contextMenuStore.init(tableRef.value!)
+  stageStore.projectId = '41'
 })
-onUnmounted(() => {
-  ganttStore.deinit()
-})
+
 const handleMenu = async (e: MouseEvent, row: any) => {
   await new Promise(resolve => setTimeout(resolve, 100))
   contextMenuStore.hide()
@@ -40,12 +37,12 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   <div ref="wrapperRef" class="wrapper">
     <div class="toolbar">
       <div class="right">
-        <el-dropdown-item divided :icon="Upload">
+        <el-button :icon="Upload" :disabled="!stageStore.canExport" @click="stageStore.exportStage">
           导出阶段
-        </el-dropdown-item>
+        </el-button>
       </div>
     </div>
-    <el-table ref="tableRef" class="table" :class="{ edit: dataStore.edit }" v-bind="propsStore.tableProps" :data="planStore.plan.projectTaskList">
+    <el-table ref="tableRef" v-loading="stageStore.loading" class="table" :class="{ edit: stageStore.canEdit }" v-bind="propsStore.tableProps" :data="stageStore.stage">
       <el-table-column fixed label="序号" width="140" min-width="100">
         <template #default="{ row }">
           <el-icon :data-task-id="row.taskId" :title="row.taskId" :data-parent-id="row.parentId">
@@ -55,7 +52,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
           {{ dataStore.getDatumDisplayIndexById(row.taskId) || '-' }}
         </template>
       </el-table-column>
-      <el-table-column label="名称" prop="taskName" width="200" min-width="100">
+      <el-table-column label="名称" prop="taskName" min-width="100">
         <template #default="{ row }">
           {{ row.taskName || '-' }}
         </template>
@@ -99,7 +96,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
           </div>
         </template>
       </el-table-column>
-      <el-table-column v-if="dataStore.edit" label="操作" fixed="right" width="120" min-width="120">
+      <el-table-column label="操作" fixed="right" width="120" min-width="120">
         <template #default="{ row }">
           <el-button
             :icon="Rank" circle class="drag-handler" :disabled="row.taskSource !== 1"
@@ -113,13 +110,11 @@ const handleMenu = async (e: MouseEvent, row: any) => {
         </template>
       </el-table-column>
       <template #empty>
-        <div v-if="dataStore.edit">
-          <el-button :icon="Plus" @click="dataStore.addChildTask('0')">
-            添加节点
-          </el-button>
-        </div>
+        <el-button v-if="!stageStore.loading" :icon="Plus" @click="dataStore.addChildTask('0')">
+          添加节点
+        </el-button>
         <div v-else>
-          暂无数据
+          &nbsp;
         </div>
       </template>
     </el-table>
@@ -136,14 +131,29 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   flex-direction: column;
   gap: 12px;
 }
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+  .right {
+    margin-left: auto;
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 12px;
+  }
+}
 .table {
-  height: calc(100% - 18px);
+  height: 100%;
   border-radius: unset;
 
-  &.edit {
-    :deep(th.el-table__cell) {
-      background-color: #e6f4ff;
-    }
+  :deep(th.el-table__cell) {
+    background-color: #e6f4ff;
   }
 
   :deep(.el-table__inner-wrapper::before) {
@@ -207,7 +217,6 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   }
 }
 .drag-handler {
-  margin-right: 12px;
   cursor: move;
 
   &.is-disabled {
