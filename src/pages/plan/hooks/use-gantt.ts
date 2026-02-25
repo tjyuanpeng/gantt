@@ -76,7 +76,6 @@ export const useGanttStore = defineStore('gantt', () => {
   }
   const deinit = () => {
     tableRef.value = null
-    gantt.destructor()
     if (ganttRef.value) {
       ganttRef.value.innerHTML = ''
       ganttRef.value = null
