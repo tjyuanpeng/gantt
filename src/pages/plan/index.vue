@@ -71,7 +71,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
               {{ optionsStore.getMemberNamesByDatum(row) || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-auto-operate :model-value="row.directors?.map((i: any) => i.userId)" :options="optionsStore.memberOptions" multiple filterable collapse-tags collapse-tags-tooltip placeholder="请选择负责人" :append-to="wrapperRef" @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))" />
+              <el-select v-auto-operate v-bind="propsStore.memberProps" :model-value="row.directors?.map((i: any) => i.userId)" :options="optionsStore.memberOptions" :append-to="wrapperRef" @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))" />
             </template>
           </el-table-column>
           <el-table-column label="状态" width="200" min-width="100">
@@ -88,7 +88,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-model="row.startDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :value-format="DateUtils.datumDateFormat" :append-to="wrapperRef" />
+                <el-date-picker v-bind="propsStore.datePickerProps" v-model="row.startDate" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :append-to="wrapperRef" />
               </div>
             </template>
           </el-table-column>
@@ -98,7 +98,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker :model-value="row.endDate" type="date" :clearable="false" :editable="false" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :value-format="DateUtils.datumDateFormat" :append-to="wrapperRef" @update:model-value="(d: string) => row.endDate = DateUtils.toDatum(d).end().string()" />
+                <el-date-picker v-bind="propsStore.datePickerProps" :model-value="row.endDate" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :append-to="wrapperRef" @update:model-value="(d: string) => row.endDate = DateUtils.toDatum(d).end().string()" />
               </div>
             </template>
           </el-table-column>

@@ -1,6 +1,7 @@
-import type { TableInstance, TableProps } from '@falconix/fep'
+import type { DatePickerProps, SelectProps, TableInstance, TableProps } from '@falconix/fep'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import DateUtils from '../../gantt-common/utils/date'
 import { useContextMenuStore } from './use-context-menu'
 import { useDataStore } from './use-data'
 import { useGanttStore } from './use-gantt'
@@ -30,6 +31,21 @@ export const usePropsStore = defineStore('planProps', () => {
     'options': layoutOptions.value,
   })
 
+  const datePickerProps = reactive<Partial<DatePickerProps>>({
+    type: 'date',
+    clearable: false,
+    editable: false,
+    valueFormat: DateUtils.datumDateFormat,
+  })
+
+  const memberProps = reactive<Partial<SelectProps>>({
+    multiple: true,
+    filterable: true,
+    collapseTags: true,
+    collapseTagsTooltip: true,
+    placeholder: '请选择负责人',
+  })
+
   const tableProps = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
     'indent': 20,
     'border': true,
@@ -46,6 +62,9 @@ export const usePropsStore = defineStore('planProps', () => {
         return false
       }
       return dataStore.edit
+    },
+    'afterExitEdit': () => {
+
     },
     'onCurrent-change': (row: any) => {
       if (!row) {
@@ -83,6 +102,8 @@ export const usePropsStore = defineStore('planProps', () => {
     zoomProps,
     layout,
     layoutProps,
+    memberProps,
+    datePickerProps,
     tableProps,
   }
 })

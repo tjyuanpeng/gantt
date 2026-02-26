@@ -8,12 +8,13 @@ export const useContextMenuStore = defineStore('planContextMenu', () => {
   const dropdownRef = ref<DropdownInstance>()
 
   const show = (e: MouseEvent, row: any) => {
-    showContextMenu({ x: e.clientX, y: e.clientY, row, dropdownRef })
+    showContextMenu({ x: e.clientX, y: e.clientY, row })
   }
   const hide = () => {
     dropdownRef.value?.handleClose()
   }
   return {
+    dropdownRef,
     show,
     hide,
   }
