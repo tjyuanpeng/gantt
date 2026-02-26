@@ -15,17 +15,12 @@ export const useTooltipStore = defineStore('planTooltip', () => {
   let timer: number | undefined
   let currentTarget: any = null
 
-  const isDragging = () => {
-    if (gantt.getState().drag_id) {
-      clearTimeout(timer)
-      currentTarget = null
-      visible.value = false
-      return true
-    }
-  }
   const props: HTMLAttributes = {
     onMouseover: (e: MouseEvent) => {
-      if (isDragging()) {
+      if (gantt.getState().drag_id) {
+        clearTimeout(timer)
+        currentTarget = null
+        visible.value = false
         return
       }
       const task = (e.target as HTMLElement).closest<HTMLElement>('.gantt_task_line')
@@ -38,10 +33,6 @@ export const useTooltipStore = defineStore('planTooltip', () => {
       }
     },
     onMousemove: (e: MouseEvent) => {
-      if (isDragging()) {
-        return
-      }
-
       if (currentTarget) {
         position.value = DOMRect.fromRect({ x: e.clientX, y: e.clientY })
       }

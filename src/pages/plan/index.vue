@@ -171,7 +171,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
 .wrapper {
   width: 100%;
   height: 100%;
-  padding: 12px 12px 0;
+  padding-top: 12px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
