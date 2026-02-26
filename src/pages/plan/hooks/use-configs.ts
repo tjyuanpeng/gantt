@@ -1,7 +1,7 @@
 import type { Tooltip, ZoomLevel } from 'dhtmlx-gantt'
-// import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import { watch } from 'vue'
 import DateUtils from '../../gantt-common/utils/date'
 import { adjustDateRange } from '../../gantt-common/utils/date-range'
 import { useDataStore } from './use-data'

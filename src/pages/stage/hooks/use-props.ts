@@ -1,5 +1,6 @@
 import type { DatePickerProps, SelectProps, TableInstance, TableProps } from '@falconix/fep'
 import { defineStore } from 'pinia'
+import { reactive } from 'vue'
 import DateUtils from '../../gantt-common/utils/date'
 
 import { useContextMenuStore } from './use-context-menu'

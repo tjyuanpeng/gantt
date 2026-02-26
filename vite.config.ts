@@ -10,7 +10,6 @@ import Pages from 'vite-plugin-pages'
 export default defineConfig({
   plugins: [
     AutoImport({
-      imports: ['vue', 'vue-router'],
       dts: './src/types/auto-imports.d.ts',
       resolvers: [FepResolver()],
     }),

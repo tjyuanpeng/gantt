@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import Plan from './plan/index.vue'
 import Stage from './stage/index.vue'
 

@@ -1,5 +1,6 @@
 import { useAjax } from '@falconix/use-ajax'
 import { defineStore } from 'pinia'
+import { ref, watch } from 'vue'
 import { useStageStore } from './use-stage'
 
 export const useOptionsStore = defineStore('stageOptions', () => {

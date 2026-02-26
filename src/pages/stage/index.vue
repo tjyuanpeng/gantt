@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
 import { More, Plus, Rank, Upload } from '@falconix/icons-vue'
+import { onMounted, ref } from 'vue'
 import vAutoOperate from '../gantt-common/components/autoOperate'
 import ProjectIcon from '../gantt-common/icons/project.vue'
 import TaskIcon from '../gantt-common/icons/task.vue'

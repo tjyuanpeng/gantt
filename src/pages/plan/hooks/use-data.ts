@@ -1,5 +1,6 @@
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
+import { ref, watch } from 'vue'
 import DateUilts from '../../gantt-common/utils/date'
 import { proxyDatumTask, proxyGanttTask } from '../utils/proxy'
 import { useOptionsStore } from './use-options'
