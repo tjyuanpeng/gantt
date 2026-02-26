@@ -130,7 +130,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
 .wrapper {
   width: 100%;
   height: 100%;
-  padding: 12px 12px 0;
+  padding: 12px 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -182,7 +182,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
       inset 2px 0 0 0 var(--el-color-primary);
   }
   :deep(.el-table__row td:first-child .cell) {
-    padding: 0 0 0 4px;
+    padding: 0 0 0 12px;
   }
   :deep(.cell.cell-editing) {
     padding: 0;
