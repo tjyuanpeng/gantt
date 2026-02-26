@@ -115,7 +115,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
         </template>
       </el-table-column>
       <template #empty>
-        <el-button v-if="!stageStore.loading" :icon="Plus" @click="dataStore.addChildTask('0')">
+        <el-button v-if="!stageStore.loading && stageStore.canEdit" :icon="Plus" @click="dataStore.addChildTask('0')">
           添加节点
         </el-button>
         <div v-else>
