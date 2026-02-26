@@ -14,6 +14,7 @@ import { useGanttStore } from './hooks/use-gantt'
 import { useOptionsStore } from './hooks/use-options'
 import { usePlanStore } from './hooks/use-plan'
 import { usePropsStore } from './hooks/use-props'
+import { useTooltipStore } from './hooks/use-tooltip'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
 
 const props = defineProps<{
@@ -21,10 +22,11 @@ const props = defineProps<{
 }>()
 
 const planStore = usePlanStore()
-const ganttStore = useGanttStore()
-const optionsStore = useOptionsStore()
 const dataStore = useDataStore()
+const ganttStore = useGanttStore()
 const propsStore = usePropsStore()
+const tooltipStore = useTooltipStore()
+const optionsStore = useOptionsStore()
 const contextMenuStore = useContextMenuStore()
 const wrapperRef = ref<HTMLElement>()
 const tableRef = ref<TableInstance>()
@@ -34,9 +36,7 @@ onMounted(() => {
   ganttStore.init(ganttRef.value!, tableRef.value!)
   planStore.projectId = props.projectId
 })
-onUnmounted(() => {
-  ganttStore.deinit()
-})
+onUnmounted(() => ganttStore.deinit())
 const handleMenu = async (e: MouseEvent, row: any) => {
   await new Promise(resolve => setTimeout(resolve, 100))
   contextMenuStore.hide()
@@ -161,7 +161,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
         </el-table>
       </el-splitter-panel>
       <el-splitter-panel collapsible>
-        <div ref="ganttRef" class="gantt" :class="{ edit: dataStore.edit }" />
+        <div ref="ganttRef" class="gantt" :class="{ edit: dataStore.edit }" v-bind="tooltipStore.props" />
       </el-splitter-panel>
     </el-splitter>
   </div>
@@ -320,30 +320,6 @@ const handleMenu = async (e: MouseEvent, row: any) => {
     text-wrap: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
-  }
-}
-</style>
-
-<style lang="scss">
-.gantt_tooltip_content {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-
-  > div {
-    display: flex;
-    gap: 12px;
-
-    > *:nth-child(1) {
-      width: 5em;
-      text-align: right;
-    }
-    > *:nth-child(2) {
-      flex: 1;
-      max-width: 200px;
-      word-break: break-all;
-      white-space: normal;
-    }
   }
 }
 </style>

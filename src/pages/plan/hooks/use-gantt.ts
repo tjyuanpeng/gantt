@@ -16,16 +16,18 @@ export const useGanttStore = defineStore('planGantt', () => {
   const contextMenuStore = useContextMenuStore()
   const tableRef = ref<TableInstance | null>(null)
   const ganttRef = ref<HTMLElement | null>(null)
-
+  const stops: any[] = []
+  const eventStops: any[] = []
   const init = (container: HTMLElement, table: TableInstance) => {
     ganttRef.value = container
     tableRef.value = table
     configsStore.init()
-    gantt.attachEvent('onTaskSelected', (id) => {
+    let stop = gantt.attachEvent('onTaskSelected', (id) => {
       const found = dataStore.findDatum(id)
       found && tableRef.value?.setCurrentRow(found)
     })
-    gantt.attachEvent('onContextMenu', (taskId, _linkId, e: MouseEvent) => {
+    stops.push(stop)
+    stop = gantt.attachEvent('onContextMenu', (taskId, _linkId, e: MouseEvent) => {
       contextMenuStore.hide()
       if (!taskId) {
         return true
@@ -41,7 +43,8 @@ export const useGanttStore = defineStore('planGantt', () => {
       contextMenuStore.show(e, found)
       return false
     })
-    gantt.attachEvent('onTaskDblClick', (id) => {
+    stops.push(stop)
+    stop = gantt.attachEvent('onTaskDblClick', (id) => {
       setTimeout(async () => {
         if (!dataStore.edit) {
           return
@@ -55,28 +58,41 @@ export const useGanttStore = defineStore('planGantt', () => {
       })
       return false
     })
-    gantt.attachEvent('onGanttReady', () => {
+    stops.push(stop)
+    stop = gantt.attachEvent('onGanttReady', () => {
       const tScrollbar = tableRef.value?.scrollBarRef.wrapRef
       const gScrollbar = gantt._getVerticalScrollbar().$view
-      tScrollbar.addEventListener('scroll', () => {
+
+      const tHandler = () => {
         const tRect = tScrollbar.getBoundingClientRect()
         const percent = tScrollbar.scrollTop / (tScrollbar.scrollHeight - tRect.height)
         const gRect = gScrollbar.getBoundingClientRect()
         const scrollTop = (gScrollbar.scrollHeight - gRect.height) * percent
         gScrollbar.scrollTop = scrollTop
-      })
-      gScrollbar.addEventListener('scroll', () => {
+      }
+      tScrollbar.addEventListener('scroll', tHandler)
+      eventStops.push(() => tScrollbar.removeEventListener('scroll', tHandler))
+
+      const gHandler = () => {
         const gRect = gScrollbar.getBoundingClientRect()
         const percent = gScrollbar.scrollTop / (gScrollbar.scrollHeight - gRect.height)
         const tRect = tScrollbar.getBoundingClientRect()
         const scrollTop = (tScrollbar.scrollHeight - tRect.height) * percent
         tScrollbar.scrollTop = scrollTop
-      })
+      }
+      gScrollbar.addEventListener('scroll', gHandler)
+      eventStops.push(() => gScrollbar.removeEventListener('scroll', gHandler))
     })
+    stops.push(stop)
     gantt.init(ganttRef.value!)
   }
   const deinit = () => {
     tableRef.value = null
+    eventStops.forEach(stop => stop())
+    eventStops.length = 0
+    configsStore.deinit()
+    stops.forEach(stop => gantt.detachEvent(stop))
+    stops.length = 0
     if (ganttRef.value) {
       ganttRef.value.innerHTML = ''
       ganttRef.value = null
