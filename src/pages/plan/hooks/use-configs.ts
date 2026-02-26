@@ -2,8 +2,8 @@ import type { Tooltip, ZoomLevel } from 'dhtmlx-gantt'
 // import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
-import DateUtils from '../utils/date'
-import { adjustDateRange } from '../utils/date-range'
+import DateUtils from '../../gantt-common/utils/date'
+import { adjustDateRange } from '../../gantt-common/utils/date-range'
 import { useDataStore } from './use-data'
 import { useOptionsStore } from './use-options'
 
@@ -58,7 +58,7 @@ const levels: ZoomLevel[] = [
   },
 ]
 
-export const useConfigsStore = defineStore('ganttConfigs', () => {
+export const useConfigsStore = defineStore('planConfigs', () => {
   const dataStore = useDataStore()
   const optionsStore = useOptionsStore()
 

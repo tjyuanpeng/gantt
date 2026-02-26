@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { definePortal } from 'promise-portal'
 import ContextMenu from '../components/context-menu.vue'
 
-export const useContextMenuStore = defineStore('ganttContextMenu', () => {
+export const useContextMenuStore = defineStore('planContextMenu', () => {
   const [showContextMenu] = definePortal<any>(ContextMenu, { unmountDelay: 200 })
   const dropdownRef = ref<DropdownInstance>()
 

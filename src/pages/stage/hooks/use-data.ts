@@ -1,7 +1,8 @@
-import { gantt } from 'dhtmlx-gantt'
+import type { Input as EMI, Output as EMO } from '../components/edit-modal.vue'
 import { defineStore } from 'pinia'
-import DateUilts from '../utils/date'
-import { useOptionsStore } from './use-options'
+import { definePortal } from 'promise-portal'
+import DateUilts from '../../gantt-common/utils/date'
+import EditModal from '../components/edit-modal.vue'
 import { useStageStore } from './use-stage'
 
 export interface Datum {
@@ -60,12 +61,9 @@ const _findDatumInfoById = (root: Datum, id: string, indexPath: number[] = []): 
 }
 
 export const useDataStore = defineStore('stageData', () => {
-  const stageStore = useStageStore()
-  const optionsStore = useOptionsStore()
+  const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200 })
 
-  watch(() => stageStore.stage, (v) => {
-    console.log('stageStore.stage', v)
-  }, { deep: true, flush: 'post' })
+  const stageStore = useStageStore()
 
   const findDatumInfo = (id: string | number): DatumInfo => {
     const root = {
@@ -77,27 +75,33 @@ export const useDataStore = defineStore('stageData', () => {
   const findDatum = (id: string | number): Datum | undefined => findDatumInfo(id).item
   const getDatumDisplayIndexById = (id: string) => findDatumInfo(id).indexPath?.map(i => i + 1).join('.')
 
-  const addTask = async (parentTaskId: string, index?: number, reference?: Partial<Datum>) => {
+  const addTask = async (parentTaskId: string, reference?: Partial<Datum>) => {
     const parent = findDatum(parentTaskId)
     if (!parent) {
       return
     }
-    parent.children ??= []
-    index ??= parent.children.length
-    reference ??= parent
-    const datum: Datum = {
-      taskId: `${gantt.uid()}`,
-      taskType: 0,
-      taskSource: 1,
-      taskName: '<未命名>',
-      stageId: reference.stageId ?? optionsStore.stageOptions[0]?.value,
-      status: 0,
-      priority: reference.priority ?? 2,
-      startDate: reference.startDate ?? DateUilts.toDatum().string(),
-      endDate: reference.endDate ?? DateUilts.toDatum().end().string(),
-      parentId: parentTaskId,
+    const { confirm, payload } = await showEditModal({
+      type: 'add',
+      row: {
+        taskType: 0,
+        taskSource: 1,
+        status: 0,
+        startDate: reference?.startDate ?? parent.startDate ?? DateUilts.toDatum().string(),
+        endDate: reference?.endDate ?? parent.endDate ?? DateUilts.toDatum().end().string(),
+        parentId: parentTaskId,
+      },
+    })
+    if (!confirm) {
+      return
     }
-    parent.children.splice(index, 0, datum)
+    let preNodeId
+    if (reference?.taskId) {
+      preNodeId = reference.taskId
+    } else {
+      preNodeId = parent.children?.[parent.children.length - 1]?.taskId
+    }
+    await stageStore.addTask(payload, preNodeId ?? '-1')
+    await stageStore.getStage()
   }
 
   const addChildTask = (parentTaskId: string) => {
@@ -105,14 +109,16 @@ export const useDataStore = defineStore('stageData', () => {
   }
 
   const addSiblingTask = (taskId: string) => {
-    const { parent, item, index } = findDatumInfo(taskId)
-    return addTask(parent?.taskId ?? '0', index + 1, item)
+    const { parent, item } = findDatumInfo(taskId)
+    return addTask(parent?.taskId ?? '0', item)
   }
 
   const removeTask = async (taskId: string) => {
     const { parent, item, index } = findDatumInfo(taskId)
     if (parent && item) {
       parent.children?.splice(index, 1)
+      await stageStore.removeTask(taskId)
+      await stageStore.getStage()
     }
   }
 
@@ -121,18 +127,25 @@ export const useDataStore = defineStore('stageData', () => {
     if (!sItem || !sParent || sIndex < 0) {
       return
     }
-    sParent.children!.splice(sIndex, 1)
     const { item: tItem, parent: tParent, index: tIndex } = findDatumInfo(targetTaskId)
-    if (!tItem) {
+    if (!tItem || !tParent) {
       return
     }
+    let preNodeId
     if (position === 'body') {
-      tItem.children ??= []
-      tItem.children.push(sItem)
-    } else if (tParent) {
-      const i = position === 'head' ? tIndex : tIndex + 1
-      tParent.children!.splice(i, 0, sItem)
+      sItem.parentId = tItem.taskId
+      const pre = tItem.children?.[tItem.children.length - 1]
+      preNodeId = pre?.taskId
+    } else if (position === 'head') {
+      sItem.parentId = tParent.taskId
+      const pre = tParent.children?.[tIndex - 1]
+      preNodeId = pre?.taskId
+    } else if (position === 'tail') {
+      sItem.parentId = tParent.taskId
+      preNodeId = tItem?.taskId
     }
+    await stageStore.moveTask(sItem, preNodeId ?? '-1')
+    await stageStore.getStage()
   }
 
   const moveTask = async (taskId: string, position: 'up' | 'down' | 'top' | 'bottom') => {

@@ -1,9 +1,26 @@
-import type { TableInstance, TableProps } from '@falconix/fep'
+import type { DatePickerProps, SelectProps, TableInstance, TableProps } from '@falconix/fep'
 import { defineStore } from 'pinia'
+import DateUtils from '../../gantt-common/utils/date'
+
 import { useContextMenuStore } from './use-context-menu'
 
 export const usePropsStore = defineStore('stageProps', () => {
   const contextMenuStore = useContextMenuStore()
+
+  const datePickerProps = reactive<Partial<DatePickerProps>>({
+    type: 'date',
+    clearable: false,
+    editable: false,
+    valueFormat: DateUtils.datumDateFormat,
+  })
+
+  const memberProps = reactive<Partial<SelectProps>>({
+    multiple: true,
+    filterable: true,
+    collapseTags: true,
+    collapseTagsTooltip: true,
+    placeholder: '请选择负责人',
+  })
 
   const tableProps = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
     'indent': 20,
@@ -36,5 +53,7 @@ export const usePropsStore = defineStore('stageProps', () => {
 
   return {
     tableProps,
+    memberProps,
+    datePickerProps,
   }
 })

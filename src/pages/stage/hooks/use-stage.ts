@@ -1,13 +1,15 @@
 import { useAjax } from '@falconix/use-ajax'
 import dayjs from 'dayjs'
 import { defineStore } from 'pinia'
+import { proxyDataTree } from '../utils/proxy'
 
 export const useStageStore = defineStore('stage', () => {
   const loading = ref(false)
   const projectId = ref()
+  const projectName = ref()
+  const functionCodes = ref<any[]>([])
   const stage = ref<any>([])
 
-  const functionCodes = ref<any[]>([])
   const getProjectDetail = async () => {
     functionCodes.value = []
 
@@ -18,6 +20,7 @@ export const useStageStore = defineStore('stage', () => {
       },
     })
     functionCodes.value = result.functionCodes ?? []
+    projectName.value = result.projectName
   }
   watch(projectId, getProjectDetail)
 
@@ -34,41 +37,29 @@ export const useStageStore = defineStore('stage', () => {
           projectId: projectId.value,
         },
       })
-      stage.value = result
+      stage.value = proxyDataTree(result)
     } finally {
       loading.value = false
     }
   }
   watch(projectId, getStage)
 
-  const addTask = async (task: any) => {
-    try {
-      loading.value = true
-      await useAjax.post({
-        url: '/ym-project/projectTask/add',
-        data: task,
-      })
-      ElMessage.success('操作成功')
-    } finally {
-      loading.value = false
-    }
-  }
-
   const saveTask = async (task: any) => {
     try {
       loading.value = true
       await useAjax.post({
         url: '/ym-project/projectTask/update',
-        data: task,
+        data: {
+          projectId: projectId.value,
+          ...task,
+        },
       })
-      ElMessage.success('操作成功')
-      !stage.value && await getStage()
     } finally {
       loading.value = false
     }
   }
 
-  const deleteTask = async (taskId: string) => {
+  const removeTask = async (taskId: string) => {
     try {
       loading.value = true
       await useAjax.post({
@@ -78,22 +69,38 @@ export const useStageStore = defineStore('stage', () => {
           taskId,
         },
       })
-      ElMessage.success('操作成功')
-      !stage.value && await getStage()
     } finally {
       loading.value = false
     }
   }
 
-  const moveTask = async (task: any) => {
+  const addTask = async (task: any, preNodeId: string) => {
+    try {
+      loading.value = true
+      await useAjax.post({
+        url: '/ym-project/projectTask/add',
+        data: {
+          projectId: projectId.value,
+          ...task,
+          preNodeId,
+        },
+      })
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const moveTask = async (task: any, preNodeId: string) => {
     try {
       loading.value = true
       await useAjax.post({
         url: '/ym-project/projectTask/move',
-        data: task,
+        data: {
+          projectId: projectId.value,
+          ...task,
+          preNodeId,
+        },
       })
-      ElMessage.success('操作成功')
-      !stage.value && await getStage()
     } finally {
       loading.value = false
     }
@@ -111,7 +118,7 @@ export const useStageStore = defineStore('stage', () => {
         },
       })
       const link = document.createElement('a')
-      link.download = `阶段导出-${dayjs().format('YYYYMMDDHHmmss')}.xlsx`
+      link.download = `阶段导出-${projectName.value}-${dayjs().format('YYYYMMDDHHmmss')}.xlsx`
       link.href = URL.createObjectURL(data)
       document.body.appendChild(link)
       link.click()
@@ -137,7 +144,7 @@ export const useStageStore = defineStore('stage', () => {
     exportStage,
     addTask,
     saveTask,
-    deleteTask,
+    removeTask,
     moveTask,
     canEdit,
     canExport,

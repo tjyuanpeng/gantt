@@ -5,7 +5,7 @@ import { useContextMenuStore } from './use-context-menu'
 import { useDataStore } from './use-data'
 import { useGanttStore } from './use-gantt'
 
-export const usePropsStore = defineStore('ganttProps', () => {
+export const usePropsStore = defineStore('planProps', () => {
   const dataStore = useDataStore()
   const ganttStore = useGanttStore()
   const contextMenuStore = useContextMenuStore()

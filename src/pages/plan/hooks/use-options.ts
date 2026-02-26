@@ -2,7 +2,7 @@ import { useAjax } from '@falconix/use-ajax'
 import { defineStore } from 'pinia'
 import { usePlanStore } from './use-plan'
 
-export const useOptionsStore = defineStore('ganttOptions', () => {
+export const useOptionsStore = defineStore('planOptions', () => {
   const planStore = usePlanStore()
   const taskTypeOptions = ref([{ label: '阶段', value: 0 }, { label: '任务', value: 1 }])
   const statusOptions = ref([{ label: '未开始', value: 0 }, { label: '进行中', value: 1 }, { label: '已完成', value: 2 }])

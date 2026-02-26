@@ -26,8 +26,9 @@ export const startDrag = (e: any) => {
       clearTimeout(timer)
       e.dataTransfer.effectAllowed = 'move'
       disableds.forEach((tr: Element) => tr.classList.add('drag-disabled'))
-
       preview = document.createElement('tr')
+      preview.style.position = 'relative'
+      preview.style.left = '-999px'
       preview.style.width = `${240}px`
       preview.style.height = `${current.getBoundingClientRect().height}px`
       preview.classList.add(...current.classList)

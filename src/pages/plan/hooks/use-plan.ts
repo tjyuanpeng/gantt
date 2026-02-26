@@ -3,14 +3,15 @@ import dayjs from 'dayjs'
 import { defineStore } from 'pinia'
 import { proxyDataTree } from '../utils/proxy'
 
-export const usePlanStore = defineStore('ganttPlan', () => {
+export const usePlanStore = defineStore('plan', () => {
   const loading = ref(false)
   const projectId = ref()
+  const projectName = ref()
+  const functionCodes = ref<any[]>([])
   const planListOptions = ref<any[]>([])
   const planId = ref()
   const plan = ref<any>({})
 
-  const functionCodes = ref<any[]>([])
   const getProjectDetail = async () => {
     functionCodes.value = []
 
@@ -21,6 +22,7 @@ export const usePlanStore = defineStore('ganttPlan', () => {
       },
     })
     functionCodes.value = result.functionCodes ?? []
+    projectName.value = result.projectName
   }
   watch(projectId, getProjectDetail)
 
@@ -147,7 +149,7 @@ export const usePlanStore = defineStore('ganttPlan', () => {
         },
       })
       const link = document.createElement('a')
-      link.download = `计划导出-${plan.value.planName}-${dayjs().format('YYYYMMDDHHmmss')}.xlsx`
+      link.download = `计划导出-${projectName.value}-${plan.value.planName}-${dayjs().format('YYYYMMDDHHmmss')}.xlsx`
       link.href = URL.createObjectURL(data)
       document.body.appendChild(link)
       link.click()

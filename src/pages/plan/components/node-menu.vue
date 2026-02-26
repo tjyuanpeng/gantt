@@ -2,10 +2,10 @@
 import type { Input as EMI, Output as EMO } from './edit-modal.vue'
 import { Back, Bottom, Delete, Download, Edit, Plus, Right, Top } from '@falconix/icons-vue'
 import { definePortal } from 'promise-portal'
+import AddSubNode from '../../gantt-common/icons/add-sub-node.vue'
+import ToTop from '../../gantt-common/icons/to-top.vue'
 import { useDataStore } from '../hooks/use-data'
 import { useGanttStore } from '../hooks/use-gantt'
-import AddSubNode from '../icons/add-sub-node.vue'
-import ToTop from '../icons/to-top.vue'
 import EditModal from './edit-modal.vue'
 
 interface Props {

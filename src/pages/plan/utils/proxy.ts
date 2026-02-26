@@ -1,8 +1,8 @@
 import dayjs from 'dayjs'
 import { gantt } from 'dhtmlx-gantt'
+import DateUilts from '../../gantt-common/utils/date'
+import { adjustDateRange, adjustScroll } from '../../gantt-common/utils/date-range'
 import { useDataStore } from '../hooks/use-data'
-import DateUilts from './date'
-import { adjustDateRange, adjustScroll } from './date-range'
 
 const needRefreshProps = ['taskName', 'startDate', 'endDate', 'status']
 const proxyDatumTask = (datum: any) => {

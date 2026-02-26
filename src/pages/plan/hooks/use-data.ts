@@ -1,6 +1,6 @@
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
-import DateUilts from '../utils/date'
+import DateUilts from '../../gantt-common/utils/date'
 import { proxyDatumTask, proxyGanttTask } from '../utils/proxy'
 import { useOptionsStore } from './use-options'
 import { usePlanStore } from './use-plan'
@@ -90,7 +90,7 @@ const _findDatumInfoById = (root: Datum, id: string, indexPath: number[] = []): 
   }
 }
 
-export const useDataStore = defineStore('ganttData', () => {
+export const useDataStore = defineStore('planData', () => {
   const planStore = usePlanStore()
   const optionsStore = useOptionsStore()
 

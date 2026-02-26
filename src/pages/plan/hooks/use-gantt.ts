@@ -8,7 +8,7 @@ import { useDataStore } from '../hooks/use-data'
 import { useConfigsStore } from './use-configs'
 import { useContextMenuStore } from './use-context-menu'
 
-export const useGanttStore = defineStore('gantt', () => {
+export const useGanttStore = defineStore('planGantt', () => {
   const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
   const configsStore = useConfigsStore()
   const dataStore = useDataStore()

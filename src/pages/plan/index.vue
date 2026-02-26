@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
 import { More, Plus, Rank } from '@falconix/icons-vue'
-import vAutoOperate from './components/autoOperate'
+import vAutoOperate from '../gantt-common/components/autoOperate'
+import ProjectIcon from '../gantt-common/icons/project.vue'
+import TaskIcon from '../gantt-common/icons/task.vue'
+import DateUtils from '../gantt-common/utils/date'
+import { startDrag } from '../gantt-common/utils/drag'
 import Toolbar from './components/toolbar.vue'
 import { useContextMenuStore } from './hooks/use-context-menu'
 import { useDataStore } from './hooks/use-data'
@@ -9,11 +13,11 @@ import { useGanttStore } from './hooks/use-gantt'
 import { useOptionsStore } from './hooks/use-options'
 import { usePlanStore } from './hooks/use-plan'
 import { usePropsStore } from './hooks/use-props'
-import ProjectIcon from './icons/project.vue'
-import TaskIcon from './icons/task.vue'
-import DateUtils from './utils/date'
-import { startDrag } from './utils/drag'
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css'
+
+const props = defineProps<{
+  projectId: number
+}>()
 
 const planStore = usePlanStore()
 const ganttStore = useGanttStore()
@@ -27,7 +31,7 @@ const ganttRef = ref<HTMLElement>()
 
 onMounted(() => {
   ganttStore.init(ganttRef.value!, tableRef.value!)
-  planStore.projectId = '41'
+  planStore.projectId = props.projectId
 })
 onUnmounted(() => {
   ganttStore.deinit()
@@ -242,7 +246,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   :deep(.el-table__row.dragover-head td.el-table__cell) {
     transition: none;
     background: linear-gradient(to top, #fff, #bae0ff);
-    box-shadow: inset 0 3px 0 0 var(--el-color-primary);
+    box-shadow: inset 0 3px 0 0 var(--el-color-primary) !important;
   }
   :deep(.el-table__row.dragover-body td.el-table__cell) {
     transition: none;
@@ -251,7 +255,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   :deep(.el-table__row.dragover-tail td.el-table__cell) {
     transition: none;
     background: linear-gradient(to bottom, #fff, #bae0ff);
-    box-shadow: inset 0 -3px 0 0 var(--el-color-primary);
+    box-shadow: inset 0 -3px 0 0 var(--el-color-primary) !important;
   }
 }
 .drag-handler {

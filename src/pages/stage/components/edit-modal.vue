@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { FormInstance } from '@falconix/fep'
 import { usePortalContext } from 'promise-portal'
+import DateUtils from '../../gantt-common/utils/date'
 import { useOptionsStore } from '../hooks/use-options'
-import DateUtils from '../utils/date'
 
 export interface Input {
   type: 'add' | 'update'
@@ -18,7 +18,7 @@ const { resolve, show, el } = usePortalContext<Output>()
 
 const formRef = ref<FormInstance>()
 const form = reactive<any>({
-  taskType: 1,
+  taskType: 0,
   taskSource: 1,
   taskName: undefined,
   directors: undefined,

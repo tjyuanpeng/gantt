@@ -3,10 +3,10 @@ import type { DropdownInstance } from '@falconix/fep'
 import type { Input as EMI, Output as EMO } from './edit-modal.vue'
 import { Back, Bottom, Delete, Download, Edit, Plus, Right, Top } from '@falconix/icons-vue'
 import { definePortal, usePortalContext } from 'promise-portal'
+import AddSubNode from '../../gantt-common/icons/add-sub-node.vue'
+import ToTop from '../../gantt-common/icons/to-top.vue'
 import { useContextMenuStore } from '../hooks/use-context-menu'
 import { useDataStore } from '../hooks/use-data'
-import AddSubNode from '../icons/add-sub-node.vue'
-import ToTop from '../icons/to-top.vue'
 import EditModal from './edit-modal.vue'
 
 export interface Input {
