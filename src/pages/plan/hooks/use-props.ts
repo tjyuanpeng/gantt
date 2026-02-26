@@ -46,6 +46,7 @@ export const usePropsStore = defineStore('planProps', () => {
     placeholder: '请选择负责人',
   })
 
+  let isEdting = false
   const tableProps = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
     'indent': 20,
     'border': true,
@@ -55,6 +56,9 @@ export const usePropsStore = defineStore('planProps', () => {
     'highlightCurrentRow': true,
     'showOverflowTooltip': true,
     'beforeEnterEdit': (scope: any) => {
+      if (isEdting) {
+        return false
+      }
       if (scope.column.property === 'taskName' && scope.row.taskSource !== 1) {
         return false
       }
@@ -63,8 +67,11 @@ export const usePropsStore = defineStore('planProps', () => {
       }
       return dataStore.edit
     },
+    'afterEnterEdit': () => {
+      isEdting = true
+    },
     'afterExitEdit': () => {
-
+      setTimeout(() => isEdting = false, 200)
     },
     'onCurrent-change': (row: any) => {
       if (!row) {

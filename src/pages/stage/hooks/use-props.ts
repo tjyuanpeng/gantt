@@ -22,6 +22,7 @@ export const usePropsStore = defineStore('stageProps', () => {
     placeholder: '请选择负责人',
   })
 
+  let isEdting = false
   const tableProps = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
     'indent': 20,
     'border': true,
@@ -31,6 +32,9 @@ export const usePropsStore = defineStore('stageProps', () => {
     'highlightCurrentRow': true,
     'showOverflowTooltip': true,
     'beforeEnterEdit': (scope: any) => {
+      if (isEdting) {
+        return false
+      }
       if (scope.column.property === 'taskName' && scope.row.taskSource !== 1) {
         return false
       }
@@ -38,6 +42,12 @@ export const usePropsStore = defineStore('stageProps', () => {
         return false
       }
       return true
+    },
+    'afterEnterEdit': () => {
+      isEdting = true
+    },
+    'afterExitEdit': () => {
+      setTimeout(() => isEdting = false, 200)
     },
     'onRow-contextmenu': (row: any, _column: any, e: MouseEvent) => {
       contextMenuStore.hide()
