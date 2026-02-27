@@ -34,6 +34,7 @@ const ganttRef = ref<HTMLElement>()
 
 onMounted(() => {
   ganttStore.init(ganttRef.value!, tableRef.value!)
+  dataStore.edit = false
   planStore.projectId = props.projectId
 })
 onUnmounted(() => ganttStore.deinit())
@@ -187,6 +188,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
 
   :deep(.el-splitter-panel) {
     overflow: hidden;
+    overscroll-behavior: contain;
   }
 }
 .table {
@@ -198,7 +200,9 @@ const handleMenu = async (e: MouseEvent, row: any) => {
       background-color: #e6f4ff;
     }
   }
-
+  :deep(.el-scrollbar__wrap) {
+    overscroll-behavior: none;
+  }
   :deep(.el-table__inner-wrapper::before) {
     background-color: transparent;
   }
@@ -237,7 +241,6 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   :deep(.el-input__prefix) {
     display: none;
   }
-
   :deep(.el-table__row.drag-disabled) {
     opacity: 0.3;
   }
@@ -277,7 +280,6 @@ const handleMenu = async (e: MouseEvent, row: any) => {
       background-color: #e6f4ff;
     }
   }
-
   :deep(.gantt_layout_root) {
     border: none;
   }

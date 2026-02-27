@@ -160,7 +160,6 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   :deep(th.el-table__cell) {
     background-color: #e6f4ff;
   }
-
   :deep(.el-table__inner-wrapper::before) {
     background-color: transparent;
   }
@@ -199,7 +198,6 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   :deep(.el-input__prefix) {
     display: none;
   }
-
   :deep(.el-table__row.drag-disabled) {
     opacity: 0.3;
   }

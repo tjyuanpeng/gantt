@@ -14,8 +14,6 @@ export const usePlanStore = defineStore('plan', () => {
   const plan = ref<any>({})
 
   const getProjectDetail = async () => {
-    functionCodes.value = []
-
     const { result } = await useAjax({
       url: `/ym-project/project/viewProject`,
       params: {

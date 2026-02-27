@@ -12,8 +12,6 @@ export const useStageStore = defineStore('stage', () => {
   const stage = ref<any>([])
 
   const getProjectDetail = async () => {
-    functionCodes.value = []
-
     const { result } = await useAjax({
       url: `/ym-project/project/viewProject`,
       params: {

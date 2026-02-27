@@ -62,7 +62,6 @@ const _findDatumInfoById = (root: Datum, id: string, indexPath: number[] = []): 
 
 export const useDataStore = defineStore('stageData', () => {
   const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200 })
-
   const stageStore = useStageStore()
 
   const findDatumInfo = (id: string | number): DatumInfo => {
