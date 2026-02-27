@@ -44,7 +44,7 @@ const confirmDeletePlan = async () => {
     </div>
     <div class="right">
       <template v-if="!dataStore.edit">
-        <el-dropdown split-button placement="bottom-end" :disabled="planStore.canDoNothing" :reference-element-props="{ disabled: !planStore.canEdit }" :append-to="wrapperRef" style="margin-right: 15px;" @click="dataStore.edit = !dataStore.edit">
+        <el-dropdown split-button placement="bottom-end" :disabled="planStore.canDoNothing" :reference-element-props="{ disabled: !planStore.canEdit }" :append-to="wrapperRef" @click="dataStore.edit = !dataStore.edit">
           <el-icon><Edit /></el-icon>&nbsp;编辑当前计划
           <template #dropdown>
             <el-dropdown-menu>
@@ -120,10 +120,10 @@ const confirmDeletePlan = async () => {
     justify-content: end;
     align-items: center;
     gap: 12px;
+    padding-right: 15px;
   }
 
   .fs-btn {
-    font-weight: normal;
     color: var(--el-text-color-primary);
     background-color: var(--el-fill-color-light);
     border-color: var(--el-fill-color-light);

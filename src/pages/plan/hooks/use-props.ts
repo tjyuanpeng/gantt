@@ -1,4 +1,4 @@
-import type { DatePickerProps, SelectProps, TableInstance, TableProps } from '@falconix/fep'
+import type { DatePickerProps, ElSegmented, SelectProps, TableInstance, TableProps } from '@falconix/fep'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'

@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@falconix/fep": "^1.1.1",
+    "@falconix/fep": "^1.1.2",
     "@falconix/icons-vue": "^1.0.0",
     "@falconix/use-ajax": "^1.0.0",
     "@vueuse/core": "^14.1.0",
