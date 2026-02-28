@@ -29,7 +29,7 @@ const confirmDeletePlan = async () => {
 <template>
   <div class="toolbar">
     <div class="left">
-      <el-select v-if="!dataStore.edit" v-model="planStore.planId" :options="planStore.planListOptions" :append-to="wrapperRef" :disabled="!planStore.planListOptions.length" placeholder=" " style="width: 180px" />
+      <el-select v-if="!dataStore.edit" v-model="planStore.planId" :options="planStore.planListOptions" :disabled="!planStore.planListOptions.length" placeholder=" " style="width: 180px" :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [2, 10] } }] }" :append-to="wrapperRef" />
       <el-input v-else v-model.lazy="planStore.plan.planName" placeholder="请输入计划名称" style="width: 180px" maxlength="30" />
     </div>
     <div class="middle">

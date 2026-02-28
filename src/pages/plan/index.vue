@@ -180,7 +180,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   gap: 12px;
 
   &:fullscreen {
-    padding: 12px 0 12px 12px;
+    padding: 12px;
     background-color: #fff;
   }
 }
