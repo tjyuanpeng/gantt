@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { CloseBold, Delete, DocumentAdd, DocumentCopy, Edit, FullScreen, Select, Upload } from '@falconix/icons-vue'
 import Horizontal from '../../gantt-common/icons/horizontal.vue'
+import Redo from '../../gantt-common/icons/redo.vue'
+import Undo from '../../gantt-common/icons/undo.vue'
 import Vertical from '../../gantt-common/icons/vertical.vue'
 import { useDataStore } from '../hooks/use-data'
 import { usePlanStore } from '../hooks/use-plan'
@@ -46,7 +48,12 @@ const confirmDeletePlan = async () => {
     </div>
     <div class="right">
       <template v-if="!dataStore.edit">
-        <el-dropdown split-button placement="bottom-end" :disabled="planStore.canDoNothing" :reference-element-props="{ disabled: !planStore.canEdit }" :append-to="wrapperRef" @click="dataStore.edit = !dataStore.edit">
+        <el-dropdown
+          split-button placement="bottom-end"
+          :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [-2, 10] } }] }" :append-to="wrapperRef"
+          :disabled="planStore.canDoNothing" :reference-element-props="{ disabled: !planStore.canEdit }"
+          @click="dataStore.edit = !dataStore.edit"
+        >
           <el-icon><Edit /></el-icon>&nbsp;编辑当前计划
           <template #dropdown>
             <el-dropdown-menu>
@@ -79,11 +86,11 @@ const confirmDeletePlan = async () => {
         </el-dropdown>
       </template>
       <template v-else>
-        <el-button :disabled="!snapshotStore.undoStack.length" @click="snapshotStore.undo">
-          撤销 {{ snapshotStore.undoStack.length }}
+        <el-button :icon="Undo" :disabled="!snapshotStore.undoStack.length" @click="snapshotStore.undo">
+          撤销
         </el-button>
-        <el-button :disabled="!snapshotStore.redoStack.length" @click="snapshotStore.redo">
-          重做 {{ snapshotStore.redoStack.length }}
+        <el-button :icon="Redo" :disabled="!snapshotStore.redoStack.length" @click="snapshotStore.redo">
+          重做
         </el-button>
         <el-button :icon="CloseBold" @click="dataStore.edit = !dataStore.edit">
           退出编辑模式
@@ -128,7 +135,6 @@ const confirmDeletePlan = async () => {
     justify-content: end;
     align-items: center;
     gap: 12px;
-    padding-right: 15px;
   }
 
   .fs-btn {

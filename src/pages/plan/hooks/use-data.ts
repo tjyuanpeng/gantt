@@ -102,13 +102,14 @@ export const useDataStore = defineStore('planData', () => {
     }
   })
 
-  watch(() => planStore.plan, () => {
+  const setGanttData = () => {
     const ganttTasks = toGanttTaskList(planStore.plan.projectTaskList)
     gantt.clearAll()
     gantt.parse({
       tasks: ganttTasks,
     })
-  })
+  }
+  watch(() => planStore.plan, setGanttData)
 
   const findDatumInfo = (id: string | number): DatumInfo => {
     const root = {
@@ -241,6 +242,7 @@ export const useDataStore = defineStore('planData', () => {
 
   return {
     edit,
+    setGanttData,
     findDatum,
     findDatumInfo,
     getDatumDisplayIndexById,

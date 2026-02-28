@@ -157,8 +157,10 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   height: 100%;
   border-radius: unset;
 
-  :deep(th.el-table__cell) {
-    background-color: #e6f4ff;
+  &.edit {
+    :deep(th.el-table__cell) {
+      background-color: #e6f4ff;
+    }
   }
   :deep(.el-table__inner-wrapper::before) {
     background-color: transparent;

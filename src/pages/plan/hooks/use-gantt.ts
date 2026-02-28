@@ -62,7 +62,6 @@ export const useGanttStore = defineStore('planGantt', () => {
     stop = gantt.attachEvent('onGanttReady', () => {
       const tScrollbar = tableRef.value?.scrollBarRef.wrapRef
       const gScrollbar = gantt._getVerticalScrollbar().$view
-
       const tHandler = () => {
         const tRect = tScrollbar.getBoundingClientRect()
         const percent = tScrollbar.scrollTop / (tScrollbar.scrollHeight - tRect.height)
@@ -72,7 +71,6 @@ export const useGanttStore = defineStore('planGantt', () => {
       }
       tScrollbar.addEventListener('scroll', tHandler)
       eventStops.push(() => tScrollbar.removeEventListener('scroll', tHandler))
-
       const gHandler = () => {
         const gRect = gScrollbar.getBoundingClientRect()
         const percent = gScrollbar.scrollTop / (gScrollbar.scrollHeight - gRect.height)

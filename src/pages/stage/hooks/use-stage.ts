@@ -51,8 +51,10 @@ export const useStageStore = defineStore('stage', () => {
         data: {
           projectId: projectId.value,
           ...task,
+          directors: task.directors ?? [],
         },
       })
+      ElMessage.success('操作成功')
     } finally {
       loading.value = false
     }
@@ -68,6 +70,7 @@ export const useStageStore = defineStore('stage', () => {
           taskId,
         },
       })
+      ElMessage.success('操作成功')
     } finally {
       loading.value = false
     }
@@ -84,6 +87,7 @@ export const useStageStore = defineStore('stage', () => {
           preNodeId,
         },
       })
+      ElMessage.success('操作成功')
     } finally {
       loading.value = false
     }
@@ -100,6 +104,7 @@ export const useStageStore = defineStore('stage', () => {
           preNodeId,
         },
       })
+      ElMessage.success('操作成功')
     } finally {
       loading.value = false
     }

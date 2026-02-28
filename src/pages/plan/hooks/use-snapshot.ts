@@ -3,7 +3,7 @@ import { gantt } from 'dhtmlx-gantt'
 import { create, reverse } from 'jsondiffpatch'
 import { defineStore } from 'pinia'
 import { ref, toRaw, watch } from 'vue'
-import { proxyDatumTask } from '../utils/proxy'
+import { proxyDataTree } from '../utils/proxy'
 import { useDataStore } from './use-data'
 import { usePlanStore } from './use-plan'
 
@@ -16,16 +16,6 @@ const differ = create({
   },
 })
 const raw = (v: any) => JSON.parse(JSON.stringify(toRaw(v)))
-const walkTree = (nodes: any[] = []) => {
-  for (let i = 0; i < nodes.length; i++) {
-    const node = nodes[i]
-    nodes[i] = proxyDatumTask(node)
-    if (node.children && node.children.length) {
-      walkTree(node.children)
-    }
-  }
-  return nodes
-}
 
 export const useSnapshotStore = defineStore('planSnapshot', () => {
   const planStore = usePlanStore()
@@ -45,7 +35,8 @@ export const useSnapshotStore = defineStore('planSnapshot', () => {
     const next = differ.patch(current, reverse(delta)) as any[]
     prev = raw(next)
     skip = true
-    planStore.plan.projectTaskList = walkTree(next)
+    planStore.plan.projectTaskList = proxyDataTree(next)
+    dataStore.setGanttData()
     setTimeout(() => skip = false)
   }
   const redo = () => {
@@ -58,7 +49,8 @@ export const useSnapshotStore = defineStore('planSnapshot', () => {
     const next = differ.patch(current, delta) as any[]
     prev = raw(next)
     skip = true
-    planStore.plan.projectTaskList = walkTree(next)
+    planStore.plan.projectTaskList = proxyDataTree(next)
+    dataStore.setGanttData()
     setTimeout(() => skip = false)
   }
   const clear = () => {
@@ -77,7 +69,7 @@ export const useSnapshotStore = defineStore('planSnapshot', () => {
       return
     }
     undoStack.value.push(delta)
-    if (undoStack.value.length > 5) {
+    if (undoStack.value.length > 10) {
       undoStack.value.shift()
     }
     redoStack.value.length = 0
@@ -89,7 +81,7 @@ export const useSnapshotStore = defineStore('planSnapshot', () => {
       clear()
       stop = watch(() => planStore.plan.projectTaskList, () => {
         !gantt.getState().drag_id && save()
-      }, { deep: true, flush: 'post' })
+      }, { deep: true })
     } else {
       stop?.()
     }
@@ -101,6 +93,5 @@ export const useSnapshotStore = defineStore('planSnapshot', () => {
     redoStack,
     undo,
     redo,
-    clear,
   }
 })

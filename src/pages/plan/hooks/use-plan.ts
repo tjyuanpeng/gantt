@@ -120,8 +120,8 @@ export const usePlanStore = defineStore('plan', () => {
           projectTaskList: walkTree(plan.value.projectTaskList),
         },
       })
-      ElMessage.success('操作成功')
       !planId.value && await getPlanList()
+      ElMessage.success({ message: '操作成功', appendTo: (document.fullscreenElement ?? document.body) as HTMLElement })
     } finally {
       loading.value = false
     }
@@ -137,7 +137,7 @@ export const usePlanStore = defineStore('plan', () => {
           planId: plan.value.planId,
         },
       })
-      ElMessage.success('操作成功')
+      ElMessage.success({ message: '操作成功', appendTo: (document.fullscreenElement ?? document.body) as HTMLElement })
     } finally {
       loading.value = false
     }

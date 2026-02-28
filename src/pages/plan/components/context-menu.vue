@@ -37,8 +37,7 @@ onMounted(() => {
 })
 
 const confirmDeleteNode = async (row: any) => {
-  const appendTo = (document.fullscreenElement ?? document.body) as HTMLElement
-  await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo })
+  await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo: (document.fullscreenElement ?? document.body) as HTMLElement })
   await dataStore.removeTask(row.taskId)
 }
 </script>
