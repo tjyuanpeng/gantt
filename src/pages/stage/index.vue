@@ -101,7 +101,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="操作" fixed="right" width="120" min-width="120">
+      <el-table-column v-if="stageStore.canEdit" label="操作" fixed="right" width="120" min-width="120">
         <template #default="{ row }">
           <el-button
             :icon="Rank" circle class="drag-handler" :disabled="row.taskSource !== 1"
@@ -115,7 +115,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
         </template>
       </el-table-column>
       <template #empty>
-        <el-button v-if="!stageStore.loading && stageStore.canEdit" :icon="Plus" @click="dataStore.addChildTask('0')">
+        <el-button v-if="stageStore.canEdit && !stageStore.loading" :icon="Plus" @click="dataStore.addChildTask('0')">
           添加节点
         </el-button>
         <div v-else>

@@ -5,7 +5,7 @@ import { ref } from 'vue'
 import ContextMenu from '../components/context-menu.vue'
 
 export const useContextMenuStore = defineStore('stageContextMenu', () => {
-  const [showContextMenu] = definePortal<any>(ContextMenu, { unmountDelay: 200 })
+  const [showContextMenu] = definePortal<any>(ContextMenu, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
   const dropdownRef = ref<DropdownInstance>()
   const tableRef = ref<TableInstance | null>(null)
   const init = (table: TableInstance) => {

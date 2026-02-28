@@ -129,10 +129,10 @@ export const useDataStore = defineStore('planData', () => {
     index ??= parent.children.length
     reference ??= parent
     const datum: Datum = proxyDatumTask({
-      taskId: `${gantt.uid()}`,
+      taskId: `${~~(Math.random() * 9e8) + 1e8}`,
       taskType: 1,
       taskSource: 1,
-      taskName: '<未命名>',
+      taskName: `[ 未命名-${~~(Math.random() * 9e3) + 1e3} ]`,
       stageId: reference.stageId ?? optionsStore.stageOptions[0]?.value,
       status: 0,
       priority: reference.priority ?? 2,

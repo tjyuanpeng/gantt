@@ -86,15 +86,12 @@ export const useSnapshotStore = defineStore('planSnapshot', () => {
   let stop: WatchHandle
   watch(() => dataStore.edit, (v, _o, onCleanup) => {
     if (v) {
-      prev = raw(planStore.plan.projectTaskList)
+      clear()
       stop = watch(() => planStore.plan.projectTaskList, () => {
-        if (!gantt.getState().drag_id) {
-          save()
-        }
+        !gantt.getState().drag_id && save()
       }, { deep: true, flush: 'post' })
     } else {
       stop?.()
-      clear()
     }
     onCleanup(() => stop?.())
   }, { flush: 'sync' })

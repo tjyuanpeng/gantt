@@ -4,6 +4,14 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { proxyDataTree } from '../utils/proxy'
 
+const walkTree = (nodes: any[]) => {
+  (nodes ?? []).forEach((node) => {
+    node.taskId?.length === 9 && delete node.taskId
+    walkTree(node.children)
+  })
+  return nodes
+}
+
 export const usePlanStore = defineStore('plan', () => {
   const loading = ref(false)
   const projectId = ref()
@@ -109,7 +117,7 @@ export const usePlanStore = defineStore('plan', () => {
           projectId: projectId.value,
           planId: planId.value,
           planName: plan.value.planName,
-          projectTaskList: plan.value.projectTaskList,
+          projectTaskList: walkTree(plan.value.projectTaskList),
         },
       })
       ElMessage.success('操作成功')
