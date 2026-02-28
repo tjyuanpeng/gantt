@@ -5,6 +5,7 @@ import Vertical from '../../gantt-common/icons/vertical.vue'
 import { useDataStore } from '../hooks/use-data'
 import { usePlanStore } from '../hooks/use-plan'
 import { usePropsStore } from '../hooks/use-props'
+import { useSnapshotStore } from '../hooks/use-snapshot'
 
 interface Props {
   wrapperRef?: HTMLElement
@@ -13,6 +14,7 @@ const props = defineProps<Props>()
 const propsStore = usePropsStore()
 const dataStore = useDataStore()
 const planStore = usePlanStore()
+const snapshotStore = useSnapshotStore()
 
 const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : props.wrapperRef?.requestFullscreen()
 const confirmDeletePlan = async () => {
@@ -26,7 +28,7 @@ const confirmDeletePlan = async () => {
   <div class="toolbar">
     <div class="left">
       <el-select v-if="!dataStore.edit" v-model="planStore.planId" :options="planStore.planListOptions" :append-to="wrapperRef" :disabled="!planStore.planListOptions.length" placeholder=" " style="width: 180px" />
-      <el-input v-else v-model="planStore.plan.planName" placeholder="请输入计划名称" style="width: 180px" maxlength="30" />
+      <el-input v-else v-model.lazy="planStore.plan.planName" placeholder="请输入计划名称" style="width: 180px" maxlength="30" />
     </div>
     <div class="middle">
       <el-segmented v-bind="propsStore.zoomProps" />
@@ -77,6 +79,12 @@ const confirmDeletePlan = async () => {
         </el-dropdown>
       </template>
       <template v-else>
+        <el-button :disabled="!snapshotStore.undoStack.length" @click="snapshotStore.undo">
+          撤销 {{ snapshotStore.undoStack.length }}
+        </el-button>
+        <el-button :disabled="!snapshotStore.redoStack.length" @click="snapshotStore.redo">
+          重做 {{ snapshotStore.redoStack.length }}
+        </el-button>
         <el-button :icon="CloseBold" @click="dataStore.edit = !dataStore.edit">
           退出编辑模式
         </el-button>

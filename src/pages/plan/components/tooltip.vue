@@ -41,7 +41,7 @@ onMounted(() => {
     :append-to="appendTo"
     :virtual-ref="trigger"
     :popper-style="{ 'padding': 0, 'border-radius': 'unset' }"
-    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [20, 20] } }, { name: 'flip', options: { fallbackPlacements: ['left', 'auto'] } }] }"
+    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [20, 20] } }, { name: 'flip', options: { fallbackPlacements: ['top', 'auto'] } }] }"
   >
     <template #content>
       <el-descriptions :column="2" :border="true">

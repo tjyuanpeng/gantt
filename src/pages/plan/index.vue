@@ -65,7 +65,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
               {{ row.taskName || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-input v-model="row.taskName" v-auto-operate placeholder="请输入名称" maxlength="30" />
+              <el-input v-model.lazy="row.taskName" v-auto-operate placeholder="请输入名称" maxlength="30" />
             </template>
           </el-table-column>
           <el-table-column label="负责人" width="200" min-width="120">
@@ -133,6 +133,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
               <el-button
                 :icon="Rank" circle class="drag-handler" :disabled="row.taskSource !== 1"
                 @mousedown="async (e: MouseEvent) => {
+                  tableRef?.setCurrentRow(row)
                   const { source, target, position } = await startDrag(e)
                   await dataStore.moveTaskTo(source, target, position)
                   tableRef?.setCurrentRow(row)
@@ -179,6 +180,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   gap: 12px;
 
   &:fullscreen {
+    padding: 12px 0 12px 12px;
     background-color: #fff;
   }
 }
