@@ -26,7 +26,6 @@ export const startDrag = (e: any) => {
       clearTimeout(timer)
       e.dataTransfer.effectAllowed = 'move'
       disableds.forEach((tr: Element) => tr.classList.add('drag-disabled'))
-      const dr = current.querySelector('.drag-handler').getBoundingClientRect()
       const wr = current.closest('.el-scrollbar__wrap').getBoundingClientRect()
       preview = document.createElement('div')
       preview.style.position = 'fixed'
@@ -42,7 +41,8 @@ export const startDrag = (e: any) => {
       preview.style.width = `${wr.width - current.children[0].getBoundingClientRect().width}px`
       preview.innerHTML = current.children[1].textContent
       document.body.appendChild(preview)
-      const xoffset = wr.width - current.children[0].getBoundingClientRect().width - wr.right + dr.right - dr.width + e.clientX - dr.left
+      const xoffset = e.clientX - wr.left - current.children[0].getBoundingClientRect().width
+      console.log(xoffset, wr.left, e.clientX)
       const yoffset = 15
       e.dataTransfer.setDragImage(preview, xoffset, yoffset)
     }
