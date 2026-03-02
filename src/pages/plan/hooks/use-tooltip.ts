@@ -14,10 +14,16 @@ export const useTooltipStore = defineStore('planTooltip', () => {
   const trigger = { getBoundingClientRect: () => position.value! }
   let timer: number | undefined
   let currentTarget: any = null
+  const enable = ref(true)
+  const hide = () => {
+    clearTimeout(timer)
+    currentTarget = null
+    visible.value = false
+  }
 
   const props: HTMLAttributes = {
     onMouseover: (e: MouseEvent) => {
-      if (gantt.getState().drag_id) {
+      if (gantt.getState().drag_id || !enable.value) {
         clearTimeout(timer)
         currentTarget = null
         visible.value = false
@@ -50,5 +56,7 @@ export const useTooltipStore = defineStore('planTooltip', () => {
 
   return {
     props,
+    enable,
+    hide,
   }
 })
