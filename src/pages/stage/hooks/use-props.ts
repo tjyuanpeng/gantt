@@ -2,10 +2,11 @@ import type { DatePickerProps, SelectProps, TableInstance, TableProps } from '@f
 import { defineStore } from 'pinia'
 import { reactive } from 'vue'
 import DateUtils from '../../gantt-common/utils/date'
-
 import { useContextMenuStore } from './use-context-menu'
+import { useStageStore } from './use-stage'
 
 export const usePropsStore = defineStore('stageProps', () => {
+  const stageStore = useStageStore()
   const contextMenuStore = useContextMenuStore()
 
   const datePickerProps = reactive<Partial<DatePickerProps>>({
@@ -52,6 +53,9 @@ export const usePropsStore = defineStore('stageProps', () => {
     },
     'onRow-contextmenu': (row: any, _column: any, e: MouseEvent) => {
       contextMenuStore.hide()
+      if (!stageStore.canEdit) {
+        return
+      }
       const isEditing = (e.target as HTMLElement)?.closest('.cell')?.classList.contains('cell-editing')
       if (isEditing) {
         return
