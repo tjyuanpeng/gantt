@@ -5,6 +5,7 @@ import { usePortalContext } from 'promise-portal'
 import { onMounted, ref, watch } from 'vue'
 import DateUtils from '../../gantt-common/utils/date'
 import { useDataStore } from '../hooks/use-data'
+import { useGanttStore } from '../hooks/use-gantt'
 import { useOptionsStore } from '../hooks/use-options'
 
 export interface Input {
@@ -14,17 +15,19 @@ export interface Input {
 }
 const props = defineProps<Input>()
 const { resolve } = usePortalContext<void>()
-const appendTo = (document.fullscreenElement ?? document.body) as HTMLElement
 const dataStore = useDataStore()
+const ganttStore = useGanttStore()
 const optionsStore = useOptionsStore()
 
-const value = ref(true)
+const value = ref(false)
 watch(() => props.visible.value, (v) => {
-  if (!v) {
+  if (v) {
+    setTimeout(() => value.value = true, 300)
+  } else {
     value.value = false
     resolve()
   }
-})
+}, { immediate: true })
 const datum = ref()
 onMounted(() => {
   const found = dataStore.findDatum(props.taskId)
@@ -38,7 +41,7 @@ onMounted(() => {
     effect="light"
     virtual-triggering
     placement="bottom-start"
-    :append-to="appendTo"
+    :append-to="ganttStore.wrapperRef"
     :virtual-ref="trigger"
     :popper-style="{ 'padding': 0, 'border-radius': 'unset' }"
     :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [20, 20] } }, { name: 'flip', options: { fallbackPlacements: ['top', 'auto'] } }] }"

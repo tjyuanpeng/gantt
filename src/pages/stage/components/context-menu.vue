@@ -19,9 +19,7 @@ const props = defineProps<Input>()
 const { resolve } = usePortalContext<void>()
 const dataStore = useDataStore()
 const contextMenuStore = useContextMenuStore()
-const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
-const appendTo = (document.fullscreenElement ?? document.body) as HTMLElement
-
+const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => (document.fullscreenElement ?? document.body) as HTMLElement })
 const triggerRef = ref({
   getBoundingClientRect: () => DOMRect.fromRect({
     x: props.x,
@@ -33,9 +31,8 @@ onMounted(() => {
   dropdownRef.value && (contextMenuStore.dropdownRef = dropdownRef.value)
   dropdownRef.value?.handleOpen()
 })
-
 const confirmDeleteNode = async (row: any) => {
-  await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo })
+  await ElMessageBox.confirm('如果该节点下包含子节点,会一并删除，确定要删除这个节点吗？', { title: '确定删除', type: 'warning', appendTo: (document.fullscreenElement ?? document.body) as HTMLElement })
   await dataStore.removeTask(row.taskId)
 }
 </script>
@@ -45,13 +42,11 @@ const confirmDeleteNode = async (row: any) => {
     ref="dropdownRef"
     :virtual-ref="triggerRef"
     :show-arrow="false"
-    :popper-options="{
-      modifiers: [{ name: 'offset', options: { offset: [0, 0] } }],
-    }"
+    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }, { name: 'flip', options: { fallbackPlacements: ['top-end', 'auto'] } }] }"
     virtual-triggering
     trigger="contextmenu"
     placement="bottom-start"
-    :append-to="appendTo"
+    :append-to="contextMenuStore.wrapperRef"
     @visible-change="(visible) => !visible && resolve()"
   >
     <template #dropdown>

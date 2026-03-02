@@ -27,7 +27,7 @@ const wrapperRef = ref<HTMLElement>()
 const tableRef = ref<TableInstance>()
 
 onMounted(() => {
-  contextMenuStore.init(tableRef.value!)
+  contextMenuStore.init(wrapperRef.value!, tableRef.value!)
   stageStore.projectId = props.projectId
 })
 

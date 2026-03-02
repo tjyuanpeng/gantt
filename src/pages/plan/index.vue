@@ -29,11 +29,11 @@ const tooltipStore = useTooltipStore()
 const optionsStore = useOptionsStore()
 const contextMenuStore = useContextMenuStore()
 const wrapperRef = ref<HTMLElement>()
-const tableRef = ref<TableInstance>()
 const ganttRef = ref<HTMLElement>()
+const tableRef = ref<TableInstance>()
 
 onMounted(() => {
-  ganttStore.init(ganttRef.value!, tableRef.value!)
+  ganttStore.init(wrapperRef.value!, ganttRef.value!, tableRef.value!)
   dataStore.edit = false
   planStore.projectId = props.projectId
 })

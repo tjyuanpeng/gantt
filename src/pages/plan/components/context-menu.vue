@@ -21,8 +21,7 @@ const { resolve } = usePortalContext<void>()
 const dataStore = useDataStore()
 const ganttStore = useGanttStore()
 const contextMenuStore = useContextMenuStore()
-const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
-const appendTo = (document.fullscreenElement ?? document.body) as HTMLElement
+const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as HTMLElement })
 
 const triggerRef = ref({
   getBoundingClientRect: () => DOMRect.fromRect({
@@ -51,7 +50,7 @@ const confirmDeleteNode = async (row: any) => {
     virtual-triggering
     trigger="contextmenu"
     placement="bottom-start"
-    :append-to="appendTo"
+    :append-to="ganttStore.wrapperRef"
     @visible-change="(visible) => !visible && resolve()"
   >
     <template #dropdown>
