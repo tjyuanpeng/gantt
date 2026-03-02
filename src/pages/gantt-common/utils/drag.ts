@@ -41,10 +41,7 @@ export const startDrag = (e: any) => {
       preview.style.width = `${wr.width - current.children[0].getBoundingClientRect().width}px`
       preview.innerHTML = current.children[1].textContent
       document.body.appendChild(preview)
-      const xoffset = e.clientX - wr.left - current.children[0].getBoundingClientRect().width
-      console.log(xoffset, wr.left, e.clientX)
-      const yoffset = 15
-      e.dataTransfer.setDragImage(preview, xoffset, yoffset)
+      e.dataTransfer.setDragImage(preview, e.clientX - wr.left - current.children[0].getBoundingClientRect().width, 15)
     }
     const drag = (e: any) => {
       const wrap = e.target.closest('.el-scrollbar__wrap')
