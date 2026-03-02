@@ -21,7 +21,7 @@ const { resolve } = usePortalContext<void>()
 const dataStore = useDataStore()
 const ganttStore = useGanttStore()
 const contextMenuStore = useContextMenuStore()
-const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as HTMLElement })
+const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => (document.fullscreenElement ?? document.body) as HTMLElement })
 
 const triggerRef = ref({
   getBoundingClientRect: () => DOMRect.fromRect({
