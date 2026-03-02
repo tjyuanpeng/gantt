@@ -21,21 +21,32 @@ export const startDrag = (e: any) => {
       }
     }
 
-    let preview: HTMLTableRowElement | null = null
+    let preview: HTMLElement | null = null
     const dragstart = (e: any) => {
       clearTimeout(timer)
       e.dataTransfer.effectAllowed = 'move'
       disableds.forEach((tr: Element) => tr.classList.add('drag-disabled'))
-      preview = document.createElement('tr')
-      preview.style.position = 'relative'
-      preview.style.left = '-999px'
-      preview.style.width = `${240}px`
-      preview.style.height = `${current.getBoundingClientRect().height}px`
-      preview.classList.add(...current.classList)
-      preview.appendChild(current.children[0].cloneNode(true))
-      preview.appendChild(current.children[1].cloneNode(true))
-      e.target.closest('.el-table').appendChild(preview)
-      e.dataTransfer.setDragImage(preview, 50, preview.offsetHeight / 2)
+      const dr = current.querySelector('.drag-handler').getBoundingClientRect()
+      const wr = current.closest('.el-scrollbar__wrap').getBoundingClientRect()
+      const pInner = document.createElement('div')
+      pInner.style.height = `30px`
+      pInner.style.opacity = '0.6'
+      pInner.style.fontSize = '14px'
+      pInner.style.color = '#50525c'
+      pInner.style.lineHeight = '30px'
+      pInner.style.paddingLeft = '12px'
+      pInner.style.background = `#ebeef5`
+      pInner.style.boxSizing = 'border-box'
+      pInner.style.width = `${wr.width - current.children[0].getBoundingClientRect().width}px`
+      pInner.innerHTML = current.children[1].textContent
+      preview = document.createElement('div')
+      preview.style.position = 'absolute'
+      preview.style.left = `-9999px`
+      preview.appendChild(pInner)
+      ;(document.fullscreenElement ?? document.body).appendChild(preview)
+      const xoffset = wr.width - current.children[0].getBoundingClientRect().width - wr.right + dr.right - dr.width + e.clientX - dr.left
+      const yoffset = 15
+      e.dataTransfer.setDragImage(preview, xoffset, yoffset)
     }
     const drag = (e: any) => {
       const wrap = e.target.closest('.el-scrollbar__wrap')
