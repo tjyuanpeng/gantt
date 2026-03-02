@@ -21,29 +21,27 @@ export const startDrag = (e: any) => {
       }
     }
 
-    let preview: HTMLElement | null = null
+    let preview: HTMLElement
     const dragstart = (e: any) => {
       clearTimeout(timer)
       e.dataTransfer.effectAllowed = 'move'
       disableds.forEach((tr: Element) => tr.classList.add('drag-disabled'))
       const dr = current.querySelector('.drag-handler').getBoundingClientRect()
       const wr = current.closest('.el-scrollbar__wrap').getBoundingClientRect()
-      const pInner = document.createElement('div')
-      pInner.style.height = `30px`
-      pInner.style.opacity = '0.6'
-      pInner.style.fontSize = '14px'
-      pInner.style.color = '#50525c'
-      pInner.style.lineHeight = '30px'
-      pInner.style.paddingLeft = '12px'
-      pInner.style.background = `#ebeef5`
-      pInner.style.boxSizing = 'border-box'
-      pInner.style.width = `${wr.width - current.children[0].getBoundingClientRect().width}px`
-      pInner.innerHTML = current.children[1].textContent
       preview = document.createElement('div')
-      preview.style.position = 'absolute'
-      preview.style.left = `-9999px`
-      preview.appendChild(pInner)
-      ;(document.fullscreenElement ?? document.body).appendChild(preview)
+      preview.style.position = 'relative'
+      preview.style.left = '-9999px'
+      preview.style.height = `30px`
+      preview.style.opacity = '0.6'
+      preview.style.fontSize = '14px'
+      preview.style.color = '#bbb'
+      preview.style.lineHeight = '30px'
+      preview.style.paddingLeft = '12px'
+      preview.style.background = `#ebeef5`
+      preview.style.boxSizing = 'border-box'
+      preview.style.width = `${wr.width - current.children[0].getBoundingClientRect().width}px`
+      preview.innerHTML = current.children[1].textContent
+      e.target.closest('.el-table').appendChild(preview)
       const xoffset = wr.width - current.children[0].getBoundingClientRect().width - wr.right + dr.right - dr.width + e.clientX - dr.left
       const yoffset = 15
       e.dataTransfer.setDragImage(preview, xoffset, yoffset)
