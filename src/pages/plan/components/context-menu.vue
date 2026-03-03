@@ -8,6 +8,7 @@ import AddSubNode from '../../gantt-common/icons/add-sub-node.vue'
 import ToTop from '../../gantt-common/icons/to-top.vue'
 import { useContextMenuStore } from '../hooks/use-context-menu'
 import { useDataStore } from '../hooks/use-data'
+import { useFullscreenStore } from '../hooks/use-fullscreen'
 import { useGanttStore } from '../hooks/use-gantt'
 import EditModal from './edit-modal.vue'
 
@@ -20,6 +21,7 @@ const props = defineProps<Input>()
 const { resolve } = usePortalContext<void>()
 const dataStore = useDataStore()
 const ganttStore = useGanttStore()
+const fullscreenStore = useFullscreenStore()
 const contextMenuStore = useContextMenuStore()
 const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => (document.fullscreenElement ?? document.body) as HTMLElement })
 
@@ -44,13 +46,13 @@ const confirmDeleteNode = async (row: any) => {
 <template>
   <el-dropdown
     ref="dropdownRef"
-    :virtual-ref="triggerRef"
-    :show-arrow="false"
-    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }, { name: 'flip', options: { fallbackPlacements: ['top-end', 'auto'] } }] }"
     virtual-triggering
     trigger="contextmenu"
     placement="bottom-start"
-    :append-to="ganttStore.wrapperRef"
+    :show-arrow="false"
+    :virtual-ref="triggerRef"
+    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }, { name: 'flip', options: { fallbackPlacements: ['top-end', 'auto'] } }] }"
+    :append-to="fullscreenStore.appendTo"
     @visible-change="(visible) => !visible && resolve()"
   >
     <template #dropdown>

@@ -5,7 +5,7 @@ import { usePortalContext } from 'promise-portal'
 import { onMounted, ref, watch } from 'vue'
 import DateUtils from '../../gantt-common/utils/date'
 import { useDataStore } from '../hooks/use-data'
-import { useGanttStore } from '../hooks/use-gantt'
+import { useFullscreenStore } from '../hooks/use-fullscreen'
 import { useOptionsStore } from '../hooks/use-options'
 
 export interface Input {
@@ -16,9 +16,8 @@ export interface Input {
 const props = defineProps<Input>()
 const { resolve } = usePortalContext<void>()
 const dataStore = useDataStore()
-const ganttStore = useGanttStore()
 const optionsStore = useOptionsStore()
-
+const fullscreenStore = useFullscreenStore()
 const value = ref(false)
 watch(() => props.visible.value, (v) => {
   if (v) {
@@ -41,10 +40,10 @@ onMounted(() => {
     effect="light"
     virtual-triggering
     placement="bottom-start"
-    :append-to="ganttStore.wrapperRef"
     :virtual-ref="trigger"
+    :append-to="fullscreenStore.appendTo"
     :popper-style="{ 'padding': 0, 'border-radius': 'unset' }"
-    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [20, 20] } }, { name: 'flip', options: { fallbackPlacements: ['top', 'auto'] } }] }"
+    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [20, 20] } }] }"
   >
     <template #content>
       <el-descriptions :column="2" :border="true">

@@ -34,7 +34,7 @@ onMounted(() => {
 const handleMenu = async (e: MouseEvent, row: any) => {
   await new Promise(resolve => setTimeout(resolve, 100))
   contextMenuStore.hide()
-  contextMenuStore.show(e, row)
+  contextMenuStore.show(e, row, 'left')
 }
 </script>
 
@@ -70,7 +70,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
           {{ optionsStore.getMemberNamesByDatum(row) || '-' }}
         </template>
         <template #edit="{ row }">
-          <el-select v-auto-operate v-bind="propsStore.memberProps" :model-value="row.directors?.map((i: any) => i.userId)" :options="optionsStore.memberOptions" :append-to="wrapperRef" @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))" />
+          <el-select v-auto-operate v-bind="propsStore.memberProps" :model-value="row.directors?.map((i: any) => i.userId)" :options="optionsStore.memberOptions" @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))" />
         </template>
       </el-table-column>
       <el-table-column label="状态" width="200" min-width="100">
@@ -78,7 +78,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
           {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
         </template>
         <template #edit="{ row }">
-          <el-select v-model="row.status" v-auto-operate :options="optionsStore.statusOptions" :append-to="wrapperRef" />
+          <el-select v-model="row.status" v-auto-operate :options="optionsStore.statusOptions" />
         </template>
       </el-table-column>
       <el-table-column label="开始时间" width="200" min-width="100">
@@ -87,7 +87,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
         </template>
         <template #edit="{ row }">
           <div v-auto-operate>
-            <el-date-picker v-bind="propsStore.datePickerProps" v-model="row.startDate" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :append-to="wrapperRef" />
+            <el-date-picker v-bind="propsStore.datePickerProps" v-model="row.startDate" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" />
           </div>
         </template>
       </el-table-column>
@@ -97,7 +97,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
         </template>
         <template #edit="{ row }">
           <div v-auto-operate>
-            <el-date-picker v-bind="propsStore.datePickerProps" :model-value="row.endDate" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :append-to="wrapperRef" @update:model-value="(d: string) => row.endDate = DateUtils.toDatum(d).end().string()" />
+            <el-date-picker v-bind="propsStore.datePickerProps" :model-value="row.endDate" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" @update:model-value="(d: string) => row.endDate = DateUtils.toDatum(d).end().string()" />
           </div>
         </template>
       </el-table-column>

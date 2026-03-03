@@ -5,7 +5,7 @@ import { ref } from 'vue'
 import ContextMenu from '../components/context-menu.vue'
 
 export const useContextMenuStore = defineStore('stageContextMenu', () => {
-  const [showContextMenu] = definePortal<any>(ContextMenu, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
+  const [showContextMenu] = definePortal<any>(ContextMenu, { unmountDelay: 200 })
   const dropdownRef = ref<DropdownInstance>()
   const wrapperRef = ref<HTMLElement>()
   const tableRef = ref<TableInstance | null>(null)
@@ -13,8 +13,8 @@ export const useContextMenuStore = defineStore('stageContextMenu', () => {
     wrapperRef.value = wrapper
     tableRef.value = table
   }
-  const show = (e: MouseEvent, row: any) => {
-    showContextMenu({ x: e.clientX, y: e.clientY, row })
+  const show = (e: MouseEvent, row: any, placement?: string) => {
+    showContextMenu({ x: e.clientX, y: e.clientY, row, placement })
   }
   const hide = () => {
     dropdownRef.value?.handleClose()

@@ -10,6 +10,7 @@ import { startDrag } from '../gantt-common/utils/drag'
 import Toolbar from './components/toolbar.vue'
 import { useContextMenuStore } from './hooks/use-context-menu'
 import { useDataStore } from './hooks/use-data'
+import { useFullscreenStore } from './hooks/use-fullscreen'
 import { useGanttStore } from './hooks/use-gantt'
 import { useOptionsStore } from './hooks/use-options'
 import { usePlanStore } from './hooks/use-plan'
@@ -27,13 +28,15 @@ const ganttStore = useGanttStore()
 const propsStore = usePropsStore()
 const tooltipStore = useTooltipStore()
 const optionsStore = useOptionsStore()
+const fullscreenStore = useFullscreenStore()
 const contextMenuStore = useContextMenuStore()
 const wrapperRef = ref<HTMLElement>()
 const ganttRef = ref<HTMLElement>()
 const tableRef = ref<TableInstance>()
 
 onMounted(() => {
-  ganttStore.init(wrapperRef.value!, ganttRef.value!, tableRef.value!)
+  fullscreenStore.init(wrapperRef.value!)
+  ganttStore.init(ganttRef.value!, tableRef.value!)
   dataStore.edit = false
   planStore.projectId = props.projectId
 })
@@ -47,7 +50,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
 
 <template>
   <div ref="wrapperRef" class="wrapper">
-    <Toolbar :wrapper-ref="wrapperRef" />
+    <Toolbar />
     <el-splitter v-loading="planStore.loading" class="splitter" :layout="propsStore.layout as any">
       <el-splitter-panel collapsible>
         <el-table ref="tableRef" class="table" :class="{ edit: dataStore.edit }" v-bind="propsStore.tableProps" :data="planStore.plan.projectTaskList">
@@ -73,7 +76,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
               {{ optionsStore.getMemberNamesByDatum(row) || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-auto-operate v-bind="propsStore.memberProps" :model-value="row.directors?.map((i: any) => i.userId)" :options="optionsStore.memberOptions" :append-to="wrapperRef" @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))" />
+              <el-select v-auto-operate v-bind="propsStore.memberProps" :model-value="row.directors?.map((i: any) => i.userId)" :options="optionsStore.memberOptions" :append-to="fullscreenStore.appendTo" @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))" />
             </template>
           </el-table-column>
           <el-table-column label="状态" width="200" min-width="100">
@@ -81,7 +84,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
               {{ optionsStore.statusOptions.find((i: any) => i.value === row.status)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.status" v-auto-operate :options="optionsStore.statusOptions" :append-to="wrapperRef" />
+              <el-select v-model="row.status" v-auto-operate :options="optionsStore.statusOptions" :append-to="fullscreenStore.appendTo" />
             </template>
           </el-table-column>
           <el-table-column label="开始时间" width="200" min-width="100">
@@ -90,7 +93,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-bind="propsStore.datePickerProps" v-model="row.startDate" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :append-to="wrapperRef" />
+                <el-date-picker v-bind="propsStore.datePickerProps" v-model="row.startDate" :disabled-date="(d: Date) => DateUtils.isAfter(d, row.endDate)" :append-to="fullscreenStore.appendTo" />
               </div>
             </template>
           </el-table-column>
@@ -100,7 +103,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
             </template>
             <template #edit="{ row }">
               <div v-auto-operate>
-                <el-date-picker v-bind="propsStore.datePickerProps" :model-value="row.endDate" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :append-to="wrapperRef" @update:model-value="(d: string) => row.endDate = DateUtils.toDatum(d).end().string()" />
+                <el-date-picker v-bind="propsStore.datePickerProps" :model-value="row.endDate" :disabled-date="(d: Date) => DateUtils.isBefore(d, row.startDate)" :append-to="fullscreenStore.appendTo" @update:model-value="(d: string) => row.endDate = DateUtils.toDatum(d).end().string()" />
               </div>
             </template>
           </el-table-column>
@@ -109,7 +112,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
               {{ optionsStore.stageOptions.find((i: any) => i.value === row.stageId)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.stageId" v-auto-operate placeholder="请选择任务类型" :options="optionsStore.stageOptions" :append-to="wrapperRef" />
+              <el-select v-model="row.stageId" v-auto-operate placeholder="请选择任务类型" :options="optionsStore.stageOptions" :append-to="fullscreenStore.appendTo" />
             </template>
           </el-table-column>
           <el-table-column label="优先级" width="200" min-width="100">
@@ -117,7 +120,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
               {{ optionsStore.priorityOptions.find((i: any) => i.value === row.priority)?.label || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-select v-model="row.priority" v-auto-operate :options="optionsStore.priorityOptions" :append-to="wrapperRef" />
+              <el-select v-model="row.priority" v-auto-operate :options="optionsStore.priorityOptions" :append-to="fullscreenStore.appendTo" />
             </template>
           </el-table-column>
           <el-table-column label="备注" width="200" min-width="100">

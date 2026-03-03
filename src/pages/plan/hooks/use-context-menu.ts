@@ -9,9 +9,7 @@ import { useTooltipStore } from './use-tooltip'
 export const useContextMenuStore = defineStore('planContextMenu', () => {
   const [showContextMenu] = definePortal<void, Input>(ContextMenu, { unmountDelay: 200 })
   const tooltipStore = useTooltipStore()
-
   const dropdownRef = ref<DropdownInstance>()
-
   const show = async (e: MouseEvent, row: any) => {
     tooltipStore.hide()
     tooltipStore.enable = false

@@ -14,13 +14,11 @@ export const useGanttStore = defineStore('planGantt', () => {
   const configsStore = useConfigsStore()
   const dataStore = useDataStore()
   const contextMenuStore = useContextMenuStore()
-  const wrapperRef = ref<HTMLElement>()
   const ganttRef = ref<HTMLElement>()
   const tableRef = ref<TableInstance>()
   const stops: any[] = []
   const eventStops: any[] = []
-  const init = (wrapper: HTMLElement, container: HTMLElement, table: TableInstance) => {
-    wrapperRef.value = wrapper
+  const init = (container: HTMLElement, table: TableInstance) => {
     ganttRef.value = container
     tableRef.value = table
     configsStore.init()
@@ -87,7 +85,6 @@ export const useGanttStore = defineStore('planGantt', () => {
     gantt.init(ganttRef.value!)
   }
   const deinit = () => {
-    wrapperRef.value = undefined
     tableRef.value = undefined
     eventStops.forEach(stop => stop())
     eventStops.length = 0
@@ -100,7 +97,6 @@ export const useGanttStore = defineStore('planGantt', () => {
     }
   }
   return {
-    wrapperRef,
     tableRef,
     init,
     deinit,

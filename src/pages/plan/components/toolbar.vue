@@ -5,22 +5,19 @@ import Redo from '../../gantt-common/icons/redo.vue'
 import Undo from '../../gantt-common/icons/undo.vue'
 import Vertical from '../../gantt-common/icons/vertical.vue'
 import { useDataStore } from '../hooks/use-data'
+import { useFullscreenStore } from '../hooks/use-fullscreen'
 import { usePlanStore } from '../hooks/use-plan'
 import { usePropsStore } from '../hooks/use-props'
 import { useSnapshotStore } from '../hooks/use-snapshot'
 
-interface Props {
-  wrapperRef?: HTMLElement
-}
-const props = defineProps<Props>()
 const propsStore = usePropsStore()
 const dataStore = useDataStore()
 const planStore = usePlanStore()
 const snapshotStore = useSnapshotStore()
+const fullscreenStore = useFullscreenStore()
 
-const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : props.wrapperRef?.requestFullscreen()
 const confirmDeletePlan = async () => {
-  await ElMessageBox.confirm('确定要删除当前计划吗？', { title: '确定删除', type: 'warning', appendTo: props.wrapperRef })
+  await ElMessageBox.confirm('确定要删除当前计划吗？', { title: '确定删除', type: 'warning', appendTo: (document.fullscreenElement ?? document.body) as HTMLElement })
   await planStore.deletePlan()
   await planStore.getPlanList()
 }
@@ -29,7 +26,15 @@ const confirmDeletePlan = async () => {
 <template>
   <div class="toolbar">
     <div class="left">
-      <el-select v-if="!dataStore.edit" v-model="planStore.planId" :options="planStore.planListOptions" :disabled="!planStore.planListOptions.length" placeholder=" " style="width: 180px" :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [2, 10] } }] }" :append-to="wrapperRef" />
+      <el-select
+        v-if="!dataStore.edit"
+        v-model="planStore.planId"
+        :options="planStore.planListOptions"
+        :disabled="!planStore.planListOptions.length"
+        placeholder=" "
+        style="width: 180px"
+        :append-to="fullscreenStore.appendTo"
+      />
       <el-input v-else v-model.lazy="planStore.plan.planName" placeholder="请输入计划名称" style="width: 180px" maxlength="30" />
     </div>
     <div class="middle">
@@ -42,7 +47,7 @@ const confirmDeletePlan = async () => {
           </el-icon>
         </template>
       </el-segmented>
-      <el-button class="fs-btn" @click="toggleFullscreen">
+      <el-button class="fs-btn" @click="fullscreenStore.toggleFullscreen">
         <el-icon><FullScreen /></el-icon>&nbsp;全屏模式
       </el-button>
     </div>
@@ -50,7 +55,7 @@ const confirmDeletePlan = async () => {
       <template v-if="!dataStore.edit">
         <el-dropdown
           split-button placement="bottom-end"
-          :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [-2, 10] } }] }" :append-to="wrapperRef"
+          :append-to="fullscreenStore.appendTo"
           :disabled="planStore.canDoNothing" :reference-element-props="{ disabled: !planStore.canEdit }"
           @click="dataStore.edit = !dataStore.edit"
         >
