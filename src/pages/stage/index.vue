@@ -57,7 +57,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
           {{ dataStore.getDatumDisplayIndexById(row.taskId) || '-' }}
         </template>
       </el-table-column>
-      <el-table-column label="名称" prop="taskName" min-width="100">
+      <el-table-column label="名称" prop="taskName" min-width="200">
         <template #default="{ row }">
           {{ row.taskName || '-' }}
         </template>
