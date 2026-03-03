@@ -123,7 +123,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
               <el-select v-model="row.priority" v-auto-operate :options="optionsStore.priorityOptions" :append-to="fullscreenStore.appendTo" />
             </template>
           </el-table-column>
-          <el-table-column label="备注" width="200" min-width="100">
+          <el-table-column label="备注" min-width="100">
             <template #default="{ row }">
               {{ row.remark || '-' }}
             </template>
