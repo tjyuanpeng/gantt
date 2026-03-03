@@ -46,7 +46,7 @@ onMounted(() => {
     :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [20, 20] } }] }"
   >
     <template #content>
-      <el-descriptions :column="2" :border="true">
+      <el-descriptions :column="2" :border="true" class="desc">
         <el-descriptions-item label="名称" :span="2" label-align="right">
           {{ datum?.taskName ?? '-' }}
         </el-descriptions-item>
@@ -75,3 +75,12 @@ onMounted(() => {
     </template>
   </el-tooltip>
 </template>
+
+<style lang="scss" scoped>
+.desc {
+  :deep(.el-descriptions__content) {
+    min-width: 100px;
+    max-width: 300px;
+  }
+}
+</style>
