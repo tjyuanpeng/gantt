@@ -21,7 +21,7 @@ const fullscreenStore = useFullscreenStore()
 const value = ref(false)
 watch(() => props.visible.value, (v) => {
   if (v) {
-    setTimeout(() => value.value = true, 300)
+    setTimeout(() => value.value = true, 500)
   } else {
     value.value = false
     resolve()
