@@ -8,12 +8,8 @@ import { useDataStore } from './use-data'
 import { usePlanStore } from './use-plan'
 
 const differ = create({
-  objectHash: (obj: any, index?: number) => {
-    return obj.userId ?? obj.taskId ?? `array_index_${index}`
-  },
-  arrays: {
-    detectMove: true, // 检测移动（推荐）
-  },
+  objectHash: (obj: any, index?: number) => obj.userId ?? obj.taskId ?? `array_index_${index}`,
+  arrays: { detectMove: true },
 })
 const raw = (v: any) => JSON.parse(JSON.stringify(toRaw(v)))
 
