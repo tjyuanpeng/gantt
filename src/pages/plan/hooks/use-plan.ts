@@ -173,10 +173,10 @@ export const usePlanStore = defineStore('plan', () => {
   })
   const canDelete = computed(() => {
     const found = planListOptions.value.find((i: any) => i.value === planId.value)
-    return canEdit.value && functionCodes.value.includes('project_details_plan_delete') && found?.isEnableDel === 1
+    return functionCodes.value.includes('project_details_plan_delete') && found?.isEnableDel === 1
   })
-  const canExport = computed(() => canEdit.value && functionCodes.value.includes('export_project_details_plan'))
-  const canClone = computed(() => canEdit.value && functionCodes.value.includes('project_details_plan_history'))
+  const canExport = computed(() => functionCodes.value.includes('export_project_details_plan'))
+  const canClone = computed(() => functionCodes.value.includes('project_details_plan_history'))
   const canDoNothing = computed(() => !canNew.value && !canEdit.value && !canDelete.value && !canExport.value && !canClone.value)
 
   return {
