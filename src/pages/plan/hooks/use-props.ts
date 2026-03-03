@@ -84,8 +84,9 @@ export const usePropsStore = defineStore('planProps', () => {
       }
       gantt.selectTask(row.taskId)
       const pos = gantt.getTaskPosition(task)
-      const p: any = gantt.getScrollState()
-      if (pos.left < p.x + 60 || pos.left > p.x + p.inner_width - 60) {
+      const p = gantt.getScrollState()
+      const ganttWidth = gantt._getHorizontalScrollbar()?.$view?.clientWidth
+      if (pos.left < p.x + 60 || pos.left > p.x + ganttWidth - 60) {
         gantt.scrollTo(pos.left - 60, null)
       }
     },
