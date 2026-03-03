@@ -106,7 +106,7 @@ export const usePlanStore = defineStore('plan', () => {
 
   const savePlan = async () => {
     if (!plan.value.planName) {
-      ElMessage.error('请输入计划名称')
+      ElMessage.error({ message: '请输入计划名称', appendTo: (document.fullscreenElement ?? document.body) as HTMLElement })
       throw new Error('请输入计划名称')
     }
     try {
