@@ -229,7 +229,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
       inset 2px 0 0 0 var(--el-color-primary);
   }
   :deep(.el-table__row td:first-child .cell) {
-    padding: 0 0 0 4px;
+    padding: 0 0 0 12px;
   }
   :deep(.cell.cell-editing) {
     padding: 0;
