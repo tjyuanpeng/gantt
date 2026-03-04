@@ -56,6 +56,11 @@ export const usePropsStore = defineStore('planProps', () => {
     'defaultExpandAll': true,
     'highlightCurrentRow': true,
     'showOverflowTooltip': true,
+    'tooltipOptions': {
+      'popper-style': {
+        'max-width': '300px',
+      },
+    } as any,
     'beforeEnterEdit': (scope: any) => {
       if (isEdting) {
         return false
