@@ -40,7 +40,10 @@ onMounted(() => {
   dataStore.edit = false
   planStore.projectId = props.projectId
 })
-onUnmounted(() => ganttStore.deinit())
+onUnmounted(() => {
+  fullscreenStore.deinit()
+  ganttStore.deinit()
+})
 const handleMenu = async (e: MouseEvent, row: any) => {
   await new Promise(resolve => setTimeout(resolve, 100))
   contextMenuStore.hide()
