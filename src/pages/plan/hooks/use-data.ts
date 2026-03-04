@@ -172,11 +172,15 @@ export const useDataStore = defineStore('planData', () => {
     if (!sItem || !sParent || sIndex < 0) {
       return
     }
-    sParent.children!.splice(sIndex, 1)
     const { item: tItem, parent: tParent, index: tIndex } = findDatumInfo(targetTaskId)
     if (!tItem) {
       return
     }
+    if (position === 'body' && sItem.taskType === 0 && tItem.taskType === 1) {
+      ElMessage.error({ message: '任务节点下不能存在阶段节点', appendTo: (document.fullscreenElement ?? document.body) as HTMLElement })
+      return
+    }
+    sParent.children!.splice(sIndex, 1)
     if (position === 'body') {
       tItem.children ??= []
       tItem.children.push(sItem)
@@ -216,6 +220,14 @@ export const useDataStore = defineStore('planData', () => {
     target && await moveTaskTo(taskId, target.taskId, pos)
   }
 
+  const canIndentTask = (taskId: string) => {
+    const { parent, item, index } = findDatumInfo(taskId)
+    const prev = parent?.children![index - 1]
+    if (item && item.taskType === 0 && prev && prev.taskType === 1) {
+      return false
+    }
+    return item && item.taskSource === 1 && index > 0
+  }
   const indentTask = async (taskId: string) => {
     const { parent, index } = findDatumInfo(taskId)
     if (index <= 0) {
@@ -224,6 +236,10 @@ export const useDataStore = defineStore('planData', () => {
     await moveTaskTo(taskId, parent!.children![index - 1]!.taskId, 'body')
   }
 
+  const canOutdentTask = (taskId: string) => {
+    const { parent, item } = findDatumInfo(taskId)
+    return item && item.taskSource === 1 && parent?.taskId !== '0'
+  }
   const outdentTask = async (taskId: string) => {
     const { parent, item, index } = findDatumInfo(taskId)
     if (!item || !parent || parent!.taskId === '0') {
@@ -251,7 +267,9 @@ export const useDataStore = defineStore('planData', () => {
     removeTask,
     moveTaskTo,
     moveTask,
+    canIndentTask,
     indentTask,
+    canOutdentTask,
     outdentTask,
   }
 })

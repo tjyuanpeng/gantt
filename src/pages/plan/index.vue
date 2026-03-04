@@ -37,8 +37,9 @@ const tableRef = ref<TableInstance>()
 onMounted(() => {
   fullscreenStore.init(wrapperRef.value!)
   ganttStore.init(ganttRef.value!, tableRef.value!)
-  dataStore.edit = false
   planStore.projectId = props.projectId
+  dataStore.edit = false
+  planStore.getPlan()
 })
 onUnmounted(() => {
   fullscreenStore.deinit()

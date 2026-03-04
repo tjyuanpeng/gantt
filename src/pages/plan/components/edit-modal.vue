@@ -3,6 +3,7 @@ import type { FormInstance } from '@falconix/fep'
 import { usePortalContext } from 'promise-portal'
 import { reactive, ref, toRaw } from 'vue'
 import DateUtils from '../../gantt-common/utils/date'
+import { useDataStore } from '../hooks/use-data'
 import { useOptionsStore } from '../hooks/use-options'
 
 export interface Input {
@@ -14,6 +15,7 @@ export interface Output {
   payload?: any
 }
 const props = defineProps<Input>()
+const dataStore = useDataStore()
 const optionsStore = useOptionsStore()
 const { resolve, show, el } = usePortalContext<Output>()
 
@@ -32,7 +34,21 @@ const form = reactive<any>({
 })
 Object.assign(form, props.row)
 const rules = reactive<any>({
-  taskType: [{ required: true, message: '请选择类型', trigger: 'change' }],
+  taskType: [
+    { required: true, message: '请选择类型', trigger: 'change' },
+    {
+      validator(_rule: any, value: any, callback: any) {
+        const hasStage = (nodes?: any[]): boolean => (nodes ?? []).some(node => node.taskType === 0 || hasStage(node.children))
+        const { parent, item } = dataStore.findDatumInfo(form.taskId)
+        if (parent && parent.taskId !== '0' && item) {
+          if ((value === 0 && parent.taskType === 1) || (value === 1 && hasStage(item.children))) {
+            return callback(new Error('任务节点下不能存在阶段节点'))
+          }
+        }
+        callback()
+      },
+    },
+  ],
   taskName: [{ required: true, message: '请输入名称', trigger: 'change' }],
   stageId: [{ required: true, message: '请选择任务类型', trigger: 'change' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],

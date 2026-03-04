@@ -62,21 +62,32 @@ export const useGanttStore = defineStore('planGantt', () => {
     stop = gantt.attachEvent('onGanttReady', () => {
       const tScrollbar = tableRef.value?.scrollBarRef.wrapRef
       const gScrollbar = gantt._getVerticalScrollbar().$view
+      let isSyncing = false
       const tHandler = () => {
+        if (isSyncing) {
+          return
+        }
+        isSyncing = true
         const tRect = tScrollbar.getBoundingClientRect()
         const percent = tScrollbar.scrollTop / (tScrollbar.scrollHeight - tRect.height)
         const gRect = gScrollbar.getBoundingClientRect()
         const scrollTop = (gScrollbar.scrollHeight - gRect.height) * percent
         gScrollbar.scrollTop = scrollTop
+        setTimeout(() => isSyncing = false)
       }
       tScrollbar.addEventListener('scroll', tHandler)
       eventStops.push(() => tScrollbar.removeEventListener('scroll', tHandler))
       const gHandler = () => {
+        if (isSyncing) {
+          return
+        }
+        isSyncing = true
         const gRect = gScrollbar.getBoundingClientRect()
         const percent = gScrollbar.scrollTop / (gScrollbar.scrollHeight - gRect.height)
         const tRect = tScrollbar.getBoundingClientRect()
         const scrollTop = (tScrollbar.scrollHeight - tRect.height) * percent
         tScrollbar.scrollTop = scrollTop
+        setTimeout(() => isSyncing = false)
       }
       gScrollbar.addEventListener('scroll', gHandler)
       eventStops.push(() => gScrollbar.removeEventListener('scroll', gHandler))

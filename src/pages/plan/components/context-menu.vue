@@ -73,10 +73,10 @@ const confirmDeleteNode = async (row: any) => {
         <el-dropdown-item :icon="Plus" @click="() => dataStore.addSiblingTask(row.taskId)">
           添加同级节点
         </el-dropdown-item>
-        <el-dropdown-item divided :icon="Right" :disabled="row.taskSource !== 1" @click="dataStore.indentTask(row.taskId)">
+        <el-dropdown-item divided :icon="Right" :disabled="!dataStore.canIndentTask(row.taskId)" @click="dataStore.indentTask(row.taskId)">
           降级
         </el-dropdown-item>
-        <el-dropdown-item :icon="Back" :disabled="row.taskSource !== 1" @click="dataStore.outdentTask(row.taskId)">
+        <el-dropdown-item :icon="Back" :disabled="!dataStore.canOutdentTask(row.taskId)" @click="dataStore.outdentTask(row.taskId)">
           升级
         </el-dropdown-item>
         <el-dropdown-item

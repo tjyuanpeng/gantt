@@ -3,10 +3,12 @@ import { useStageStore } from '../hooks/use-stage'
 
 const needRefreshProps = ['taskName', 'directors', 'status', 'startDate', 'endDate']
 const proxyDatumTask = (datum: any) => {
+  let timer: any = null
   return new Proxy(datum, {
     set(target: any, prop, value, receiver) {
       if (typeof prop === 'string' && needRefreshProps.includes(prop)) {
-        setTimeout(() => {
+        clearTimeout(timer)
+        timer = setTimeout(() => {
           const stageStore = useStageStore()
           const dataStore = useDataStore()
           const row = dataStore.findDatum(target.taskId)
