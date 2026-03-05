@@ -40,10 +40,8 @@ const rules = reactive<any>({
       validator(_rule: any, value: any, callback: any) {
         const hasStage = (nodes?: any[]): boolean => (nodes ?? []).some(node => node.taskType === 0 || hasStage(node.children))
         const { parent, item } = dataStore.findDatumInfo(form.taskId)
-        if (parent && parent.taskId !== '0' && item) {
-          if ((value === 0 && parent.taskType === 1) || (value === 1 && hasStage(item.children))) {
-            return callback(new Error('任务节点下不能存在阶段节点'))
-          }
+        if (parent && item && ((value === 0 && parent.taskType === 1) || (value === 1 && hasStage(item.children)))) {
+          return callback(new Error('任务节点下不能存在阶段节点'))
         }
         callback()
       },

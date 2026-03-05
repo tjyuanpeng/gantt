@@ -51,7 +51,10 @@ const confirmDeleteNode = async (row: any) => {
     placement="bottom-start"
     :show-arrow="false"
     :virtual-ref="triggerRef"
-    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }, { name: 'flip', options: { fallbackPlacements: ['top-end', 'auto'] } }] }"
+    :popper-options="{ modifiers: [
+      { name: 'offset', options: { offset: [0, 0] } },
+      { name: 'preventOverflow', options: { padding: 200 } },
+    ] }"
     :append-to="fullscreenStore.appendTo"
     @visible-change="(visible) => !visible && resolve()"
   >

@@ -35,7 +35,7 @@ onMounted(() => {
 const handleMenu = async (e: MouseEvent, row: any) => {
   await new Promise(resolve => setTimeout(resolve, 100))
   contextMenuStore.hide()
-  contextMenuStore.show(e, row, 'left')
+  contextMenuStore.show(e, row)
 }
 </script>
 

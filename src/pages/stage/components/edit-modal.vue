@@ -15,7 +15,7 @@ export interface Output {
 }
 const props = defineProps<Input>()
 const optionsStore = useOptionsStore()
-const { resolve, show, el } = usePortalContext<Output>()
+const { resolve, show } = usePortalContext<Output>()
 
 const formRef = ref<FormInstance>()
 const form = reactive<any>({

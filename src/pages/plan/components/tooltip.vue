@@ -43,7 +43,11 @@ onMounted(() => {
     :virtual-ref="trigger"
     :append-to="fullscreenStore.appendTo"
     :popper-style="{ 'padding': 0, 'border-radius': 'unset' }"
-    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [20, 20] } }] }"
+    :popper-options="{ modifiers: [
+      { name: 'offset', options: { offset: [20, 20] } },
+      { name: 'preventOverflow', options: { padding: 200 } },
+    ],
+    }"
   >
     <template #content>
       <el-descriptions :column="2" :border="true" class="desc">

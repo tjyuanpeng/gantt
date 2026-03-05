@@ -14,7 +14,6 @@ export interface Input {
   x: number
   y: number
   row: any
-  placement?: string
 }
 const props = defineProps<Input>()
 const { resolve } = usePortalContext<void>()
@@ -43,10 +42,13 @@ const confirmDeleteNode = async (row: any) => {
     ref="dropdownRef"
     :virtual-ref="triggerRef"
     :show-arrow="false"
-    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }, { name: 'flip', options: { fallbackPlacements: ['top-end', 'auto'] } }] }"
+    :popper-options="{ modifiers: [
+      { name: 'offset', options: { offset: [0, 0] } },
+      { name: 'preventOverflow', options: { padding: 200 } },
+    ] }"
     virtual-triggering
     trigger="contextmenu"
-    :placement="placement ?? 'bottom-start'"
+    placement="bottom-start"
     @visible-change="(visible) => !visible && resolve()"
   >
     <template #dropdown>
