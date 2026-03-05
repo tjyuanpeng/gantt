@@ -181,10 +181,10 @@ export const useDataStore = defineStore('planData', () => {
     if (!sItem || !sParent || sIndex < 0) {
       return
     }
-    if (position === 'body' && sItem.taskType === 0 && findDatum(targetTaskId)?.taskType === 1) {
-      ElMessage.error({ message: '任务节点下不能存在阶段节点', appendTo: (document.fullscreenElement ?? document.body) as HTMLElement })
-      return
-    } else if (position !== 'body' && sItem.taskType === 0 && findDatumInfo(targetTaskId)?.parent?.taskType === 1) {
+    if (sItem.taskType === 0
+      && ((position === 'body' && findDatum(targetTaskId)?.taskType === 1)
+        || (position !== 'body' && findDatumInfo(targetTaskId)?.parent?.taskType === 1))
+    ) {
       ElMessage.error({ message: '任务节点下不能存在阶段节点', appendTo: (document.fullscreenElement ?? document.body) as HTMLElement })
       return
     }
