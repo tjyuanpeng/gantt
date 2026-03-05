@@ -29,6 +29,7 @@ const tableRef = ref<TableInstance>()
 onMounted(() => {
   contextMenuStore.init(wrapperRef.value!, tableRef.value!)
   stageStore.projectId = props.projectId
+  stageStore.getStage()
 })
 
 const handleMenu = async (e: MouseEvent, row: any) => {

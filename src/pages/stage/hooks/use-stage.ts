@@ -44,6 +44,12 @@ export const useStageStore = defineStore('stage', () => {
   watch(projectId, getStage)
 
   const saveTask = async (task: any) => {
+    if (task.taskName.trim() === '') {
+      ElMessage.error({ message: '请输入名称' })
+      getStage()
+      return
+    }
+
     try {
       loading.value = true
       await useAjax.post({

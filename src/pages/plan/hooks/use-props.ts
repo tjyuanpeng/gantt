@@ -1,7 +1,7 @@
 import type { DatePickerProps, ElSegmented, SelectProps, TableInstance, TableProps } from '@falconix/fep'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import DateUtils from '../../gantt-common/utils/date'
 import { useContextMenuStore } from './use-context-menu'
 import { useDataStore } from './use-data'
@@ -47,7 +47,14 @@ export const usePropsStore = defineStore('planProps', () => {
     placeholder: '请选择负责人',
   })
 
-  let isEdting = false
+  const tableIsEdting = ref(false)
+  const tableHasError = ref(false)
+  watch(() => dataStore.edit, (v) => {
+    if (!v) {
+      tableIsEdting.value = false
+      tableHasError.value = false
+    }
+  })
   const tableProps = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
     'indent': 20,
     'border': true,
@@ -56,13 +63,14 @@ export const usePropsStore = defineStore('planProps', () => {
     'defaultExpandAll': true,
     'highlightCurrentRow': true,
     'showOverflowTooltip': true,
+    'allowDragLastColumn': false,
     'tooltipOptions': {
       'popper-style': {
         'max-width': '300px',
       },
     } as any,
     'beforeEnterEdit': (scope: any) => {
-      if (isEdting) {
+      if (tableIsEdting.value) {
         return false
       }
       if (scope.column.property === 'taskName' && scope.row.taskSource !== 1) {
@@ -74,10 +82,13 @@ export const usePropsStore = defineStore('planProps', () => {
       return dataStore.edit
     },
     'afterEnterEdit': () => {
-      isEdting = true
+      tableIsEdting.value = true
+    },
+    'beforeExitEdit': () => {
+      return !tableHasError.value
     },
     'afterExitEdit': () => {
-      setTimeout(() => isEdting = false, 200)
+      setTimeout(() => tableIsEdting.value = false, 200)
     },
     'onCurrent-change': (row: any) => {
       if (!row) {
@@ -118,6 +129,8 @@ export const usePropsStore = defineStore('planProps', () => {
     layoutProps,
     memberProps,
     datePickerProps,
+    tableIsEdting,
+    tableHasError,
     tableProps,
   }
 })

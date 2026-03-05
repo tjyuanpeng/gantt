@@ -50,6 +50,12 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   contextMenuStore.hide()
   contextMenuStore.show(e, row)
 }
+const handleTaksNameInput = (v: string) => {
+  propsStore.tableHasError = v.trim() === ''
+  if (propsStore.tableHasError) {
+    ElMessage.error({ message: '请输入名称', appendTo: fullscreenStore.appendTo })
+  }
+}
 </script>
 
 <template>
@@ -72,7 +78,10 @@ const handleMenu = async (e: MouseEvent, row: any) => {
               {{ row.taskName || '-' }}
             </template>
             <template #edit="{ row }">
-              <el-input v-model.lazy="row.taskName" v-auto-operate placeholder="请输入名称" maxlength="30" />
+              <el-input
+                v-model.lazy="row.taskName" v-auto-operate :class="{ 'task-name-has-error': propsStore.tableHasError }" placeholder="请输入名称" maxlength="30"
+                @input="handleTaksNameInput"
+              />
             </template>
           </el-table-column>
           <el-table-column label="负责人" width="200" min-width="120">
@@ -209,6 +218,13 @@ const handleMenu = async (e: MouseEvent, row: any) => {
       background-color: #e6f4ff;
     }
   }
+
+  .task-name-has-error {
+    :deep(.el-input__wrapper) {
+      box-shadow: 0 0 0 1px var(--el-color-danger) inset;
+    }
+  }
+
   :deep(.el-scrollbar__wrap) {
     overscroll-behavior: none;
   }
