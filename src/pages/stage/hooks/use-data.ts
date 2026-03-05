@@ -121,6 +121,15 @@ export const useDataStore = defineStore('stageData', () => {
     }
   }
 
+  const canUpTask = (taskId: string) => {
+    const { item, index } = findDatumInfo(taskId)
+    return item?.taskSource === 1 && index > 0
+  }
+  const canDownTask = (taskId: string) => {
+    const { parent, item, index } = findDatumInfo(taskId)
+    return item?.taskSource === 1 && ((parent?.children?.length ?? 0) - 1 > index)
+  }
+
   const moveTaskTo = async (sourceTaskId: string, targetTaskId: string, position: 'head' | 'body' | 'tail') => {
     const { item: sItem, parent: sParent, index: sIndex } = findDatumInfo(sourceTaskId)
     if (!sItem || !sParent || sIndex < 0) {
@@ -175,6 +184,14 @@ export const useDataStore = defineStore('stageData', () => {
     target && await moveTaskTo(taskId, target.taskId, pos)
   }
 
+  const canIndentTask = (taskId: string) => {
+    const { parent, item, index } = findDatumInfo(taskId)
+    const prev = parent?.children![index - 1]
+    if (item && item.taskType === 0 && prev && prev.taskType === 1) {
+      return false
+    }
+    return item && item.taskSource === 1 && index > 0
+  }
   const indentTask = async (taskId: string) => {
     const { parent, index } = findDatumInfo(taskId)
     if (index <= 0) {
@@ -183,6 +200,10 @@ export const useDataStore = defineStore('stageData', () => {
     await moveTaskTo(taskId, parent!.children![index - 1]!.taskId, 'body')
   }
 
+  const canOutdentTask = (taskId: string) => {
+    const { parent, item } = findDatumInfo(taskId)
+    return item && item.taskSource === 1 && parent?.taskId !== '0'
+  }
   const outdentTask = async (taskId: string) => {
     const { parent, item } = findDatumInfo(taskId)
     if (!item || !parent || parent!.taskId === '0') {
@@ -198,9 +219,13 @@ export const useDataStore = defineStore('stageData', () => {
     addChildTask,
     addSiblingTask,
     removeTask,
+    canUpTask,
+    canDownTask,
     moveTaskTo,
     moveTask,
+    canIndentTask,
     indentTask,
+    canOutdentTask,
     outdentTask,
   }
 })

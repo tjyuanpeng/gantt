@@ -42,10 +42,7 @@ const confirmDeleteNode = async (row: any) => {
     ref="dropdownRef"
     :virtual-ref="triggerRef"
     :show-arrow="false"
-    :popper-options="{ modifiers: [
-      { name: 'offset', options: { offset: [0, 0] } },
-      { name: 'preventOverflow', options: { padding: 200 } },
-    ] }"
+    :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }, { name: 'preventOverflow', options: { padding: 200 } }] }"
     virtual-triggering
     trigger="contextmenu"
     placement="bottom-start"
@@ -69,14 +66,14 @@ const confirmDeleteNode = async (row: any) => {
         <el-dropdown-item :icon="Plus" @click="() => dataStore.addSiblingTask(row.taskId)">
           添加同级节点
         </el-dropdown-item>
-        <el-dropdown-item divided :icon="Right" :disabled="row.taskSource !== 1" @click="dataStore.indentTask(row.taskId)">
+        <el-dropdown-item divided :icon="Right" :disabled="!dataStore.canIndentTask(row.taskId)" @click="dataStore.indentTask(row.taskId)">
           降级
         </el-dropdown-item>
-        <el-dropdown-item :icon="Back" :disabled="row.taskSource !== 1" @click="dataStore.outdentTask(row.taskId)">
+        <el-dropdown-item :icon="Back" :disabled="!dataStore.canOutdentTask(row.taskId)" @click="dataStore.outdentTask(row.taskId)">
           升级
         </el-dropdown-item>
         <el-dropdown-item
-          divided :icon="ToTop" :disabled="row.taskSource !== 1" @click="async () => {
+          divided :icon="ToTop" :disabled="!dataStore.canUpTask(row.taskId)" @click="async () => {
             await dataStore.moveTask(row.taskId, 'top')
             contextMenuStore.tableRef?.setCurrentRow(row)
           }"
@@ -84,7 +81,7 @@ const confirmDeleteNode = async (row: any) => {
           上移到顶
         </el-dropdown-item>
         <el-dropdown-item
-          :icon="Top" :disabled="row.taskSource !== 1" @click="async () => {
+          :icon="Top" :disabled="!dataStore.canUpTask(row.taskId)" @click="async () => {
             await dataStore.moveTask(row.taskId, 'up')
             contextMenuStore.tableRef?.setCurrentRow(row)
           }"
@@ -92,7 +89,7 @@ const confirmDeleteNode = async (row: any) => {
           上移
         </el-dropdown-item>
         <el-dropdown-item
-          :icon="Bottom" :disabled="row.taskSource !== 1" @click="async () => {
+          :icon="Bottom" :disabled="!dataStore.canDownTask(row.taskId)" @click="async () => {
             await dataStore.moveTask(row.taskId, 'down')
             contextMenuStore.tableRef?.setCurrentRow(row)
           }"
@@ -100,7 +97,7 @@ const confirmDeleteNode = async (row: any) => {
           下移
         </el-dropdown-item>
         <el-dropdown-item
-          :icon="Download" :disabled="row.taskSource !== 1" @click="async () => {
+          :icon="Download" :disabled="!dataStore.canDownTask(row.taskId)" @click="async () => {
             await dataStore.moveTask(row.taskId, 'bottom')
             contextMenuStore.tableRef?.setCurrentRow(row)
           }"
