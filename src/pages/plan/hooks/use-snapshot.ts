@@ -70,6 +70,9 @@ export const useSnapshotStore = defineStore('planSnapshot', () => {
     }
     redoStack.value.length = 0
   }
+  const popUndo = (deep?: number) => {
+    undoStack.value.length = undoStack.value.length - (deep ?? 1)
+  }
 
   let stop: WatchHandle
   watch(() => dataStore.edit, (v, _o, onCleanup) => {
@@ -89,5 +92,6 @@ export const useSnapshotStore = defineStore('planSnapshot', () => {
     redoStack,
     undo,
     redo,
+    popUndo,
   }
 })

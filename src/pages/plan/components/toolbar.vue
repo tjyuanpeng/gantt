@@ -102,7 +102,6 @@ const confirmDeletePlan = async () => {
         </el-button>
         <el-button
           :icon="Select" type="primary"
-          :disabled="propsStore.tableIsEdting && propsStore.tableHasError"
           @click="async () => {
             await planStore.savePlan()
             dataStore.edit = false

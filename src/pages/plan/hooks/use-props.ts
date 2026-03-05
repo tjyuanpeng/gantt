@@ -5,12 +5,16 @@ import { reactive, ref, watch } from 'vue'
 import DateUtils from '../../gantt-common/utils/date'
 import { useContextMenuStore } from './use-context-menu'
 import { useDataStore } from './use-data'
+import { useFullscreenStore } from './use-fullscreen'
 import { useGanttStore } from './use-gantt'
+import { useSnapshotStore } from './use-snapshot'
 
 export const usePropsStore = defineStore('planProps', () => {
   const dataStore = useDataStore()
   const ganttStore = useGanttStore()
+  const fullscreenStore = useFullscreenStore()
   const contextMenuStore = useContextMenuStore()
+  const snapshotStore = useSnapshotStore()
 
   const zoom = ref('day')
   const zoomOptions = ref([{ label: '日', value: 'day' }, { label: '周', value: 'week' }, { label: '月', value: 'month' }])
@@ -48,11 +52,11 @@ export const usePropsStore = defineStore('planProps', () => {
   })
 
   const tableIsEdting = ref(false)
-  const tableHasError = ref(false)
+  const prev = ref<any>({})
   watch(() => dataStore.edit, (v) => {
     if (!v) {
       tableIsEdting.value = false
-      tableHasError.value = false
+      prev.value = {}
     }
   })
   const tableProps = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
@@ -79,16 +83,28 @@ export const usePropsStore = defineStore('planProps', () => {
       if (scope.column.property === 'taskType' && scope.row.taskSource !== 1) {
         return false
       }
+      if (dataStore.edit && scope.column.property === 'taskName') {
+        prev.value = {
+          taskId: scope.row.taskId,
+          taskName: scope.row.taskName,
+        }
+      }
       return dataStore.edit
     },
     'afterEnterEdit': () => {
       tableIsEdting.value = true
     },
-    'beforeExitEdit': () => {
-      return !tableHasError.value
-    },
     'afterExitEdit': () => {
-      setTimeout(() => tableIsEdting.value = false, 200)
+      const datum = dataStore.findDatum(prev.value.taskId)
+      if (datum?.taskName?.trim() === '') {
+        datum.taskName = prev.value.taskName
+        ElMessage.error({ message: '名称不能为空', appendTo: fullscreenStore.appendTo })
+        setTimeout(() => snapshotStore.popUndo(2))
+      }
+      setTimeout(() => {
+        prev.value = {}
+        tableIsEdting.value = false
+      }, 200)
     },
     'onCurrent-change': (row: any) => {
       if (!row) {
@@ -129,8 +145,6 @@ export const usePropsStore = defineStore('planProps', () => {
     layoutProps,
     memberProps,
     datePickerProps,
-    tableIsEdting,
-    tableHasError,
     tableProps,
   }
 })
