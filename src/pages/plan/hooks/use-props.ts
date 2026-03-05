@@ -52,11 +52,11 @@ export const usePropsStore = defineStore('planProps', () => {
   })
 
   const tableIsEdting = ref(false)
-  const prev = ref<any>({})
+  const prev = ref()
   watch(() => dataStore.edit, (v) => {
     if (!v) {
       tableIsEdting.value = false
-      prev.value = {}
+      prev.value = undefined
     }
   })
   const tableProps = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({
@@ -95,14 +95,16 @@ export const usePropsStore = defineStore('planProps', () => {
       tableIsEdting.value = true
     },
     'afterExitEdit': () => {
-      const datum = dataStore.findDatum(prev.value.taskId)
-      if (datum?.taskName?.trim() === '') {
-        datum.taskName = prev.value.taskName
-        ElMessage.error({ message: '名称不能为空', appendTo: fullscreenStore.appendTo })
-        setTimeout(() => snapshotStore.popUndo(2))
+      if (prev.value) {
+        const datum = dataStore.findDatum(prev.value.taskId)
+        if (datum?.taskName?.trim() === '') {
+          datum.taskName = prev.value.taskName
+          ElMessage.error({ message: '名称不能为空', appendTo: fullscreenStore.appendTo })
+          setTimeout(() => snapshotStore.popUndo(2))
+        }
+        prev.value = undefined
       }
       setTimeout(() => {
-        prev.value = {}
         tableIsEdting.value = false
       }, 200)
     },
