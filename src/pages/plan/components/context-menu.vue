@@ -83,7 +83,7 @@ const confirmDeleteNode = async (row: any) => {
           升级
         </el-dropdown-item>
         <el-dropdown-item
-          divided :icon="ToTop" :disabled="row.taskSource !== 1" @click="async () => {
+          divided :icon="ToTop" :disabled="!dataStore.canUpTask(row.taskId)" @click="async () => {
             await dataStore.moveTask(row.taskId, 'top')
             ganttStore.tableRef?.setCurrentRow(row)
           }"
@@ -91,7 +91,7 @@ const confirmDeleteNode = async (row: any) => {
           上移到顶
         </el-dropdown-item>
         <el-dropdown-item
-          :icon="Top" :disabled="row.taskSource !== 1" @click="async () => {
+          :icon="Top" :disabled="!dataStore.canUpTask(row.taskId)" @click="async () => {
             await dataStore.moveTask(row.taskId, 'up')
             ganttStore.tableRef?.setCurrentRow(row)
           }"
@@ -99,7 +99,7 @@ const confirmDeleteNode = async (row: any) => {
           上移
         </el-dropdown-item>
         <el-dropdown-item
-          :icon="Bottom" :disabled="row.taskSource !== 1" @click="async () => {
+          :icon="Bottom" :disabled="!dataStore.canDownTask(row.taskId)" @click="async () => {
             await dataStore.moveTask(row.taskId, 'down')
             ganttStore.tableRef?.setCurrentRow(row)
           }"
@@ -107,7 +107,7 @@ const confirmDeleteNode = async (row: any) => {
           下移
         </el-dropdown-item>
         <el-dropdown-item
-          :icon="Download" :disabled="row.taskSource !== 1" @click="async () => {
+          :icon="Download" :disabled="!dataStore.canDownTask(row.taskId)" @click="async () => {
             await dataStore.moveTask(row.taskId, 'bottom')
             ganttStore.tableRef?.setCurrentRow(row)
           }"

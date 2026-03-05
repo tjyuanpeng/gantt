@@ -167,20 +167,29 @@ export const useDataStore = defineStore('planData', () => {
     }
   }
 
+  const canUpTask = (taskId: string) => {
+    const { item, index } = findDatumInfo(taskId)
+    return item?.taskSource === 1 && index > 0
+  }
+  const canDownTask = (taskId: string) => {
+    const { parent, item, index } = findDatumInfo(taskId)
+    return item?.taskSource === 1 && ((parent?.children?.length ?? 0) - 1 > index)
+  }
+
   const moveTaskTo = async (sourceTaskId: string, targetTaskId: string, position: 'head' | 'body' | 'tail') => {
     const { item: sItem, parent: sParent, index: sIndex } = findDatumInfo(sourceTaskId)
     if (!sItem || !sParent || sIndex < 0) {
       return
     }
-    const { item: tItem, parent: tParent, index: tIndex } = findDatumInfo(targetTaskId)
-    if (!tItem) {
-      return
-    }
-    if (position === 'body' && sItem.taskType === 0 && tItem.taskType === 1) {
+    if (position === 'body' && sItem.taskType === 0 && findDatum(targetTaskId)?.taskType === 1) {
       ElMessage.error({ message: '任务节点下不能存在阶段节点', appendTo: (document.fullscreenElement ?? document.body) as HTMLElement })
       return
     }
     sParent.children!.splice(sIndex, 1)
+    const { item: tItem, parent: tParent, index: tIndex } = findDatumInfo(targetTaskId)
+    if (!tItem) {
+      return
+    }
     if (position === 'body') {
       tItem.children ??= []
       tItem.children.push(sItem)
@@ -265,6 +274,8 @@ export const useDataStore = defineStore('planData', () => {
     addChildTask,
     addSiblingTask,
     removeTask,
+    canUpTask,
+    canDownTask,
     moveTaskTo,
     moveTask,
     canIndentTask,
