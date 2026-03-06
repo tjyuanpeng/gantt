@@ -33,6 +33,12 @@ export const usePropsStore = defineStore('stageProps', () => {
     'defaultExpandAll': true,
     'highlightCurrentRow': true,
     'showOverflowTooltip': true,
+    'allowDragLastColumn': false,
+    'tooltipOptions': {
+      'popper-style': {
+        'max-width': '300px',
+      },
+    } as any,
     'beforeEnterEdit': (scope: any) => {
       if (isEdting) {
         return false
