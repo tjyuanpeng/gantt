@@ -232,6 +232,9 @@ const handleMenu = async (e: MouseEvent, row: any) => {
       inset 0 -1px 0 0 var(--el-color-primary),
       inset 2px 0 0 0 var(--el-color-primary);
   }
+  :deep(.cell.el-tooltip) {
+    white-space: pre;
+  }
   :deep(.el-table__row td:first-child .cell) {
     padding: 0 0 0 12px;
   }
