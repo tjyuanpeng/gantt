@@ -1,6 +1,6 @@
-import type { DatePickerProps, SelectProps, TableInstance, TableProps } from '@falconix/fep'
+import type { DatePickerProps, SelectEmits, SelectProps, TableInstance, TableProps } from '@falconix/fep'
 import { defineStore } from 'pinia'
-import { reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import DateUtils from '../../gantt-common/utils/date'
 import { useContextMenuStore } from './use-context-menu'
 import { useStageStore } from './use-stage'
@@ -16,13 +16,21 @@ export const usePropsStore = defineStore('stageProps', () => {
     valueFormat: DateUtils.datumDateFormat,
   })
 
-  const memberProps = reactive<Partial<SelectProps>>({
-    multiple: true,
-    filterable: true,
-    collapseTags: true,
-    collapseTagsTooltip: true,
-    placeholder: '请选择负责人',
-  })
+  const innerValue = ref<any[]>()
+  const open = ref(false)
+  const memberProps = (row: any) => {
+    const props = reactive<Partial<SelectProps> | Partial<SelectEmits>>({
+      'multiple': true,
+      'filterable': true,
+      'collapseTags': true,
+      'collapseTagsTooltip': true,
+      'placeholder': '请选择负责人',
+      'model-value': computed(() => (open.value ? innerValue.value : row.directors)?.map((i: any) => i.userId)),
+      'onUpdate:model-value': (vs: string[]) => innerValue.value = vs?.map((v: string) => ({ userId: v })),
+      'onVisible-change': (visible: boolean) => open.value = visible ? innerValue.value = row.directors : row.directors = innerValue.value,
+    })
+    return props
+  }
 
   let isEdting = false
   const tableProps = reactive<Partial<TableProps<any>> & Partial<TableInstance>>({

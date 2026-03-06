@@ -71,7 +71,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
           {{ optionsStore.getMemberNamesByDatum(row) || '-' }}
         </template>
         <template #edit="{ row }">
-          <el-select v-auto-operate v-bind="propsStore.memberProps" :model-value="row.directors?.map((i: any) => i.userId)" :options="optionsStore.memberOptions" @update:model-value="(vs: string[]) => row.directors = vs?.map((v: string) => ({ userId: v }))" />
+          <el-select v-auto-operate v-bind="propsStore.memberProps(row)" :options="optionsStore.memberOptions" />
         </template>
       </el-table-column>
       <el-table-column label="状态" width="200" min-width="100">
