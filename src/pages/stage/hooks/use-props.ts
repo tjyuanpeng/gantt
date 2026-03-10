@@ -26,8 +26,11 @@ export const usePropsStore = defineStore('stageProps', () => {
       'collapseTagsTooltip': true,
       'placeholder': '请选择负责人',
       'model-value': computed(() => (open.value ? innerValue.value : row.directors)?.map((i: any) => i.userId)),
-      'onUpdate:model-value': (vs: string[]) => innerValue.value = vs?.map((v: string) => ({ userId: v })),
-      'onVisible-change': (visible: boolean) => open.value = visible ? innerValue.value = row.directors : row.directors = innerValue.value,
+      'onUpdate:model-value': (vs: string[]) => {
+        console.log(innerValue.value, vs)
+        innerValue.value = vs?.map((v: string) => ({ userId: v }))
+      },
+      'onVisible-change': (visible: boolean) => open.value = visible ? innerValue.value = row.directors ?? [] : row.directors = innerValue.value,
     })
     return props
   }

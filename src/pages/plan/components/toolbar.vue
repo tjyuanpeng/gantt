@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { CloseBold, Delete, DocumentAdd, DocumentCopy, Edit, FullScreen, Select, Upload } from '@falconix/icons-vue'
+import { CloseBold, Delete, DocumentAdd, DocumentCopy, Select, Upload } from '@falconix/icons-vue'
+import Edit from '../../gantt-common/icons/edit.vue'
+import FullScreen from '../../gantt-common/icons/fullscreen.vue'
 import Horizontal from '../../gantt-common/icons/horizontal.vue'
 import Redo from '../../gantt-common/icons/redo.vue'
 import Undo from '../../gantt-common/icons/undo.vue'

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
-import { More, Plus, Rank, Upload } from '@falconix/icons-vue'
+import { Plus, Upload } from '@falconix/icons-vue'
 import { onMounted, ref } from 'vue'
 import vAutoOperate from '../gantt-common/components/autoOperate'
+import Drag from '../gantt-common/icons/drag.vue'
+import More from '../gantt-common/icons/more.vue'
 import ProjectIcon from '../gantt-common/icons/project.vue'
 import TaskIcon from '../gantt-common/icons/task.vue'
 import DateUtils from '../gantt-common/utils/date'
@@ -105,7 +107,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
       <el-table-column v-if="stageStore.canEdit" label="操作" fixed="right" width="120" min-width="120">
         <template #default="{ row }">
           <el-button
-            :icon="Rank" circle class="drag-handler" :disabled="row.taskSource !== 1"
+            :icon="Drag" circle class="drag-handler" :disabled="row.taskSource !== 1"
             @mousedown="async (e: MouseEvent) => {
               const { source, target, position } = await startDrag(e)
               await dataStore.moveTaskTo(source, target, position)
