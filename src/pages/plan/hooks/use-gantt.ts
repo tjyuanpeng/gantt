@@ -91,6 +91,17 @@ export const useGanttStore = defineStore('planGantt', () => {
       }
       gScrollbar.addEventListener('scroll', gHandler)
       eventStops.push(() => gScrollbar.removeEventListener('scroll', gHandler))
+
+      const timeLineCell = ganttRef.value!.querySelector('.timeline_cell')
+      if (timeLineCell) {
+        const observer = new ResizeObserver((entries) => {
+          tableRef.value!.$el.style.paddingBottom = `${tableRef.value!.$el.clientHeight - entries[0]!.contentRect.height}px`
+        })
+        observer.observe(timeLineCell)
+        eventStops.push(() => {
+          observer?.disconnect()
+        })
+      }
     })
     stops.push(stop)
     gantt.init(ganttRef.value!)

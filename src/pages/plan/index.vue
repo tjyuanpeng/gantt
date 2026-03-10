@@ -203,7 +203,7 @@ const handleMenu = async (e: MouseEvent, row: any) => {
   }
 }
 .table {
-  height: calc(100% - 18px);
+  height: 100%;
   border-radius: unset;
 
   &.edit {
