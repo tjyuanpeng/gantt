@@ -40,10 +40,7 @@ onMounted(() => {
   fullscreenStore.init(wrapperRef.value!)
   ganttStore.init(ganttRef.value!, tableRef.value!)
   planStore.projectId = props.projectId
-  planStore.planId = undefined
-  planStore.plan = {}
   dataStore.edit = false
-  planStore.getPlan()
 })
 onUnmounted(() => {
   planStore.clear()

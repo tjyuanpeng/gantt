@@ -77,10 +77,10 @@ export const usePlanStore = defineStore('plan', () => {
   watch(projectId, getPlanList)
 
   const getPlan = async () => {
-    plan.value = {}
     if (!planId.value || !projectId.value) {
       return
     }
+    plan.value = {}
     try {
       loading.value = true
       const { result } = await useAjax.post({
