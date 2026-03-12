@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableInstance } from '@falconix/fep'
 import { Plus, Upload } from '@falconix/icons-vue'
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import vAutoOperate from '../gantt-common/components/autoOperate'
 import Drag from '../gantt-common/icons/drag.vue'
 import More from '../gantt-common/icons/more.vue'
@@ -31,8 +31,9 @@ const tableRef = ref<TableInstance>()
 onMounted(() => {
   contextMenuStore.init(wrapperRef.value!, tableRef.value!)
   stageStore.projectId = props.projectId
-  stageStore.stage = []
-  stageStore.getStage()
+})
+onUnmounted(() => {
+  stageStore.clear()
 })
 
 const handleMenu = async (e: MouseEvent, row: any) => {

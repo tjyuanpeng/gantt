@@ -12,6 +12,9 @@ export const useOptionsStore = defineStore('stageOptions', () => {
   const stageOptions = ref<any[]>([])
   watch(() => stageStore.projectId, async () => {
     stageOptions.value = []
+    if (!stageStore.projectId) {
+      return
+    }
     const { result } = await useAjax.post({
       url: `/ym-project/public/listByProjectId`,
       data: {
@@ -24,6 +27,9 @@ export const useOptionsStore = defineStore('stageOptions', () => {
   const memberOptions = ref<any[]>([])
   watch(() => stageStore.projectId, async () => {
     memberOptions.value = []
+    if (!stageStore.projectId) {
+      return
+    }
     const { result } = await useAjax({
       url: `/ym-project/projectUser/getProjectUserInfo`,
       params: {

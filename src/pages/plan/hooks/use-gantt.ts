@@ -8,11 +8,13 @@ import EditModal from '../components/edit-modal.vue'
 import { useDataStore } from '../hooks/use-data'
 import { useConfigsStore } from './use-configs'
 import { useContextMenuStore } from './use-context-menu'
+import { usePropsStore } from './use-props'
 
 export const useGanttStore = defineStore('planGantt', () => {
   const [showEditModal] = definePortal<EMO, EMI>(EditModal, { unmountDelay: 200, appendTo: () => document.fullscreenElement ?? document.body as any })
-  const configsStore = useConfigsStore()
   const dataStore = useDataStore()
+  const propsStore = usePropsStore()
+  const configsStore = useConfigsStore()
   const contextMenuStore = useContextMenuStore()
   const ganttRef = ref<HTMLElement>()
   const tableRef = ref<TableInstance>()
@@ -95,7 +97,9 @@ export const useGanttStore = defineStore('planGantt', () => {
       const timeLineCell = ganttRef.value!.querySelector('.timeline_cell')
       if (timeLineCell) {
         const observer = new ResizeObserver((entries) => {
-          tableRef.value!.$el.style.paddingBottom = `${tableRef.value!.$el.clientHeight - entries[0]!.contentRect.height}px`
+          tableRef.value!.$el.style.paddingBottom = propsStore.layout === 'horizontal'
+            ? `${tableRef.value!.$el.clientHeight - entries[0]!.contentRect.height}px`
+            : '0px'
         })
         observer.observe(timeLineCell)
         eventStops.push(() => {
@@ -113,10 +117,10 @@ export const useGanttStore = defineStore('planGantt', () => {
     configsStore.deinit()
     stops.forEach(stop => gantt.detachEvent(stop))
     stops.length = 0
-    if (ganttRef.value) {
-      ganttRef.value.innerHTML = ''
-      ganttRef.value = undefined
-    }
+    // if (ganttRef.value) {
+    //   ganttRef.value.innerHTML = ''
+    //   ganttRef.value = undefined
+    // }
   }
   return {
     tableRef,

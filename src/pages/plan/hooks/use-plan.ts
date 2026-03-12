@@ -21,20 +21,38 @@ export const usePlanStore = defineStore('plan', () => {
   const planId = ref()
   const plan = ref<any>({})
 
+  const clear = () => {
+    projectId.value = undefined
+    projectName.value = undefined
+    functionCodes.value = []
+    planListOptions.value = []
+    planId.value = undefined
+    plan.value = {}
+  }
+
   const getProjectDetail = async () => {
+    projectName.value = undefined
+    functionCodes.value = []
+    if (!projectId.value) {
+      return
+    }
     const { result } = await useAjax({
       url: `/ym-project/project/viewProject`,
       params: {
         projectId: projectId.value,
       },
     })
-    functionCodes.value = result.functionCodes ?? []
     projectName.value = result.projectName
+    functionCodes.value = result.functionCodes ?? []
   }
   watch(projectId, getProjectDetail)
 
   const getPlanList = async () => {
     planListOptions.value = []
+    planId.value = undefined
+    if (!projectId.value) {
+      return
+    }
     try {
       loading.value = true
       const { result } = await useAjax.post({
@@ -59,10 +77,10 @@ export const usePlanStore = defineStore('plan', () => {
   watch(projectId, getPlanList)
 
   const getPlan = async () => {
+    plan.value = {}
     if (!planId.value || !projectId.value) {
       return
     }
-    plan.value = {}
     try {
       loading.value = true
       const { result } = await useAjax.post({
@@ -199,5 +217,6 @@ export const usePlanStore = defineStore('plan', () => {
     clonePlan,
     savePlan,
     deletePlan,
+    clear,
   }
 })

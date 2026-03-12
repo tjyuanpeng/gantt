@@ -46,6 +46,7 @@ onMounted(() => {
   planStore.getPlan()
 })
 onUnmounted(() => {
+  planStore.clear()
   fullscreenStore.deinit()
   ganttStore.deinit()
 })

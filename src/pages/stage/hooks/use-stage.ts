@@ -11,23 +11,35 @@ export const useStageStore = defineStore('stage', () => {
   const functionCodes = ref<any[]>([])
   const stage = ref<any>([])
 
+  const clear = () => {
+    projectId.value = undefined
+    projectName.value = undefined
+    functionCodes.value = []
+    stage.value = []
+  }
+
   const getProjectDetail = async () => {
+    projectName.value = undefined
+    functionCodes.value = []
+    if (!projectId.value) {
+      return
+    }
     const { result } = await useAjax({
       url: `/ym-project/project/viewProject`,
       params: {
         projectId: projectId.value,
       },
     })
-    functionCodes.value = result.functionCodes ?? []
     projectName.value = result.projectName
+    functionCodes.value = result.functionCodes ?? []
   }
   watch(projectId, getProjectDetail)
 
   const getStage = async () => {
+    stage.value = []
     if (!projectId.value) {
       return
     }
-    stage.value = []
     try {
       loading.value = true
       const { result } = await useAjax.post({
@@ -49,7 +61,6 @@ export const useStageStore = defineStore('stage', () => {
       getStage()
       return
     }
-
     try {
       loading.value = true
       await useAjax.post({
@@ -156,6 +167,7 @@ export const useStageStore = defineStore('stage', () => {
     saveTask,
     removeTask,
     moveTask,
+    clear,
     canEdit,
     canExport,
   }

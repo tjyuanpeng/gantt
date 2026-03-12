@@ -30,7 +30,14 @@ export const usePropsStore = defineStore('stageProps', () => {
         console.log(innerValue.value, vs)
         innerValue.value = vs?.map((v: string) => ({ userId: v }))
       },
-      'onVisible-change': (visible: boolean) => open.value = visible ? innerValue.value = row.directors ?? [] : row.directors = innerValue.value,
+      'onVisible-change': (visible: boolean) => {
+        open.value = visible
+        if (visible) {
+          innerValue.value = row.directors ?? []
+        } else if (row.directors !== innerValue.value) {
+          row.directors = innerValue.value
+        }
+      },
     })
     return props
   }
