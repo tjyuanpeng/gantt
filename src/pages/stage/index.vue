@@ -31,6 +31,7 @@ const tableRef = ref<TableInstance>()
 onMounted(() => {
   contextMenuStore.init(wrapperRef.value!, tableRef.value!)
   stageStore.projectId = props.projectId
+  stageStore.stage = []
   stageStore.getStage()
 })
 
