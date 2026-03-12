@@ -98,6 +98,7 @@ export const useDataStore = defineStore('planData', () => {
   const edit = ref(false)
   watch(edit, (v) => {
     if (!v) {
+      planStore.plan = {}
       planStore.planId ? planStore.getPlan() : planStore.getPlanList()
     }
   })
