@@ -1,7 +1,7 @@
 import type { ZoomLevel } from 'dhtmlx-gantt'
 import { gantt } from 'dhtmlx-gantt'
 import { defineStore } from 'pinia'
-import { watch } from 'vue'
+import { ref, watch } from 'vue'
 import { adjustDateRange } from '../../gantt-common/utils/date-range'
 import { useDataStore } from './use-data'
 
@@ -59,7 +59,15 @@ const levels: ZoomLevel[] = [
 export const useConfigsStore = defineStore('planConfigs', () => {
   const dataStore = useDataStore()
   const stops: any[] = []
+  const initialized = ref(false)
   const init = () => {
+    if (!initialized.value) {
+      gantt.attachEvent('onError', (errorMessage) => {
+        console.error(errorMessage)
+        return false
+      })
+      initialized.value = true
+    }
     watch(() => dataStore.edit, (v) => {
       gantt.config.readonly = !v
       gantt.refreshData()
@@ -75,12 +83,8 @@ export const useConfigsStore = defineStore('planConfigs', () => {
     gantt.config.round_dnd_dates = false
     gantt.config.date_format = '%Y-%m-%d %H:%i:%s'
     gantt.config.layout = { rows: [{ cols: [{ view: 'timeline', scrollX: 'scrollHor', scrollY: 'scrollVer' }, { view: 'scrollbar', id: 'scrollVer' }] }, { view: 'scrollbar', id: 'scrollHor' }] }
-    let stop = gantt.attachEvent('onError', (errorMessage) => {
-      console.error(errorMessage)
-      return false
-    })
-    stops.push(stop)
-    stop = gantt.attachEvent('onBeforeGanttRender', () => adjustDateRange())
+
+    let stop = gantt.attachEvent('onBeforeGanttRender', () => adjustDateRange())
     stops.push(stop)
     gantt.templates.task_class = (_start, end, task) => {
       const item = dataStore.findDatum(task.id)

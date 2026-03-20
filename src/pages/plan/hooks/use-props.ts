@@ -112,10 +112,11 @@ export const usePropsStore = defineStore('planProps', () => {
       if (!row) {
         return
       }
-      const task = gantt.getTask(row.taskId)
-      if (!task) {
+      const isExisted = gantt.isTaskExists(row.taskId)
+      if (!isExisted) {
         return
       }
+      const task = gantt.getTask(row.taskId)
       gantt.selectTask(row.taskId)
       const pos = gantt.getTaskPosition(task)
       const p = gantt.getScrollState()

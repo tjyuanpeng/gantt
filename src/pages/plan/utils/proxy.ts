@@ -12,6 +12,10 @@ const proxyDatumTask = (datum: any) => {
       if (typeof prop === 'string' && needRefreshProps.includes(prop)) {
         clearTimeout(timer)
         timer = setTimeout(() => {
+          const isExisted = gantt.isTaskExists(target.taskId)
+          if (!isExisted) {
+            return
+          }
           if (prop === 'startDate' || prop === 'endDate') {
             const task: any = gantt.getTask(target.taskId)
             task.duration = gantt.calculateDuration(task)
