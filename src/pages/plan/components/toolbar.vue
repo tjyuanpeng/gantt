@@ -27,8 +27,8 @@ const confirmDeletePlan = async () => {
 
 <template>
   <div class="toolbar">
-    <div class="left">
-      <el-select
+    <div class="left" style="width: 180px">
+      <!-- <el-select
         v-if="!dataStore.edit"
         v-model="planStore.planId"
         :options="planStore.planListOptions"
@@ -37,7 +37,7 @@ const confirmDeletePlan = async () => {
         style="width: 180px"
         :append-to="fullscreenStore.appendTo"
       />
-      <el-input v-else v-model.lazy="planStore.plan.planName" placeholder="请输入计划名称" style="width: 180px" maxlength="30" />
+      <el-input v-else v-model.lazy="planStore.plan.planName" placeholder="请输入计划名称" style="width: 180px" maxlength="30" /> -->
     </div>
     <div class="middle">
       <el-segmented v-bind="propsStore.zoomProps" />

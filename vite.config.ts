@@ -8,6 +8,7 @@ import Pages from 'vite-plugin-pages'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/gantt/',
   plugins: [
     AutoImport({
       dts: './src/types/auto-imports.d.ts',
